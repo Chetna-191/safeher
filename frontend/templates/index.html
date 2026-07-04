@@ -1,0 +1,2826 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeHer â€” Women's Safety SOS App</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#E9D94A">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Page load fade-in (prevent FOUC) */
+        html { opacity: 0; transition: opacity 0.4s ease; }
+        html.loaded { opacity: 1; }
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           CSS VARIABLES â€” Yellow Palette
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        :root {
+            --pale-yellow: #F5EFC8;
+            --lemon-yellow: #F3E27A;
+            --citron-yellow: #E9D94A;
+            --butter-yellow: #EDD98A;
+            --banana-yellow: #F0DD7E;
+            --chartreuse: #C9D45C;
+            --cream-base: #FAF6E8;
+            --deep-text: #2E2A1F;
+            --muted-text: #6B6450;
+            --white-glass: rgba(255, 250, 230, 0.4);
+            --white-border: rgba(255, 255, 255, 0.3);
+            --shadow-warm: rgba(233, 217, 74, 0.15);
+            --font-headline: 'Playfair Display', Georgia, serif;
+            --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           RESET & BASE
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            cursor: none; /* Hide default cursor for custom cursor */
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, var(--cream-base) 0%, var(--pale-yellow) 50%, #FAF3D0 100%);
+            background-attachment: fixed;
+            color: var(--deep-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Disable custom cursor on touch devices */
+        @media (pointer: coarse) {
+            html { cursor: auto; }
+            .custom-cursor { display: none !important; }
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           CUSTOM CURSOR
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--citron-yellow) 0%, var(--lemon-yellow) 70%, transparent 100%);
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: multiply;
+            transition: transform 0.15s ease-out, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+            will-change: transform;
+            box-shadow: 0 0 20px rgba(233, 217, 74, 0.4), 0 0 40px rgba(243, 226, 122, 0.2);
+        }
+
+        .custom-cursor.hovering {
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle, var(--chartreuse) 0%, var(--citron-yellow) 60%, transparent 100%);
+            box-shadow: 0 0 30px rgba(201, 212, 92, 0.5), 0 0 60px rgba(233, 217, 74, 0.3);
+        }
+
+        .cursor-trail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--lemon-yellow);
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.3;
+            transition: transform 0.08s ease-out;
+            will-change: transform;
+        }
+
+        .cursor-trail:nth-child(2) { width: 8px; height: 8px; opacity: 0.2; transition-delay: 0.02s; }
+        .cursor-trail:nth-child(3) { width: 6px; height: 6px; opacity: 0.15; transition-delay: 0.04s; }
+        .cursor-trail:nth-child(4) { width: 4px; height: 4px; opacity: 0.1; transition-delay: 0.06s; }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           GLASSMORPHISM UTILITIES
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .glass {
+            background: rgba(255, 250, 230, 0.4);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(233, 217, 74, 0.12), 0 1px 3px rgba(46, 42, 31, 0.05);
+        }
+
+        .glass-strong {
+            background: rgba(255, 250, 230, 0.55);
+            backdrop-filter: blur(20px) saturate(200%);
+            -webkit-backdrop-filter: blur(20px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 12px 40px rgba(233, 217, 74, 0.15), 0 2px 8px rgba(46, 42, 31, 0.06);
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           ANIMATED FLOATING BLOBS
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .blob-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            will-change: transform;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--lemon-yellow) 0%, var(--citron-yellow) 50%, transparent 70%);
+            top: -10%;
+            left: -5%;
+            animation: blobDrift1 20s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--butter-yellow) 0%, var(--banana-yellow) 50%, transparent 70%);
+            top: 40%;
+            right: -10%;
+            animation: blobDrift2 25s ease-in-out infinite;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, var(--chartreuse) 0%, var(--citron-yellow) 50%, transparent 70%);
+            bottom: 10%;
+            left: 20%;
+            animation: blobDrift3 22s ease-in-out infinite;
+        }
+
+        .blob-4 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--pale-yellow) 0%, var(--lemon-yellow) 50%, transparent 70%);
+            top: 60%;
+            left: -5%;
+            animation: blobDrift4 18s ease-in-out infinite;
+        }
+
+        .blob-5 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, var(--banana-yellow) 0%, var(--butter-yellow) 50%, transparent 70%);
+            top: 20%;
+            right: 30%;
+            animation: blobDrift5 28s ease-in-out infinite;
+        }
+
+        @keyframes blobDrift1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, 40px) scale(1.1); }
+            66% { transform: translate(-30px, 80px) scale(0.95); }
+        }
+
+        @keyframes blobDrift2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, -60px) scale(1.05); }
+            66% { transform: translate(40px, -30px) scale(0.9); }
+        }
+
+        @keyframes blobDrift3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(70px, -50px) scale(1.15); }
+            66% { transform: translate(-40px, 30px) scale(0.85); }
+        }
+
+        @keyframes blobDrift4 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, -40px) scale(1.1); }
+        }
+
+        @keyframes blobDrift5 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-60px, 50px) scale(0.9); }
+            66% { transform: translate(30px, -70px) scale(1.05); }
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           SCROLL REVEAL ANIMATIONS
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        .reveal-delay-5 { transition-delay: 0.5s; }
+        .reveal-delay-6 { transition-delay: 0.6s; }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           NAVIGATION
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            font-family: var(--font-headline);
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--deep-text);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            position: relative;
+            cursor: none;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--citron-yellow), var(--chartreuse));
+            transition: width 0.4s ease;
+            border-radius: 1px;
+        }
+
+        .logo:hover::after {
+            width: 100%;
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-text);
+            cursor: none;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--chartreuse);
+            position: relative;
+        }
+
+        .status-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: var(--chartreuse);
+            opacity: 0;
+            animation: pulseRing 2s ease-out infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.5); opacity: 0.6; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           HERO SECTION
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 2rem 6rem;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted-text);
+            margin-bottom: 2rem;
+            background: rgba(255, 250, 230, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .hero-headline {
+            font-family: var(--font-headline);
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 600;
+            line-height: 1.1;
+            color: var(--deep-text);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-headline .word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: wordReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes wordReveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-subheadline {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--muted-text);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .hero-subheadline em {
+            font-style: italic;
+            color: var(--deep-text);
+            font-family: var(--font-headline);
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           SOS BUTTON
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .sos-button-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 3rem;
+        }
+
+        .sos-button {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: none;
+            cursor: none;
+            background: linear-gradient(135deg, var(--citron-yellow) 0%, var(--banana-yellow) 50%, var(--butter-yellow) 100%);
+            box-shadow: 
+                0 10px 40px rgba(233, 217, 74, 0.35),
+                0 4px 12px rgba(46, 42, 31, 0.1),
+                inset 0 2px 4px rgba(255, 255, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            will-change: transform;
+            z-index: 2;
+        }
+
+        .sos-button:hover {
+            transform: scale(1.08);
+            box-shadow: 
+                0 15px 50px rgba(233, 217, 74, 0.45),
+                0 6px 16px rgba(46, 42, 31, 0.12),
+                inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .sos-button:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 5px 20px rgba(233, 217, 74, 0.3),
+                0 2px 8px rgba(46, 42, 31, 0.1);
+        }
+
+        .sos-button-text {
+            font-family: var(--font-headline);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--deep-text);
+            line-height: 1;
+        }
+
+        .sos-button-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted-text);
+            margin-top: 0.3rem;
+        }
+
+        /* Pulse rings behind SOS button */
+        .sos-pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--citron-yellow) 0%, transparent 70%);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .sos-pulse-ring.ring-1 {
+            width: 200px;
+            height: 200px;
+            animation: sosPulse 3s ease-out infinite;
+        }
+
+        .sos-pulse-ring.ring-2 {
+            width: 240px;
+            height: 240px;
+            animation: sosPulse 3s ease-out infinite 1s;
+        }
+
+        .sos-pulse-ring.ring-3 {
+            width: 280px;
+            height: 280px;
+            animation: sosPulse 3s ease-out infinite 2s;
+        }
+
+        @keyframes sosPulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.4; }
+            100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+        }
+
+        /* Ghost button */
+        .ghost-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.85rem 2rem;
+            border-radius: 100px;
+            border: 1.5px solid rgba(46, 42, 31, 0.2);
+            background: transparent;
+            color: var(--deep-text);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ghost-button:hover {
+            background: rgba(233, 217, 74, 0.15);
+            border-color: var(--citron-yellow);
+            transform: translateY(-2px);
+        }
+
+        .ghost-button svg {
+            transition: transform 0.3s ease;
+        }
+
+        .ghost-button:hover svg {
+            transform: translateY(3px);
+        }
+
+        /* Hero status chips */
+        .hero-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 3rem;
+        }
+
+        .hero-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted-text);
+            letter-spacing: 0.03em;
+            cursor: none;
+        }
+
+        .hero-chip svg {
+            width: 14px;
+            height: 14px;
+            color: var(--chartreuse);
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           SECTIONS GENERAL
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        section {
+            position: relative;
+            z-index: 2;
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: var(--font-headline);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--deep-text);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--muted-text);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto 4rem;
+            line-height: 1.7;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           TRIGGER SYSTEM CSS (Device-Adaptive)
+           Yellow palette â€” desktop voice + mobile shake
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .trigger-widget {
+            margin-top: 2.5rem;
+            padding: 1.5rem 2rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            overflow: hidden;
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .trigger-widget .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .trigger-widget .status-pill.desktop { background: rgba(201, 212, 92, 0.15); color: #5a7a3a; border: 1px solid rgba(201, 212, 92, 0.25); }
+        .trigger-widget .status-pill.mobile { background: rgba(233, 217, 74, 0.15); color: #8a7a3a; border: 1px solid rgba(233, 217, 74, 0.25); }
+        .trigger-widget .status-pill.fallback { background: rgba(107, 100, 80, 0.08); color: var(--muted-text); border: 1px solid rgba(107, 100, 80, 0.12); }
+
+        .mic-widget, .shake-widget {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .mic-center {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--citron-yellow), var(--chartreuse));
+            display: flex; align-items: center; justify-content: center;
+            position: relative; z-index: 2;
+            box-shadow: 0 4px 16px rgba(233, 217, 74, 0.35);
+        }
+        .mic-center svg { width: 22px; height: 22px; color: var(--deep-text); }
+        .listening-ring {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); border-radius: 50%;
+            border: 2px solid var(--citron-yellow); opacity: 0.5; pointer-events: none;
+        }
+        .listening-ring.lr-1 { width: 68px; height: 68px; animation: listeningPulse 2.5s ease-out infinite; }
+        .listening-ring.lr-2 { width: 86px; height: 86px; animation: listeningPulse 2.5s ease-out infinite 0.5s; }
+        .listening-ring.lr-3 { width: 104px; height: 104px; animation: listeningPulse 2.5s ease-out infinite 1s; }
+        @keyframes listeningPulse {
+            0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.5; border-width: 2px; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; border-width: 1px; }
+        }
+
+        .shake-icon-wrapper { position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
+        .shake-icon-wrapper svg { width: 32px; height: 32px; color: var(--deep-text); }
+        .shake-icon-wrapper.shaking svg { animation: shakePhone 0.8s ease-in-out; }
+        @keyframes shakePhone {
+            0%, 100% { transform: rotate(0deg); }
+            10% { transform: rotate(-8deg); }
+            20% { transform: rotate(8deg); }
+            30% { transform: rotate(-6deg); }
+            40% { transform: rotate(6deg); }
+            50% { transform: rotate(-4deg); }
+            60% { transform: rotate(4deg); }
+            70% { transform: rotate(-2deg); }
+            80% { transform: rotate(2deg); }
+            90% { transform: rotate(0deg); }
+        }
+
+        .transcript-line {
+            font-size: 0.8rem;
+            color: var(--muted-text);
+            min-height: 1.3em;
+            margin-top: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .transcript-line.active { opacity: 1; }
+
+        .sensitivity-meter {
+            width: 100%; max-width: 200px; height: 8px;
+            background: rgba(233, 217, 74, 0.15);
+            border-radius: 4px; overflow: hidden;
+            margin-top: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .sensitivity-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--citron-yellow), var(--chartreuse));
+            width: 0%; transition: width 0.05s ease-out; border-radius: 4px;
+        }
+
+        .permission-modal {
+            position: fixed; inset: 0; z-index: 1000;
+            background: rgba(46, 42, 31, 0.3);
+            backdrop-filter: blur(12px);
+            display: none; align-items: center; justify-content: center;
+            padding: 1rem;
+        }
+        .permission-modal.active { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .permission-box {
+            background: rgba(255, 250, 230, 0.85);
+            backdrop-filter: blur(24px);
+            border-radius: 24px; padding: 2.5rem;
+            max-width: 400px; width: 100%; text-align: center;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: 0 20px 60px rgba(233, 217, 74, 0.15);
+        }
+        .permission-box h3 { font-family: var(--font-headline); font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--deep-text); }
+        .permission-box p { font-size: 0.85rem; color: var(--muted-text); margin-bottom: 1.5rem; line-height: 1.6; }
+        .perm-icon {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--lemon-yellow), var(--citron-yellow));
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.25rem; box-shadow: 0 4px 16px rgba(233, 217, 74, 0.3);
+        }
+        .perm-icon svg { width: 24px; height: 24px; color: var(--deep-text); }
+        .btn-sm {
+            padding: 0.6rem 1.2rem; font-size: 0.75rem; border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+            border: none; font-family: var(--font-body); font-weight: 600; cursor: none;
+            transition: all 0.25s ease; text-decoration: none;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           LOADING SCREEN
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .loading-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: linear-gradient(135deg, var(--cream-base) 0%, var(--pale-yellow) 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        .loading-screen.done { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loading-logo {
+            font-family: var(--font-headline); font-size: 2.5rem; font-weight: 600; color: var(--deep-text);
+            animation: logoPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes logoPulse { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
+        .loading-bar {
+            width: 120px; height: 3px; border-radius: 2px;
+            background: rgba(233, 217, 74, 0.15); margin-top: 1.5rem; overflow: hidden;
+        }
+        .loading-bar-fill {
+            height: 100%; width: 0; background: linear-gradient(90deg, var(--citron-yellow), var(--chartreuse));
+            border-radius: 2px; animation: barFill 0.8s ease forwards;
+        }
+        @keyframes barFill { to { width: 100%; } }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           ONBOARDING MODAL
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .onboarding-overlay {
+            position: fixed; inset: 0; z-index: 1001;
+            background: rgba(46, 42, 31, 0.35); backdrop-filter: blur(12px);
+            display: none; align-items: center; justify-content: center; padding: 1rem;
+            transition: opacity 0.4s ease;
+        }
+        .onboarding-overlay.active { display: flex; opacity: 1; }
+        .onboarding-card {
+            background: rgba(255, 250, 230, 0.9); backdrop-filter: blur(24px);
+            border-radius: 28px; padding: 2.5rem; max-width: 480px; width: 100%;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: 0 24px 64px rgba(233, 217, 74, 0.15);
+            position: relative; overflow: hidden;
+        }
+        .onboarding-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--citron-yellow), var(--chartreuse), var(--lemon-yellow));
+            border-radius: 28px 28px 0 0;
+        }
+        .onboarding-step { display: none; animation: stepIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .onboarding-step.active { display: block; }
+        @keyframes stepIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .onboarding-icon {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--lemon-yellow), var(--citron-yellow));
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.25rem; box-shadow: 0 4px 16px rgba(233, 217, 74, 0.3);
+        }
+        .onboarding-icon svg { width: 24px; height: 24px; color: var(--deep-text); }
+        .onboarding-title {
+            font-family: var(--font-headline); font-size: 1.5rem; font-weight: 600;
+            color: var(--deep-text); text-align: center; margin-bottom: 0.5rem;
+        }
+        .onboarding-desc {
+            font-size: 0.9rem; color: var(--muted-text); text-align: center;
+            line-height: 1.65; margin-bottom: 1.5rem;
+        }
+        .onboarding-progress {
+            display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem;
+        }
+        .progress-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: rgba(233, 217, 74, 0.2); transition: all 0.3s ease;
+        }
+        .progress-dot.active { background: var(--citron-yellow); transform: scale(1.2); }
+        .onboarding-actions {
+            display: flex; gap: 0.75rem; justify-content: center; align-items: center;
+        }
+        .onboarding-actions .skip { font-size: 0.75rem; color: var(--muted-text); text-decoration: none; cursor: none; transition: color 0.2s ease; }
+        .onboarding-actions .skip:hover { color: var(--deep-text); }
+        .contact-form-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .contact-form-row input {
+            flex: 1; padding: 0.65rem 0.9rem; border-radius: 12px;
+            border: 1px solid rgba(62,47,38,0.1); background: rgba(255,255,255,0.5);
+            font-family: var(--font-body); font-size: 0.85rem; color: var(--deep-text); outline: none;
+        }
+        .contact-form-row input:focus { border-color: var(--citron-yellow); box-shadow: 0 0 0 3px rgba(233,217,74,0.1); }
+        .contact-form-row input::placeholder { color: var(--muted-text); }
+        .contact-chip {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.3rem 0.6rem; border-radius: 100px;
+            font-size: 0.75rem; font-weight: 500; color: var(--deep-text);
+            background: rgba(233, 217, 74, 0.12); border: 1px solid rgba(233,217,74,0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           PWA INSTALL BUTTON
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .install-btn {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+            z-index: 200; padding: 0.75rem 1.5rem; border-radius: 100px;
+            font-size: 0.85rem; font-weight: 600; gap: 0.5rem;
+            display: none; align-items: center; cursor: none;
+            background: linear-gradient(135deg, var(--citron-yellow), var(--banana-yellow));
+            color: var(--deep-text); border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(233, 217, 74, 0.25), 0 2px 8px rgba(46,42,31,0.06);
+            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+        }
+        .install-btn.show { display: inline-flex; animation: installSlideUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+        @keyframes installSlideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        .install-btn:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 12px 40px rgba(233, 217, 74, 0.3); }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           ACCESSIBILITY & FOCUS STATES
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        a:focus-visible, button:focus-visible, input:focus-visible, .nav-item:focus-visible, .tab-item:focus-visible, .rec-btn:focus-visible, .contact-action-btn:focus-visible, .station-btn:focus-visible {
+            outline: 2px solid var(--citron-yellow); outline-offset: 3px; border-radius: 8px;
+        }
+        .btn:focus-visible, .btn-sm:focus-visible, .btn-primary:focus-visible, .ghost-button:focus-visible { outline-offset: 4px; }
+        .sos-button:focus-visible { outline: 3px solid var(--chartreuse); outline-offset: 6px; border-radius: 50%; }
+        .toggle-switch:focus-visible { outline: 2px solid var(--citron-yellow); outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            .blob { display: none; }
+        }
+        @media (max-width: 360px) {
+            body { font-size: 14px; }
+            .hero-headline { font-size: 2rem; }
+            .sos-button { width: 130px; height: 130px; }
+            .sos-button-text { font-size: 1.6rem; }
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           FOOTER CREDIT
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .footer-credit {
+            font-size: 0.75rem; color: var(--muted-text); text-align: center;
+            margin-top: 1rem; opacity: 0.7; transition: opacity 0.3s ease;
+        }
+        .footer-credit:hover { opacity: 1; }
+        .footer-credit a {
+            color: var(--deep-text); text-decoration: none; font-weight: 600; position: relative;
+        }
+        .footer-credit a::after {
+            content: 'âœ¨'; position: absolute; right: -1.2em; top: -0.2em;
+            font-size: 0.8em; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .footer-credit a:hover::after { opacity: 1; transform: translateY(-2px); }
+
+        /* Go to Dashboard link in SOS success */
+        .dashboard-link {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            margin-top: 1rem; padding: 0.6rem 1.2rem; border-radius: 12px;
+            background: rgba(233, 217, 74, 0.15); border: 1px solid rgba(233,217,74,0.25);
+            font-size: 0.85rem; font-weight: 600; color: var(--deep-text); text-decoration: none;
+            transition: all 0.25s ease; cursor: none;
+        }
+        .dashboard-link:hover { background: rgba(233, 217, 74, 0.25); transform: translateY(-2px); }
+        @keyframes recWave {
+            0% { height: 4px; }
+            100% { height: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">SafeHer</div>
+        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+    </div>
+
+    <!-- Onboarding Modal -->
+    <div class="onboarding-overlay" id="onboardingOverlay">
+        <div class="onboarding-card">
+            <!-- Step 1: Welcome -->
+            <div class="onboarding-step active" id="obStep1">
+                <div class="onboarding-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3 class="onboarding-title">Welcome to SafeHer</h3>
+                <p class="onboarding-desc">A calm, approachable emergency companion that listens, responds, and protects â€” without the panic. Let's set you up in 3 quick steps.</p>
+                <div class="onboarding-progress">
+                    <div class="progress-dot active"></div>
+                    <div class="progress-dot"></div>
+                    <div class="progress-dot"></div>
+                </div>
+                <div class="onboarding-actions">
+                    <a href="#" class="skip" id="obSkip1">Skip</a>
+                    <button class="btn btn-primary" id="obNext1" data-magnetic>Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Emergency Contacts -->
+            <div class="onboarding-step" id="obStep2">
+                <div class="onboarding-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <h3 class="onboarding-title">Add Emergency Contacts</h3>
+                <p class="onboarding-desc">Add at least one person who will be notified instantly when you trigger SOS.</p>
+                <div id="obContactsList" style="margin-bottom:1rem;"></div>
+                <div class="contact-form-row">
+                    <input type="text" id="obContactName" placeholder="Name (e.g. Mom)" maxlength="30">
+                    <input type="tel" id="obContactPhone" placeholder="Phone number" maxlength="20">
+                </div>
+                <button class="btn btn-ghost" id="obAddContact" style="width:100%; margin-bottom:1rem;" data-magnetic>+ Add Contact</button>
+                <div class="onboarding-progress">
+                    <div class="progress-dot active"></div>
+                    <div class="progress-dot active"></div>
+                    <div class="progress-dot"></div>
+                </div>
+                <div class="onboarding-actions">
+                    <button class="btn btn-ghost" id="obBack2" data-magnetic>Back</button>
+                    <button class="btn btn-primary" id="obNext2" data-magnetic>Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Trigger Word -->
+            <div class="onboarding-step" id="obStep3">
+                <div class="onboarding-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </div>
+                <h3 class="onboarding-title">Choose Your Trigger Word</h3>
+                <p class="onboarding-desc">Say this word aloud and SafeHer will instantly activate SOS â€” even with your phone locked. Default is "help".</p>
+                <input type="text" id="obTriggerWord" value="help" maxlength="20" style="text-align:center; font-size:1.5rem; font-family:var(--font-headline); font-weight:700; padding:0.75rem; border-radius:14px; border:1px solid rgba(62,47,38,0.1); background:rgba(255,255,255,0.5); color:var(--deep-text); width:100%; margin-bottom:1.5rem; outline:none; cursor:none;">
+                <div class="onboarding-progress">
+                    <div class="progress-dot active"></div>
+                    <div class="progress-dot active"></div>
+                    <div class="progress-dot active"></div>
+                </div>
+                <div class="onboarding-actions">
+                    <button class="btn btn-ghost" id="obBack3" data-magnetic>Back</button>
+                    <button class="btn btn-primary" id="obFinish" data-magnetic>Get Started</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Install Button (mobile) -->
+    <button class="install-btn" id="installBtn" data-magnetic>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Add SafeHer to Home Screen
+    </button>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         CUSTOM CURSOR ELEMENTS
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="cursor-trail" id="trail1"></div>
+    <div class="cursor-trail" id="trail2"></div>
+    <div class="cursor-trail" id="trail3"></div>
+    <div class="cursor-trail" id="trail4"></div>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         FLOATING BLOB BACKGROUND
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <div class="blob-container" id="blobContainer">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+        <div class="blob blob-5"></div>
+    </div>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         NAVIGATION
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <nav class="navbar glass" id="navbar">
+        <a href="#" class="logo">SafeHer</a>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+            <div class="glass nav-status">
+                <span class="status-dot"></span>
+                <span>Listening for trigger word</span>
+            </div>
+            <div id="backendStatus" style="font-size:0.8rem; padding: 0.3rem 0.8rem; 
+  background: rgba(255,250,230,0.3); border-radius: 999px; 
+  border: 1px solid rgba(255,255,255,0.2);">
+  ðŸ”´ Backend Offline
+</div>
+            <a href="dashboard.html" class="btn-sm btn-primary" style="border-radius:10px; padding:0.45rem 0.9rem; font-size:0.7rem;" data-magnetic aria-label="View Dashboard">View Dashboard</a>
+        </div>
+    </nav>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         HERO SECTION
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-label reveal">Women's Safety SOS App</div>
+            <h1 class="hero-headline" id="heroHeadline">
+                Safety that feels<br>warm, not alarming
+            </h1>
+            <p class="hero-subheadline reveal reveal-delay-2">
+                A calm, approachable emergency companion that listens, responds, and protects â€” <em>without the panic.</em> We chose warm yellow over alarming red because peace of mind shouldn't feel like a warning.
+            </p>
+
+            <div class="sos-button-container reveal reveal-delay-3" style="position:relative;">
+                <div class="sos-pulse-ring ring-1"></div>
+                <div class="sos-pulse-ring ring-2"></div>
+                <div class="sos-pulse-ring ring-3"></div>
+                <button class="sos-button" id="sosButton" data-magnetic>
+                    <span class="sos-button-text">SOS</span>
+                    <span class="sos-button-label">Press & Hold</span>
+                </button>
+                <div id="sosWarningBadge" style="display:none; position:absolute; top:-5px; right:-5px; background:rgba(181, 101, 74, 0.9); backdrop-filter:blur(8px); border:1px solid rgba(255, 255, 255, 0.3); color:white; border-radius:50%; width:32px; height:32px; align-items:center; justify-content:center; font-size:14px; box-shadow:0 4px 12px rgba(181, 101, 74, 0.3); z-index:10; cursor:help;" title="Location permission denied! GPS sharing is offline.">âš ï¸</div>
+            </div>
+
+            <a href="#how-it-works" class="ghost-button reveal reveal-delay-4">
+                How it works
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 13l5 5 5-5"/>
+                    <path d="M7 6l5 5 5-5"/>
+                </svg>
+            </a>
+
+            <div class="hero-chips reveal reveal-delay-5">
+                <div class="hero-chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Response &lt;3 sec
+                </div>
+                <div class="hero-chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Live GPS
+                </div>
+                <div class="hero-chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                    Auto-calls
+                </div>
+                <div class="hero-chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                    Evidence recording
+                </div>
+                <div class="hero-chip glass" id="voiceTriggerBadge" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    Voice Trigger Active
+                    <span style="position:relative; cursor:help;" title="Say 'help' near your mic to trigger SOS automatically">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Trigger Widget â€” Device-Adaptive SOS (Voice Desktop / Shake Mobile) -->
+            <div class="trigger-widget glass reveal reveal-delay-6" id="triggerWidget">
+                <div class="status-pill" id="triggerStatus">Checking device...</div>
+
+                <!-- Desktop: Voice Trigger -->
+                <div class="mic-widget" id="voiceWidget" style="display:none;">
+                    <div style="position:relative; width:80px; height:80px; display:flex; align-items:center; justify-content:center; margin:0 auto;">
+                        <div class="mic-center">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        </div>
+                        <div class="listening-ring lr-1"></div>
+                        <div class="listening-ring lr-2"></div>
+                        <div class="listening-ring lr-3"></div>
+                    </div>
+                    <div class="transcript-line" id="voiceTranscript">Listening... say "help" to trigger</div>
+                    <div style="margin-top:0.5rem;">
+                        <button class="btn-sm btn-primary" id="btnMicPermission" data-magnetic>Enable Microphone</button>
+                    </div>
+                    <div style="margin-top:0.5rem; font-size:0.7rem; color:var(--muted-text);">
+                        <a href="#" id="switchToShake" style="color:var(--muted-text); text-decoration:underline; cursor:none;">Try shake trigger instead</a>
+                    </div>
+                </div>
+
+                <!-- Mobile: Shake Trigger -->
+                <div class="shake-widget" id="shakeWidget" style="display:none;">
+                    <div class="shake-icon-wrapper" id="shakeIcon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </div>
+                    <div style="font-family:var(--font-headline); font-size:1.1rem; font-weight:600; color:var(--deep-text); margin-top:0.5rem;">Shake to Alert</div>
+                    <div style="font-size:0.8rem; color:var(--muted-text); margin-top:0.25rem;">Shake your phone 3 times to trigger SOS</div>
+                    <div class="sensitivity-meter" id="sensitivityMeter"><div class="sensitivity-bar" id="sensitivityBar"></div></div>
+                    <div style="margin-top:0.75rem;">
+                        <button class="btn-sm btn-primary" id="btnMotionPermission" data-magnetic>Enable Shake Detection</button>
+                    </div>
+                    <div style="margin-top:0.5rem; font-size:0.7rem; color:var(--muted-text);">
+                        <a href="#" id="switchToVoice" style="color:var(--muted-text); text-decoration:underline; cursor:none;">Try voice trigger instead</a>
+                    </div>
+                </div>
+
+                <!-- Fallback: API not supported -->
+                <div id="fallbackWidget" style="display:none; padding:0.5rem 0;">
+                    <div style="font-size:0.85rem; color:var(--muted-text);">
+                        Your browser doesn't support automatic triggers.<br>
+                        Use the <strong>SOS button</strong> above for emergencies.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <section id="features">
+        <h2 class="section-title reveal">Built for real moments</h2>
+        <p class="section-subtitle reveal reveal-delay-1">Six core features designed to protect, notify, and document â€” instantly and automatically.</p>
+
+        <div class="features-grid">
+            <!-- Card 1: Trigger Word Detection -->
+            <div class="feature-card reveal reveal-delay-1" data-magnetic>
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Trigger Word Detection</h3>
+                <p class="feature-desc">Continuously listens for a custom safe word. When spoken, the app activates instantly â€” no need to unlock your phone or press a button.</p>
+                <div class="feature-tag">SpeechRecognition</div>
+            </div>
+
+            <!-- Card 2: Auto Emergency Calls -->
+            <div class="feature-card reveal reveal-delay-2" data-magnetic>
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Auto Emergency Calls</h3>
+                <p class="feature-desc">Twilio integration dials your emergency contacts in sequence. If the first doesn't pick up, it moves to the next automatically.</p>
+                <div class="feature-tag">Twilio API</div>
+            </div>
+
+            <!-- Card 3: Live GPS SMS -->
+            <div class="feature-card reveal reveal-delay-3" data-magnetic>
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Live GPS Location</h3>
+                <p class="feature-desc">Captures precise coordinates and sends a map link via SMS to all trusted contacts â€” updated in real-time until you mark yourself safe.</p>
+                <div class="feature-tag">Geolocation API</div>
+            </div>
+
+            <!-- Card 4: Evidence Recording -->
+            <div class="feature-card reveal reveal-delay-4" data-magnetic>
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Evidence Recording</h3>
+                <p class="feature-desc">Automatically starts recording audio evidence from the moment the trigger is activated. Stored locally and optionally uploaded to cloud.</p>
+                <div class="feature-tag">PyAudio</div>
+            </div>
+
+            <!-- Card 5: Police Station Map -->
+            <div class="feature-card reveal reveal-delay-5" data-magnetic>
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                        <line x1="8" y1="2" x2="8" y2="18"/>
+                        <line x1="16" y1="6" x2="16" y2="22"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Nearest Police Station</h3>
+                <p class="feature-desc">Interactive Leaflet.js map shows the closest police stations, hospitals, and safe zones with one-tap directions.</p>
+                <div class="feature-tag">Leaflet.js</div>
+            </div>
+
+            <!-- Card 6: LIVE Listening Widget -->
+            <div class="feature-card feature-card-live reveal reveal-delay-6" data-magnetic>
+                <div class="listening-widget">
+                    <div class="mic-center">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                    </div>
+                    <div class="listening-ring ring-1"></div>
+                    <div class="listening-ring ring-2"></div>
+                    <div class="listening-ring ring-3"></div>
+                    <div class="listening-ring ring-4"></div>
+                </div>
+                <div class="live-badge">
+                    <span class="live-dot"></span>
+                    LIVE
+                </div>
+                <h3 class="feature-title">Always Listening</h3>
+                <p class="feature-desc">Background mic monitoring runs continuously. The AI distinguishes your trigger word from normal conversation with 94% accuracy.</p>
+                <div class="feature-tag">Python + Flask</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         HOW IT WORKS â€” TIMELINE
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <section id="how-it-works">
+        <h2 class="section-title reveal">How it works</h2>
+        <p class="section-subtitle reveal reveal-delay-1">From trigger to safety in under 3 seconds. Every step is automated â€” you never need to fumble with your phone.</p>
+
+        <div class="timeline">
+            <div class="timeline-line"></div>
+
+            <div class="timeline-step reveal reveal-delay-1">
+                <div class="timeline-circle">1</div>
+                <div class="timeline-content glass">
+                    <h3>Trigger Detected</h3>
+                    <p>You speak your custom safe word or press the SOS button. The app wakes instantly, even from the lock screen.</p>
+                </div>
+            </div>
+
+            <div class="timeline-step reveal reveal-delay-2">
+                <div class="timeline-circle">2</div>
+                <div class="timeline-content glass">
+                    <h3>GPS Captured</h3>
+                    <p>Your precise latitude and longitude are captured using the browser's Geolocation API with high-accuracy mode enabled.</p>
+                </div>
+            </div>
+
+            <div class="timeline-step reveal reveal-delay-3">
+                <div class="timeline-circle">3</div>
+                <div class="timeline-content glass">
+                    <h3>Emergency Call Initiated</h3>
+                    <p>Twilio places the first call to your primary emergency contact. If no answer in 15 seconds, it moves to contact #2.</p>
+                </div>
+            </div>
+
+            <div class="timeline-step reveal reveal-delay-4">
+                <div class="timeline-circle">4</div>
+                <div class="timeline-content glass">
+                    <h3>SMS + Location Sent</h3>
+                    <p>All contacts receive an SMS with your live location link and a pre-written distress message. Map opens in one tap.</p>
+                </div>
+            </div>
+
+            <div class="timeline-step reveal reveal-delay-5">
+                <div class="timeline-circle">5</div>
+                <div class="timeline-content glass">
+                    <h3>Audio Recording + Map</h3>
+                    <p>PyAudio begins recording. The nearest police station map appears on-screen with directions. Evidence is timestamped.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         TECH STACK BADGES
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <section id="tech-stack">
+        <h2 class="section-title reveal">Powered by</h2>
+        <p class="section-subtitle reveal reveal-delay-1">A modern, reliable stack chosen for speed, accuracy, and real-world dependability.</p>
+
+        <div class="tech-grid">
+            <div class="tech-badge glass reveal reveal-delay-1" data-magnetic>
+                <span class="tech-dot" style="background: #3776AB;"></span>
+                Python
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-2" data-magnetic>
+                <span class="tech-dot" style="background: #000;"></span>
+                Flask
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-1" data-magnetic>
+                <span class="tech-dot" style="background: #F22F46;"></span>
+                Twilio
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-2" data-magnetic>
+                <span class="tech-dot" style="background: #4CAF50;"></span>
+                SpeechRecognition
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-3" data-magnetic>
+                <span class="tech-dot" style="background: #FF9800;"></span>
+                PyAudio
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-2" data-magnetic>
+                <span class="tech-dot" style="background: #199900;"></span>
+                Leaflet.js
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-3" data-magnetic>
+                <span class="tech-dot" style="background: #4285F4;"></span>
+                Geolocation API
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-4" data-magnetic>
+                <span class="tech-dot" style="background: #E34F26;"></span>
+                HTML5
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-3" data-magnetic>
+                <span class="tech-dot" style="background: #264DE4;"></span>
+                CSS3
+            </div>
+            <div class="tech-badge glass reveal reveal-delay-4" data-magnetic>
+                <span class="tech-dot" style="background: #F7DF1E;"></span>
+                JavaScript
+            </div>
+        </div>
+    </section>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         FOOTER
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <footer class="footer glass">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">SafeHer</span>
+                <p class="footer-tagline">Calm technology for critical moments.</p>
+            </div>
+            <div class="footer-credits">
+                <p>Frontend portfolio project showcasing glassmorphism design, custom cursor physics, scroll-triggered animations, and premium micro-interactions.</p>
+                <p class="footer-copyright">Designed & built with care. No backend connected â€” this is a UI/UX demonstration.</p>
+                <p class="footer-credit">Built with care by <a href="#">Chetna</a> â€” a frontend portfolio project.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         SOS MODAL
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal glass-strong">
+            <div class="modal-header">
+                <div class="modal-icon warning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <h2 class="modal-title" id="modalTitle">SOS Triggered!</h2>
+                <p class="modal-subtitle" id="modalMsg">Emergency contacts will be notified in...</p>
+            </div>
+
+            <div class="modal-countdown" id="modalCountdown">
+                <span class="countdown-number" id="countdown">3</span>
+            </div>
+
+            <div class="modal-success" id="modalSuccess">
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <h3>Emergency contacts notified</h3>
+                <p>Your location has been shared and audio recording is active.</p>
+                
+                <!-- Audio Recording Indicator -->
+                <div id="recordingIndicator" style="display:none; align-items:center; justify-content:center; gap:0.75rem; margin:1.25rem 0; padding:0.6rem 1rem; border-radius:12px; background:rgba(181, 101, 74, 0.1); border:1px solid rgba(181, 101, 74, 0.2);">
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--deep-text);">ðŸ”´ Recording evidence...</span>
+                    <!-- Animated sound wave bars -->
+                    <div class="recording-bars" style="display:flex; align-items:flex-end; gap:2px; height:16px;">
+                        <div class="rec-bar" style="width:3px; height:8px; background:var(--alert-terra); border-radius:1px; animation: recWave 1s ease-in-out infinite alternate;"></div>
+                        <div class="rec-bar" style="width:3px; height:14px; background:var(--alert-terra); border-radius:1px; animation: recWave 1s ease-in-out infinite alternate 0.2s;"></div>
+                        <div class="rec-bar" style="width:3px; height:6px; background:var(--alert-terra); border-radius:1px; animation: recWave 1s ease-in-out infinite alternate 0.4s;"></div>
+                        <div class="rec-bar" style="width:3px; height:12px; background:var(--alert-terra); border-radius:1px; animation: recWave 1s ease-in-out infinite alternate 0.1s;"></div>
+                        <div class="rec-bar" style="width:3px; height:4px; background:var(--alert-terra); border-radius:1px; animation: recWave 1s ease-in-out infinite alternate 0.3s;"></div>
+                    </div>
+                    <span id="recordingTime" style="font-size:0.8rem; font-weight:700; color:var(--deep-text); margin-left:0.5rem;">00:00</span>
+                </div>
+
+                <a href="dashboard.html" class="dashboard-link" data-magnetic aria-label="Go to SafeHer Dashboard">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Go to Dashboard
+                </a>
+            </div>
+
+            <button class="modal-cancel" id="modalCancel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                Cancel â€” I'm Safe
+            </button>
+        </div>
+    </div>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         PERMISSION MODALS (Voice + Motion)
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <div class="permission-modal" id="micPermissionModal">
+        <div class="permission-box">
+            <div class="perm-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </div>
+            <h3>Microphone Access</h3>
+            <p>SafeHer needs microphone access to listen for your trigger word ("help") and automatically activate SOS when you need it.</p>
+            <button class="btn btn-primary" id="btnGrantMic" style="width:100%;" data-magnetic>Allow Microphone Access</button>
+            <button class="btn btn-ghost" id="btnDenyMic" style="width:100%; margin-top:0.5rem;" data-magnetic>Not Now</button>
+        </div>
+    </div>
+
+    <div class="permission-modal" id="motionPermissionModal">
+        <div class="permission-box">
+            <div class="perm-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <h3>Motion Access</h3>
+            <p>SafeHer needs motion sensor access to detect when you shake your phone to trigger SOS in an emergency.</p>
+            <button class="btn btn-primary" id="btnGrantMotion" style="width:100%;" data-magnetic>Allow Motion Access</button>
+            <button class="btn btn-ghost" id="btnDenyMotion" style="width:100%; margin-top:0.5rem;" data-magnetic>Not Now</button>
+        </div>
+    </div>
+
+    <!-- Location Permission Modal -->
+    <div class="permission-modal" id="locationPermissionModal">
+        <div class="permission-box">
+            <div class="perm-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h3>Location Access</h3>
+            <p>SafeHer needs your location to send GPS coordinates to emergency contacts and find the nearest police stations when you trigger SOS.</p>
+            <button class="btn btn-primary" id="btnGrantLocation" style="width:100%;" data-magnetic>Allow Location Access</button>
+            <button class="btn btn-ghost" id="btnDenyLocation" style="width:100%; margin-top:0.5rem;" data-magnetic>Not Now</button>
+            <div id="locationWarning" style="display:none; margin-top:0.75rem; font-size:0.75rem; color:var(--muted-text); text-align:center;">
+                âš ï¸ Location access needed for GPS SMS
+            </div>
+        </div>
+    </div>
+
+
+    <style>
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           FEATURES GRID STYLES
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .features-grid { grid-template-columns: 1fr; }
+        }
+
+        .feature-card {
+            padding: 2rem 1.5rem;
+            border-radius: 24px;
+            background: rgba(255, 250, 230, 0.4);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(233, 217, 74, 0.1), 0 1px 3px rgba(46, 42, 31, 0.04);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--citron-yellow), var(--chartreuse), var(--lemon-yellow));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 20px 48px rgba(233, 217, 74, 0.18), 0 4px 12px rgba(46, 42, 31, 0.06);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--lemon-yellow) 0%, var(--citron-yellow) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 12px rgba(233, 217, 74, 0.25);
+        }
+
+        .feature-icon svg {
+            width: 22px;
+            height: 22px;
+            color: var(--deep-text);
+            stroke-width: 2.5;
+        }
+
+        .feature-title {
+            font-family: var(--font-headline);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--deep-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            font-size: 0.85rem;
+            color: var(--muted-text);
+            line-height: 1.65;
+            margin-bottom: 1rem;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            padding: 0.3rem 0.7rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--muted-text);
+            background: rgba(233, 217, 74, 0.15);
+            border: 1px solid rgba(233, 217, 74, 0.3);
+        }
+
+        /* Live listening card */
+        .feature-card-live {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .feature-card-live .feature-title,
+        .feature-card-live .feature-desc {
+            text-align: center;
+        }
+
+        .listening-widget {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mic-center {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--citron-yellow), var(--chartreuse));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 16px rgba(233, 217, 74, 0.4);
+        }
+
+        .mic-center svg {
+            width: 18px;
+            height: 18px;
+            color: var(--deep-text);
+            stroke-width: 2.5;
+        }
+
+        .listening-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2px solid var(--citron-yellow);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .listening-ring.ring-1 {
+            width: 55px;
+            height: 55px;
+            animation: listeningPulse 2.5s ease-out infinite;
+        }
+
+        .listening-ring.ring-2 {
+            width: 70px;
+            height: 70px;
+            animation: listeningPulse 2.5s ease-out infinite 0.5s;
+        }
+
+        .listening-ring.ring-3 {
+            width: 85px;
+            height: 85px;
+            animation: listeningPulse 2.5s ease-out infinite 1s;
+        }
+
+        .listening-ring.ring-4 {
+            width: 100px;
+            height: 100px;
+            animation: listeningPulse 2.5s ease-out infinite 1.5s;
+        }
+
+        @keyframes listeningPulse {
+            0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.5; border-width: 2px; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; border-width: 1px; }
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #fff;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+            animation: liveBlink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes liveBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           TIMELINE SECTION
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .timeline {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+            padding-left: 2rem;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 1rem;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--citron-yellow) 0%, var(--chartreuse) 50%, var(--lemon-yellow) 100%);
+            border-radius: 3px;
+            box-shadow: 0 0 20px rgba(233, 217, 74, 0.3);
+        }
+
+        .timeline-step {
+            position: relative;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .timeline-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-circle {
+            position: absolute;
+            left: -1.85rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--citron-yellow), var(--banana-yellow));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-headline);
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--deep-text);
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(233, 217, 74, 0.35), 0 0 0 4px rgba(255, 250, 230, 0.5);
+            z-index: 2;
+        }
+
+        .timeline-content {
+            padding: 1.5rem;
+            border-radius: 20px;
+            flex: 1;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+            cursor: none;
+        }
+
+        .timeline-content:hover {
+            transform: translateX(6px);
+            box-shadow: 0 12px 40px rgba(233, 217, 74, 0.15), 0 2px 8px rgba(46, 42, 31, 0.06);
+        }
+
+        .timeline-content h3 {
+            font-family: var(--font-headline);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--deep-text);
+        }
+
+        .timeline-content p {
+            font-size: 0.9rem;
+            color: var(--muted-text);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .timeline { padding-left: 1.5rem; }
+            .timeline-circle { left: -1.35rem; width: 2rem; height: 2rem; font-size: 0.85rem; }
+            .timeline-step { gap: 1rem; }
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           TECH STACK BADGES
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .tech-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.1rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--deep-text);
+            letter-spacing: 0.02em;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+            cursor: none;
+        }
+
+        .tech-badge:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 24px rgba(233, 217, 74, 0.15);
+        }
+
+        .tech-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           FOOTER
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .footer {
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 2rem;
+        }
+
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 2rem;
+        }
+
+        @media (max-width: 700px) {
+            .footer-inner { flex-direction: column; text-align: center; align-items: center; }
+        }
+
+        .footer-logo {
+            font-family: var(--font-headline);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--deep-text);
+        }
+
+        .footer-tagline {
+            font-size: 0.85rem;
+            color: var(--muted-text);
+            margin-top: 0.25rem;
+            font-style: italic;
+            font-family: var(--font-headline);
+        }
+
+        .footer-credits {
+            max-width: 400px;
+            text-align: right;
+        }
+
+        @media (max-width: 700px) {
+            .footer-credits { text-align: center; }
+        }
+
+        .footer-credits p {
+            font-size: 0.75rem;
+            color: var(--muted-text);
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-copyright {
+            opacity: 0.7;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           SOS MODAL
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(46, 42, 31, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active,
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 420px;
+            padding: 2.5rem;
+            border-radius: 28px;
+            text-align: center;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-overlay.active .modal,
+        .modal-overlay.show .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--citron-yellow), var(--chartreuse), var(--lemon-yellow));
+            border-radius: 28px 28px 0 0;
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            animation: modalIconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .modal-icon.warning {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            box-shadow: 0 4px 20px rgba(243, 156, 18, 0.3);
+        }
+
+        .modal-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #fff;
+        }
+
+        @keyframes modalIconPop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-title {
+            font-family: var(--font-headline);
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--deep-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            font-size: 0.9rem;
+            color: var(--muted-text);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-countdown {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .countdown-number {
+            font-family: var(--font-headline);
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--deep-text);
+            line-height: 1;
+            display: block;
+            animation: countdownPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.8; }
+        }
+
+        .modal-success {
+            display: none;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .modal-success.active {
+            display: block;
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--chartreuse), #8bc34a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            box-shadow: 0 4px 20px rgba(139, 195, 74, 0.3);
+            animation: checkmarkPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .success-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #fff;
+        }
+
+        @keyframes checkmarkPop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-success h3 {
+            font-family: var(--font-headline);
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--deep-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-success p {
+            font-size: 0.85rem;
+            color: var(--muted-text);
+            margin-bottom: 1.5rem;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-cancel {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            border-radius: 16px;
+            border: 2px solid rgba(46, 42, 31, 0.15);
+            background: transparent;
+            color: var(--deep-text);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-cancel:hover {
+            background: rgba(233, 217, 74, 0.15);
+            border-color: var(--citron-yellow);
+            transform: translateY(-2px);
+        }
+
+        .modal-cancel:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .modal-cancel svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Hide countdown when success is shown */
+        .modal-countdown.hidden {
+            display: none;
+        }
+
+        .modal-header.hidden {
+            display: none;
+        }
+
+        .modal-cancel.hidden {
+            display: none;
+        }
+    </style>
+
+    <script>
+
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // SAFEHER â€” INTERACTIONS & ANIMATIONS
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+    (function() {
+        'use strict';
+
+        // Check if touch device â€” disable custom cursor
+        const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // CUSTOM CURSOR with spring physics
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        if (!isTouchDevice) {
+            const cursor = document.getElementById('cursor');
+            const trails = [
+                document.getElementById('trail1'),
+                document.getElementById('trail2'),
+                document.getElementById('trail3'),
+                document.getElementById('trail4')
+            ];
+
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let cursorX = mouseX;
+            let cursorY = mouseY;
+            let trailPositions = trails.map(() => ({ x: mouseX, y: mouseY }));
+
+            // Smooth spring physics constants
+            const cursorSpeed = 0.15;  // Main cursor lag
+            const trailSpeeds = [0.12, 0.09, 0.06, 0.04]; // Each trail progressively laggier
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            function updateCursor() {
+                // Spring toward mouse position
+                cursorX += (mouseX - cursorX) * cursorSpeed;
+                cursorY += (mouseY - cursorY) * cursorSpeed;
+                cursor.style.transform = `translate(${cursorX - 10}px, ${cursorY - 10}px)`;
+
+                // Update trails with increasing lag
+                trails.forEach((trail, i) => {
+                    trailPositions[i].x += (mouseX - trailPositions[i].x) * trailSpeeds[i];
+                    trailPositions[i].y += (mouseY - trailPositions[i].y) * trailSpeeds[i];
+                    const size = [12, 8, 6, 4][i];
+                    trail.style.transform = `translate(${trailPositions[i].x - size/2}px, ${trailPositions[i].y - size/2}px)`;
+                });
+
+                requestAnimationFrame(updateCursor);
+            }
+            updateCursor();
+
+            // Hover detection for cursor growth
+            const hoverTargets = document.querySelectorAll('a, button, .feature-card, .tech-badge, .timeline-content, [data-magnetic]');
+            hoverTargets.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+            });
+        }
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // MAGNETIC BUTTON EFFECT
+        // Buttons slightly follow cursor when nearby
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        if (!isTouchDevice) {
+            const magneticElements = document.querySelectorAll('[data-magnetic]');
+            magneticElements.forEach(el => {
+                el.addEventListener('mousemove', (e) => {
+                    const rect = el.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    el.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+                });
+                el.addEventListener('mouseleave', () => {
+                    el.style.transform = '';
+                });
+            });
+        }
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // SCROLL REVEAL â€” IntersectionObserver
+        // Elements fade up + slide in when scrolled into view
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Optional: unobserve after reveal for performance
+                    // revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // HERO TEXT ANIMATION â€” Word stagger on load
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        const headline = document.getElementById('heroHeadline');
+        if (headline) {
+            const text = headline.innerHTML;
+            // Split by words and <br> tags, preserving line breaks
+            const parts = text.split(/(<br>\s*|<br\/>\s*)/i);
+            let delay = 0.2;
+            let html = '';
+            parts.forEach(part => {
+                if (/^<br/i.test(part)) {
+                    html += '<br>';
+                } else {
+                    const words = part.trim().split(/\s+/).filter(w => w.length > 0);
+                    words.forEach((word, i) => {
+                        html += `<span class="word" style="animation-delay: ${delay}s">${word}</span> `;
+                        delay += 0.08;
+                    });
+                }
+            });
+            headline.innerHTML = html.trim();
+        }
+
+        // Also animate hero label immediately
+        const heroLabel = document.querySelector('.hero-label');
+        if (heroLabel) {
+            heroLabel.classList.add('visible');
+        }
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // BLOB PARALLAX on mouse move
+        // Blobs move slightly opposite to mouse for depth
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        if (!isTouchDevice) {
+            const blobContainer = document.getElementById('blobContainer');
+            let targetX = 0, targetY = 0;
+            let currentX = 0, currentY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                targetX = (e.clientX / window.innerWidth - 0.5) * -40; // -20 to +20px
+                targetY = (e.clientY / window.innerHeight - 0.5) * -40;
+            });
+
+            function updateBlobs() {
+                currentX += (targetX - currentX) * 0.05;
+                currentY += (targetY - currentY) * 0.05;
+                if (blobContainer) {
+                    blobContainer.style.transform = `translate(${currentX}px, ${currentY}px)`;
+                }
+                requestAnimationFrame(updateBlobs);
+            }
+            updateBlobs();
+        }
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // NAVBAR SCROLL EFFECT
+        // Add subtle shadow when scrolled
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY > 50) {
+                navbar.style.boxShadow = '0 4px 24px rgba(233, 217, 74, 0.15)';
+            } else {
+                navbar.style.boxShadow = '0 8px 32px rgba(233, 217, 74, 0.12), 0 1px 3px rgba(46, 42, 31, 0.05)';
+            }
+            lastScroll = scrollY;
+        }, { passive: true });
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // SOS MODAL LOGIC
+        // Connected to Flask backend at http://127.0.0.1:5000
+        // ===================================================
+        let sosLatitude = null;
+        let sosLongitude = null;
+        let countdownInterval = null;
+        let countdownVal = 3;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+
+        // Get GPS as soon as page loads
+        window.addEventListener('load', function() {
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              function(position) {
+                sosLatitude = position.coords.latitude;
+                sosLongitude = position.coords.longitude;
+                console.log('GPS ready:', sosLatitude, sosLongitude);
+              },
+              function(error) {
+                console.log('GPS error:', error);
+              }
+            );
+          }
+          // Check backend status every 10 seconds
+          checkBackendStatus();
+          setInterval(checkBackendStatus, 10000);
+        });
+
+        // Check if Flask backend is running
+        async function checkBackendStatus() {
+          try {
+            const response = await fetch('http://127.0.0.1:5000/api/status');
+            if (response.ok) {
+              document.getElementById('backendStatus').textContent = '🟢 Backend Connected';
+              document.getElementById('backendStatus').style.color = '#2dd4a0';
+            }
+          } catch (e) {
+            document.getElementById('backendStatus').textContent = '🔴 Backend Offline';
+            document.getElementById('backendStatus').style.color = '#e8365d';
+          }
+        }
+
+        // SOS button click
+        async function triggerSOS() {
+          // Show modal
+          document.getElementById('modalOverlay').classList.add('show');
+          document.body.style.overflow = 'hidden';
+          document.getElementById('modalCountdown').classList.remove('hidden');
+          document.querySelector('.modal-header').classList.remove('hidden');
+          document.getElementById('modalCancel').classList.remove('hidden');
+          document.getElementById('modalSuccess').classList.remove('active');
+          document.getElementById('modalTitle').textContent = 'SOS Triggered!';
+          document.getElementById('modalMsg').textContent = 'Emergency contacts will be notified in...';
+          countdownVal = 3;
+          document.getElementById('countdown').textContent = countdownVal;
+
+          // Start audio recording
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (e) => {
+              if (e.data.size > 0) recordedChunks.push(e.data);
+            };
+            mediaRecorder.onstop = () => {
+              saveRecording();
+              stream.getTracks().forEach(track => track.stop());
+            };
+            mediaRecorder.start();
+            console.log('Recording started');
+          } catch (err) {
+            console.log('Mic not available:', err);
+          }
+
+          // Countdown then trigger
+          countdownInterval = setInterval(async () => {
+            countdownVal--;
+            document.getElementById('countdown').textContent = countdownVal;
+
+            if (countdownVal <= 0) {
+              clearInterval(countdownInterval);
+              document.getElementById('countdown').textContent = '📡';
+
+              // Send SOS to Flask backend
+              try {
+                const response = await fetch('http://127.0.0.1:5000/api/trigger-sos', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    latitude: sosLatitude || 'Unknown',
+                    longitude: sosLongitude || 'Unknown'
+                  })
+                });
+                const result = await response.json();
+                if (result.success) {
+                  document.getElementById('countdown').textContent = '✅';
+                  document.getElementById('modalTitle').textContent = 'Help is on the way!';
+                  document.getElementById('modalMsg').textContent = 
+                    'Emergency contacts notified. Stay on the line.';
+                }
+              } catch (e) {
+                document.getElementById('countdown').textContent = '⚠️';
+                document.getElementById('modalTitle').textContent = 'Backend Offline';
+                document.getElementById('modalMsg').textContent = 
+                  'Make sure app.py is running on your PC.';
+              }
+            }
+          }, 1000);
+        }
+
+        // Cancel SOS
+        async function cancelSOS() {
+          clearInterval(countdownInterval);
+          document.getElementById('modalOverlay').classList.remove('show');
+          document.body.style.overflow = '';
+
+          // Stop recording and save
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+          }
+
+          // Tell backend SOS cancelled
+          try {
+            await fetch('http://127.0.0.1:5000/api/cancel-sos', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' }
+            });
+          } catch (e) {
+            console.log('Backend offline');
+          }
+
+          showToast('✅ Glad you are safe!');
+        }
+
+        // Save recording to device
+        function saveRecording() {
+          if (recordedChunks.length === 0) return;
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const now = new Date();
+          const filename = `SafeHer_Evidence_${now.toISOString().replace(/[:.]/g, '-')}.webm`;
+          a.href = url;
+          a.download = filename;
+          a.click();
+
+          // Save to localStorage for recordings history
+          const recordings = JSON.parse(localStorage.getItem('safeher_recordings') || '[]');
+          recordings.unshift({
+            filename: filename,
+            date: now.toLocaleDateString(),
+            time: now.toLocaleTimeString(),
+            size: (blob.size / 1024).toFixed(1) + ' KB'
+          });
+          localStorage.setItem('safeher_recordings', JSON.stringify(recordings));
+          showToast('🎙️ Evidence recording saved!');
+        }
+
+        // Show toast message
+        function showToast(message) {
+          const toast = document.createElement('div');
+          toast.textContent = message;
+          toast.style.cssText = `
+            position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+            background: rgba(255,250,230,0.95); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.3); border-radius: 999px;
+            padding: 0.8rem 1.5rem; font-size: 0.9rem; color: #2E2A1F;
+            z-index: 9999; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            animation: fadeUp 0.3s ease;
+          `;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 3000);
+        }
+
+        function openSosModal() {
+          triggerSOS();
+        }
+
+        document.getElementById('sosButton').addEventListener('click', triggerSOS);
+        document.getElementById('modalCancel').addEventListener('click', cancelSOS);
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+          if (e.target === document.getElementById('modalOverlay')) cancelSOS();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && document.getElementById('modalOverlay').classList.contains('show')) cancelSOS();
+        });
+        // SMOOTH SCROLL for anchor links
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // GENTLE PARALLAX on sections
+        // Subtle speed difference for depth
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        const parallaxSections = document.querySelectorAll('section');
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            parallaxSections.forEach((section, index) => {
+                const speed = 0.02 + (index * 0.005);
+                const offset = scrollY * speed;
+                section.style.transform = `translateY(${offset * 0.3}px)`;
+            });
+        }, { passive: true });
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // DEVICE-ADAPTIVE TRIGGER SYSTEM
+        // Voice (Desktop) + Shake (Mobile) with graceful fallback
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        (function() {
+            const triggerWidget = document.getElementById('triggerWidget');
+            const triggerStatus = document.getElementById('triggerStatus');
+            const voiceWidget = document.getElementById('voiceWidget');
+            const shakeWidget = document.getElementById('shakeWidget');
+            const fallbackWidget = document.getElementById('fallbackWidget');
+            const voiceTranscript = document.getElementById('voiceTranscript');
+            const btnMicPermission = document.getElementById('btnMicPermission');
+            const btnMotionPermission = document.getElementById('btnMotionPermission');
+            const micPermissionModal = document.getElementById('micPermissionModal');
+            const motionPermissionModal = document.getElementById('motionPermissionModal');
+            const sensitivityBar = document.getElementById('sensitivityBar');
+            const shakeIcon = document.getElementById('shakeIcon');
+            function getTriggerWord() {
+                return localStorage.getItem('safeher_trigger_word') || 'help';
+            }
+
+            function showWidget(el) {
+                [voiceWidget, shakeWidget, fallbackWidget].forEach(w => { if (w) w.style.display = 'none'; });
+                if (el) {
+                    el.style.display = 'flex';
+                    el.style.opacity = '0';
+                    el.style.transform = 'scale(0.95)';
+                    requestAnimationFrame(() => {
+                        el.style.transition = 'opacity 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1)';
+                        el.style.opacity = '1';
+                        el.style.transform = 'scale(1)';
+                    });
+                }
+            }
+
+            function updateStatus(text, type) {
+                if (!triggerStatus) return;
+                triggerStatus.textContent = text;
+                triggerStatus.className = 'status-pill ' + (type || 'desktop');
+            }
+
+            function detectDevice() {
+                const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+                const isSmall = window.innerWidth < 768;
+                return (isTouch && isSmall) ? 'mobile' : 'desktop';
+            }
+
+            // â”€â”€â”€ VOICE TRIGGER (Web Speech API) â”€â”€â”€
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition = null;
+
+            function initVoice() {
+                if (!SpeechRecognition) {
+                    updateStatus('Voice not supported', 'fallback');
+                    showWidget(fallbackWidget);
+                    return;
+                }
+                updateStatus('ðŸŽ¤ Voice trigger active (Desktop)', 'desktop');
+                showWidget(voiceWidget);
+                navigator.permissions?.query({ name: 'microphone' }).then(perm => {
+                    if (perm.state === 'granted') { startVoice(); if (btnMicPermission) btnMicPermission.style.display = 'none'; }
+                    else { if (btnMicPermission) btnMicPermission.style.display = 'inline-flex'; }
+                }).catch(() => { if (btnMicPermission) btnMicPermission.style.display = 'inline-flex'; });
+            }
+
+            function startVoice() {
+                if (!SpeechRecognition) return;
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+                recognition.onresult = (event) => {
+                    const result = event.results[event.results.length - 1];
+                    const transcript = result[0].transcript.toLowerCase().trim();
+                    if (voiceTranscript) {
+                        voiceTranscript.textContent = 'Last heard: "' + transcript + '"';
+                        voiceTranscript.classList.add('active');
+                        setTimeout(() => voiceTranscript.classList.remove('active'), 2000);
+                    }
+                    if (transcript.includes(getTriggerWord())) {
+                        if (voiceTranscript) voiceTranscript.textContent = 'Trigger word detected!';
+                        if (recognition) recognition.stop();
+                        openSosModal();
+                    }
+                };
+                recognition.onerror = (e) => { if (e.error !== 'not-allowed' && e.error !== 'aborted') setTimeout(() => { if (recognition) recognition.start(); }, 1000); };
+                recognition.onend = () => { setTimeout(() => { if (recognition) recognition.start(); }, 500); };
+                recognition.start();
+                if (btnMicPermission) btnMicPermission.style.display = 'none';
+            }
+
+            // â”€â”€â”€ SHAKE TRIGGER (DeviceMotion API) â”€â”€â”€
+            let shakeCount = 0, lastShakeTime = 0;
+            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 800;
+
+            function initShake() {
+                if (!('DeviceMotionEvent' in window)) {
+                    updateStatus('Shake not supported', 'fallback');
+                    showWidget(fallbackWidget);
+                    return;
+                }
+                updateStatus('ðŸ“³ Shake trigger active (Mobile)', 'mobile');
+                showWidget(shakeWidget);
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    if (btnMotionPermission) btnMotionPermission.style.display = 'inline-flex';
+                } else {
+                    startShake();
+                    if (btnMotionPermission) btnMotionPermission.style.display = 'none';
+                }
+            }
+
+            function startShake() {
+                window.addEventListener('devicemotion', handleMotion);
+                if (btnMotionPermission) btnMotionPermission.style.display = 'none';
+            }
+
+            function handleMotion(event) {
+                const acc = event.accelerationIncludingGravity;
+                if (!acc) return;
+                const total = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+                const delta = Math.abs(total - 9.8);
+                if (sensitivityBar) sensitivityBar.style.width = Math.min(100, (delta / 30) * 100) + '%';
+                if (delta > SHAKE_THRESHOLD) {
+                    const now = Date.now();
+                    if (now - lastShakeTime > SHAKE_COOLDOWN) {
+                        shakeCount++;
+                        lastShakeTime = now;
+                        if (shakeIcon) { shakeIcon.classList.remove('shaking'); void shakeIcon.offsetWidth; shakeIcon.classList.add('shaking'); }
+                    }
+                    if (shakeCount >= 3 && (now - lastShakeTime < SHAKE_WINDOW)) { shakeCount = 0; openSosModal(); }
+                    if (now - lastShakeTime > SHAKE_WINDOW) shakeCount = 0;
+                }
+            }
+
+            // â”€â”€â”€ PERMISSION HANDLERS â”€â”€â”€
+            if (btnMicPermission) btnMicPermission.addEventListener('click', () => { if (micPermissionModal) micPermissionModal.classList.add('active'); });
+            if (btnMotionPermission) btnMotionPermission.addEventListener('click', () => { if (motionPermissionModal) motionPermissionModal.classList.add('active'); });
+
+            document.getElementById('btnGrantMic')?.addEventListener('click', () => {
+                if (micPermissionModal) micPermissionModal.classList.remove('active');
+                startVoice();
+            });
+            document.getElementById('btnDenyMic')?.addEventListener('click', () => { if (micPermissionModal) micPermissionModal.classList.remove('active'); });
+            document.getElementById('btnGrantMotion')?.addEventListener('click', () => {
+                if (motionPermissionModal) motionPermissionModal.classList.remove('active');
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    DeviceMotionEvent.requestPermission().then(response => { if (response === 'granted') startShake(); });
+                } else { startShake(); }
+            });
+            document.getElementById('btnDenyMotion')?.addEventListener('click', () => { if (motionPermissionModal) motionPermissionModal.classList.remove('active'); });
+
+            // Close permission modals on backdrop click
+            [micPermissionModal, motionPermissionModal].forEach(modal => {
+                if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    [micPermissionModal, motionPermissionModal].forEach(m => { if (m) m.classList.remove('active'); });
+                }
+            });
+
+            // â”€â”€â”€ MANUAL SWITCH LINKS â”€â”€â”€
+            document.getElementById('switchToShake')?.addEventListener('click', (e) => { e.preventDefault(); initShake(); });
+            document.getElementById('switchToVoice')?.addEventListener('click', (e) => { e.preventDefault(); initVoice(); });
+
+            // â”€â”€â”€ INIT & RESPONSIVE RE-EVAL â”€â”€â”€
+            let currentDevice = detectDevice();
+            if (currentDevice === 'mobile') initShake(); else initVoice();
+            window.addEventListener('resize', () => {
+                const newType = detectDevice();
+                if (newType !== currentDevice) { currentDevice = newType; if (newType === 'mobile') initShake(); else initVoice(); }
+            });
+        })();
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // LOADING SCREEN, ONBOARDING, PWA INSTALL
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+        // â”€â”€â”€ Loading Screen â”€â”€â”€
+        const loadingScreen = document.getElementById('loadingScreen');
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (loadingScreen) loadingScreen.classList.add('done');
+                document.documentElement.classList.add('loaded');
+            }, 800);
+        });
+
+        // â”€â”€â”€ Service Worker Registration â”€â”€â”€
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(() => {});
+            });
+        }
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // LOCATION PERMISSION REQUEST
+        // Shows friendly glass modal on first load, stores status in localStorage
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        (function() {
+            const locModal = document.getElementById('locationPermissionModal');
+            const btnGrant = document.getElementById('btnGrantLocation');
+            const btnDeny = document.getElementById('btnDenyLocation');
+            const locWarning = document.getElementById('locationWarning');
+            const warningBadge = document.getElementById('sosWarningBadge');
+            if (!locModal) return;
+
+            // Check permission state on load
+            const permState = localStorage.getItem('safeher_location_permission');
+            if (permState === 'denied') {
+                if (warningBadge) warningBadge.style.display = 'flex';
+            } else if (!permState) {
+                locModal.classList.add('active');
+            }
+
+            if (btnGrant) btnGrant.addEventListener('click', () => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            localStorage.setItem('safeher_location_permission', 'granted');
+                            locModal.classList.remove('active');
+                            if (warningBadge) warningBadge.style.display = 'none';
+                            
+                            // Optional: save initial coords
+                            sosLatitude = position.coords.latitude;
+                            sosLongitude = position.coords.longitude;
+                        },
+                        (error) => {
+                            console.error("Location error:", error);
+                            localStorage.setItem('safeher_location_permission', 'denied');
+                            locModal.classList.remove('active');
+                            if (warningBadge) warningBadge.style.display = 'flex';
+                        },
+                        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+                    );
+                } else {
+                    localStorage.setItem('safeher_location_permission', 'denied');
+                    locModal.classList.remove('active');
+                    if (warningBadge) warningBadge.style.display = 'flex';
+                }
+            });
+
+            if (btnDeny) btnDeny.addEventListener('click', () => {
+                localStorage.setItem('safeher_location_permission', 'denied');
+                locModal.classList.remove('active');
+                if (warningBadge) warningBadge.style.display = 'flex';
+            });
+
+            locModal.addEventListener('click', (e) => { 
+                if (e.target === locModal) locModal.classList.remove('active'); 
+            });
+        })();
+
+        // â”€â”€â”€ Onboarding Flow (first visit only) â”€â”€â”€
+        (function() {
+            const obOverlay = document.getElementById('onboardingOverlay');
+            const step1 = document.getElementById('obStep1');
+            const step2 = document.getElementById('obStep2');
+            const step3 = document.getElementById('obStep3');
+            const contactsList = document.getElementById('obContactsList');
+            const obContacts = [];
+
+            function showStep(el) {
+                [step1, step2, step3].forEach(s => { if (s) s.classList.remove('active'); });
+                if (el) el.classList.add('active');
+            }
+            function updateDots(stepNum) {
+                document.querySelectorAll('.progress-dot').forEach((d, i) => {
+                    d.classList.toggle('active', i < stepNum);
+                });
+            }
+            function renderContacts() {
+                if (!contactsList) return;
+                contactsList.innerHTML = obContacts.map(c =>
+                    `<div class="contact-chip">${c.name} <span style="opacity:0.6">${c.phone}</span></div>`
+                ).join('');
+            }
+            function finishOnboarding() {
+                const triggerWord = document.getElementById('obTriggerWord')?.value.trim() || 'help';
+                localStorage.setItem('safeher_onboarded', 'true');
+                localStorage.setItem('safeher_contacts', JSON.stringify(obContacts));
+                localStorage.setItem('safeher_trigger_word', triggerWord);
+                if (obOverlay) obOverlay.classList.remove('active');
+                window.location.href = 'dashboard.html';
+            }
+
+            // Check if first visit
+            if (!localStorage.getItem('safeher_onboarded')) {
+                if (obOverlay) obOverlay.classList.add('active');
+            }
+
+            // Step 1
+            document.getElementById('obNext1')?.addEventListener('click', () => { showStep(step2); updateDots(2); });
+            document.getElementById('obSkip1')?.addEventListener('click', () => { finishOnboarding(); });
+            // Step 2
+            document.getElementById('obAddContact')?.addEventListener('click', () => {
+                const name = document.getElementById('obContactName')?.value.trim();
+                const phone = document.getElementById('obContactPhone')?.value.trim();
+                if (name && phone) { obContacts.push({ name, phone }); renderContacts(); document.getElementById('obContactName').value = ''; document.getElementById('obContactPhone').value = ''; }
+            });
+            document.getElementById('obNext2')?.addEventListener('click', () => { showStep(step3); updateDots(3); });
+            document.getElementById('obBack2')?.addEventListener('click', () => { showStep(step1); updateDots(1); });
+            // Step 3
+            document.getElementById('obFinish')?.addEventListener('click', () => { finishOnboarding(); });
+            document.getElementById('obBack3')?.addEventListener('click', () => { showStep(step2); updateDots(2); });
+        })();
+
+        // â”€â”€â”€ PWA Install Prompt â”€â”€â”€
+        (function() {
+            let deferredPrompt;
+            const installBtn = document.getElementById('installBtn');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                if (installBtn && window.innerWidth < 768) installBtn.classList.add('show');
+            });
+            if (installBtn) installBtn.addEventListener('click', () => {
+                if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+                installBtn.classList.remove('show');
+            });
+        })();
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // LOCATION PERMISSION REQUEST
+        // Shows friendly glass modal on first load, stores status in localStorage
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        (function() {
+            const locModal = document.getElementById('locationPermissionModal');
+            const btnGrant = document.getElementById('btnGrantLocation');
+            const btnDeny = document.getElementById('btnDenyLocation');
+            const locWarning = document.getElementById('locationWarning');
+            if (!locModal) return;
+            if (!localStorage.getItem('safeher_location_permission')) {
+                locModal.classList.add('active');
+            }
+            if (btnGrant) btnGrant.addEventListener('click', () => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        () => {
+                            localStorage.setItem('safeher_location_permission', 'granted');
+                            locModal.classList.remove('active');
+                        },
+                        () => {
+                            localStorage.setItem('safeher_location_permission', 'denied');
+                            if (locWarning) locWarning.style.display = 'block';
+                        }
+                    );
+                }
+            });
+            if (btnDeny) btnDeny.addEventListener('click', () => {
+                localStorage.setItem('safeher_location_permission', 'denied');
+                if (locWarning) locWarning.style.display = 'block';
+            });
+            if (locModal) locModal.addEventListener('click', (e) => { if (e.target === locModal) locModal.classList.remove('active'); });
+        })();
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // VOICE TRIGGER BADGE (desktop only)
+        // Shows ðŸŽ¤ Voice Trigger Active indicator in hero chips
+        // Actual voice detection runs via trigger_listener.py in terminal
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        (function() {
+            const badge = document.getElementById('voiceTriggerBadge');
+            if (!badge) return;
+            const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+            if (!isTouch) badge.style.display = 'flex';
+        })();
+
+    })();
+    </script>
+</body>
+</html>
+
+
