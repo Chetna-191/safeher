@@ -10,6 +10,34 @@
       "destination": "/frontend/templates/dashboard.html"
     },
     {
+      "source": "/dashboard.html",
+      "destination": "/frontend/templates/dashboard.html"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/frontend/templates/index.html"
+    },
+    {
+      "source": "/manifest.json",
+      "destination": "/manifest.json"
+    },
+    {
+      "source": "/favicon.png",
+      "destination": "/favicon.png"
+    },
+    {
+      "source": "/service-worker.js",
+      "destination": "/service-worker.js"
+    },
+    {
+      "source": "/icon-192.png",
+      "destination": "/icon-192.png"
+    },
+    {
+      "source": "/icon-512.png",
+      "destination": "/icon-512.png"
+    },
+    {
       "source": "/",
       "destination": "/frontend/templates/index.html"
     }

@@ -2,8 +2,7 @@
 const CACHE_NAME = 'safeher-v1';
 const ASSETS = [
   '/',
-  '/index.html',
-  '/dashboard.html',
+  '/dashboard',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
@@ -22,7 +21,7 @@ self.addEventListener('fetch', event => {
       return response || fetch(event.request).catch(() => {
         // If offline and request is for HTML, return cached index.html
         if (event.request.mode === 'navigate') {
-          return caches.match('/index.html');
+          return caches.match('/');
         }
       });
     })
