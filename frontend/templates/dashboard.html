@@ -14,12 +14,12 @@
     <style>
         html { opacity: 0; transition: opacity 0.4s ease; }
         html.loaded { opacity: 1; }
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           PHASE 2 â€” SAFEHER DASHBOARD
+        /* ═══════════════════════════════════════════════════════
+           PHASE 2 — SAFEHER DASHBOARD
            Brown palette, glassmorphism, 5 inner app screens
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════════════════════════ */
 
-        /* â”€â”€â”€ CSS VARIABLES â€” Brown Palette â”€â”€â”€ */
+        /* ─── CSS VARIABLES — Brown Palette ─── */
         :root {
             --dark-brown: #3E2F26;
             --cool-brown: #7D6E60;
@@ -38,7 +38,7 @@
             --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* â”€â”€â”€ RESET & BASE â”€â”€â”€ */
+        /* ─── RESET & BASE ─── */
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; cursor: none; }
         body {
@@ -53,7 +53,7 @@
         }
         @media (pointer: coarse) { html { cursor: auto; } .custom-cursor { display: none !important; } }
 
-        /* â”€â”€â”€ CUSTOM CURSOR (brown glow) â”€â”€â”€ */
+        /* ─── CUSTOM CURSOR (brown glow) ─── */
         .custom-cursor {
             position: fixed; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%;
             background: radial-gradient(circle, var(--sand) 0%, var(--light-brown) 70%, transparent 100%);
@@ -76,7 +76,7 @@
         .cursor-trail:nth-child(3) { width: 6px; height: 6px; opacity: 0.15; transition-delay: 0.04s; }
         .cursor-trail:nth-child(4) { width: 4px; height: 4px; opacity: 0.1; transition-delay: 0.06s; }
 
-        /* â”€â”€â”€ GLASSMORPHISM UTILITIES â”€â”€â”€ */
+        /* ─── GLASSMORPHISM UTILITIES ─── */
         .glass {
             background: rgba(245, 237, 226, 0.45);
             backdrop-filter: blur(18px) saturate(160%);
@@ -112,7 +112,7 @@
         }
         .glass-card:hover::before { opacity: 1; }
 
-        /* â”€â”€â”€ FLOATING BLOBS (brown tones) â”€â”€â”€ */
+        /* ─── FLOATING BLOBS (brown tones) ─── */
         .blob-container {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none; z-index: 0; overflow: hidden;
@@ -142,7 +142,7 @@
         @keyframes blobDrift4 { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-40px) scale(1.1); } }
         @keyframes blobDrift5 { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-60px,50px) scale(0.9); } 66% { transform: translate(30px,-70px) scale(1.05); } }
 
-        /* â”€â”€â”€ SCROLL REVEAL â”€â”€â”€ */
+        /* ─── SCROLL REVEAL ─── */
         .reveal { opacity: 0; transform: translateY(30px);
             transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
         .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -150,7 +150,7 @@
         .reveal-d3 { transition-delay: 0.3s; } .reveal-d4 { transition-delay: 0.4s; }
         .reveal-d5 { transition-delay: 0.5s; } .reveal-d6 { transition-delay: 0.6s; }
 
-        /* â”€â”€â”€ APP LAYOUT â”€â”€â”€ */
+        /* ─── APP LAYOUT ─── */
         .app-shell { display: flex; min-height: 100vh; position: relative; z-index: 2; }
 
         /* Top navbar */
@@ -219,7 +219,7 @@
             .content-area { margin-left: 0; width: 100%; padding: 5rem 1rem 5rem; }
         }
 
-        /* â”€â”€â”€ UTILITY â”€â”€â”€ */
+        /* ─── UTILITY ─── */
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
             padding: 0.75rem 1.5rem; border-radius: 14px; border: none; font-family: var(--font-body);
@@ -264,9 +264,9 @@
 </head>
 <body>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          BODY: Cursor, Blobs, Header, Nav, Screens
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
 
     <!-- Custom cursor -->
     <div class="custom-cursor" id="cursor"></div>
@@ -353,17 +353,17 @@
         </a>
     </nav>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-         CONTENT AREA â€” ALL 5 SCREENS
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <!-- ═══════════════════════════════════════════════════════
+         CONTENT AREA — ALL 5 SCREENS
+         ═══════════════════════════════════════════════════════ -->
     <main class="content-area" id="contentArea">
 
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          SCREEN-SPECIFIC CSS (inline styles block for screen layouts)
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <style>
-        /* â”€â”€â”€ SCREEN 1: ACTIVE SOS â”€â”€â”€ */
+        /* ─── SCREEN 1: ACTIVE SOS ─── */
         .sos-active-card {
             position: relative; overflow: hidden; border-radius: 28px; padding: 3rem 2.5rem;
             background: rgba(245, 237, 226, 0.55); backdrop-filter: blur(20px) saturate(170%);
@@ -423,7 +423,7 @@
         .confirm-box p { font-size: 0.85rem; color: var(--cool-brown); margin-bottom: 1.5rem; }
         .confirm-actions { display: flex; gap: 0.75rem; justify-content: center; }
 
-        /* â”€â”€â”€ SCREEN 2: EMERGENCY CONTACTS â”€â”€â”€ */
+        /* ─── SCREEN 2: EMERGENCY CONTACTS ─── */
         .contacts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
         .contact-card { position: relative; padding: 1.5rem; border-radius: 20px; }
         .contact-card .contact-actions { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.4rem; opacity: 0; transition: opacity 0.3s ease; }
@@ -445,7 +445,7 @@
         .add-contact-card span { font-size: 0.8rem; font-weight: 600; color: var(--cool-brown); }
         .priority-label { position: absolute; top: 1rem; left: 1rem; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand); background: rgba(201, 173, 142, 0.2); padding: 0.2rem 0.5rem; border-radius: 6px; }
 
-        /* â”€â”€â”€ SCREEN 3: POLICE MAP â”€â”€â”€ */
+        /* ─── SCREEN 3: POLICE MAP ─── */
         .map-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
         .map-area { flex: 1; border-radius: 24px; overflow: hidden; position: relative; min-height: 500px; background: linear-gradient(135deg, #E8DDD0, #D9CFC0, #CFC2B0); box-shadow: 0 8px 32px rgba(62,47,38,0.08); }
         .map-search { position: absolute; top: 1rem; left: 1rem; right: 1rem; z-index: 5; display: flex; gap: 0.5rem; }
@@ -478,7 +478,7 @@
         @media (max-width: 900px) { #policeMap { height: 280px; } }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* â”€â”€â”€ SCREEN 4: SETTINGS â”€â”€â”€ */
+        /* ─── SCREEN 4: SETTINGS ─── */
         .settings-card { padding: 2rem; border-radius: 24px; max-width: 600px; margin: 0 auto 1.5rem; }
         .settings-card h3 { font-family: var(--font-headline); font-size: 1.2rem; font-weight: 600; color: var(--dark-brown); margin-bottom: 0.25rem; }
         .settings-card .settings-desc { font-size: 0.8rem; color: var(--cool-brown); margin-bottom: 1.5rem; }
@@ -489,7 +489,7 @@
         .trigger-display.hidden { display: none; }
         .trigger-word-display { font-family: var(--font-headline); font-size: 3rem; font-weight: 700; color: var(--dark-brown); text-align: center; margin: 1.5rem 0; letter-spacing: 0.1em; }
 
-        /* â”€â”€â”€ SCREEN 5: EVIDENCE â”€â”€â”€ */
+        /* ─── SCREEN 5: EVIDENCE ─── */
         .recording-list { display: flex; flex-direction: column; gap: 0.75rem; max-width: 700px; margin: 0 auto; }
         .recording-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 18px; position: relative; overflow: hidden; transition: all 0.3s ease; }
         .recording-card:hover { transform: translateX(4px); }
@@ -513,7 +513,7 @@
         .empty-state h3 { font-family: var(--font-headline); font-size: 1.2rem; color: var(--dark-brown); margin-bottom: 0.5rem; }
         .empty-state p { font-size: 0.85rem; color: var(--cool-brown); max-width: 300px; margin: 0 auto; }
 
-        /* â”€â”€â”€ TRIGGER SYSTEM (Device-Adaptive: Voice / Shake) â”€â”€â”€ */
+        /* ─── TRIGGER SYSTEM (Device-Adaptive: Voice / Shake) ─── */
         .trigger-widget {
             margin-top: 1.5rem;
             padding: 1.25rem 1.5rem;
@@ -621,7 +621,7 @@
             transition: all 0.25s ease; text-decoration: none;
         }
 
-        /* â”€â”€â”€ LOADING SCREEN (brown palette) â”€â”€â”€ */
+        /* ─── LOADING SCREEN (brown palette) ─── */
         .loading-screen {
             position: fixed; inset: 0; z-index: 9999;
             background: linear-gradient(135deg, var(--cream-base) 0%, #EDE4D8 100%);
@@ -638,7 +638,7 @@
         .loading-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--sand), var(--mocha)); border-radius: 2px; animation: barFill 0.8s ease forwards; }
         @keyframes barFill { to { width: 100%; } }
 
-        /* â”€â”€â”€ PWA INSTALL BUTTON (brown) â”€â”€â”€ */
+        /* ─── PWA INSTALL BUTTON (brown) ─── */
         .install-btn-brown {
             position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
             z-index: 200; padding: 0.75rem 1.5rem; border-radius: 100px;
@@ -653,7 +653,7 @@
         @keyframes installSlideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
         .install-btn-brown:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 12px 40px rgba(62, 47, 38, 0.14); }
 
-        /* â”€â”€â”€ ACCESSIBILITY & FOCUS STATES â”€â”€â”€ */
+        /* ─── ACCESSIBILITY & FOCUS STATES ─── */
         a:focus-visible, button:focus-visible, input:focus-visible, .nav-item:focus-visible, .tab-item:focus-visible, .rec-btn:focus-visible, .contact-action-btn:focus-visible, .station-btn:focus-visible, .btn:focus-visible, .btn-sm-brown:focus-visible, .toggle-switch:focus-visible, .input-field:focus-visible {
             outline: 2px solid var(--sand); outline-offset: 3px; border-radius: 8px;
         }
@@ -683,7 +683,7 @@
             .sos-timer { font-size: 1.8rem; }
         }
 
-        /* â”€â”€â”€ FOOTER CREDIT â”€â”€â”€ */
+        /* ─── FOOTER CREDIT ─── */
         .footer-credit {
             font-size: 0.75rem; color: var(--cool-brown); text-align: center;
             margin-top: 1rem; opacity: 0.7; transition: opacity 0.3s ease;
@@ -693,16 +693,16 @@
             color: var(--dark-brown); text-decoration: none; font-weight: 600; position: relative;
         }
         .footer-credit a::after {
-            content: 'âœ¨'; position: absolute; right: -1.2em; top: -0.2em;
+            content: '✨'; position: absolute; right: -1.2em; top: -0.2em;
             font-size: 0.8em; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
         }
         .footer-credit a:hover::after { opacity: 1; transform: translateY(-2px); }
 
-        /* â”€â”€â”€ EMPTY STATES â”€â”€â”€ */
+        /* ─── EMPTY STATES ─── */
         .empty-state-actions { margin-top: 1rem; }
         .empty-state .btn { margin-top: 0.5rem; }
 
-        /* â”€â”€â”€ HOME LINK â”€â”€â”€ */
+        /* ─── HOME LINK ─── */
         .home-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--cool-brown); text-decoration: none; transition: color 0.2s ease; cursor: none; }
         .home-link:hover { color: var(--dark-brown); }
         .home-link svg { width: 14px; height: 14px; }
@@ -734,9 +734,9 @@
         Add SafeHer to Home Screen
     </button>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          SCREEN 1: ACTIVE SOS
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <section class="screen active" id="screen-sos">
         <div class="sos-active-card reveal">
             <div class="sos-headline">Help is on the way</div>
@@ -768,7 +768,7 @@
             </div>
             <div class="waveform-label">Audio recording in progress</div>
 
-            <!-- Trigger Widget â€” Device-Adaptive (Voice Desktop / Shake Mobile) -->
+            <!-- Trigger Widget — Device-Adaptive (Voice Desktop / Shake Mobile) -->
             <div class="trigger-widget glass" id="triggerWidget" style="margin-top:1.5rem;">
                 <div class="status-pill" id="triggerStatus">Checking device...</div>
 
@@ -822,88 +822,22 @@
         </div>
     </section>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          SCREEN 2: EMERGENCY CONTACTS
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <section class="screen" id="screen-contacts">
         <h2 class="section-title reveal">Emergency Contacts</h2>
         <p class="section-subtitle reveal reveal-d1">People who will be notified instantly when you trigger SOS. Drag to reorder priority.</p>
 
         <div class="contacts-grid" id="contactsGrid">
-            <!-- Contact 1 -->
-            <div class="glass-card contact-card reveal reveal-d1" draggable="true" data-magnetic>
-                <span class="priority-label">Priority 1</span>
-                <div class="contact-actions">
-                    <button class="contact-action-btn" title="Edit" aria-label="Edit contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-                    <button class="contact-action-btn" title="Delete" aria-label="Delete contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                </div>
-                <div class="contact-avatar">SM</div>
-                <div class="contact-name">Sarah Mitchell</div>
-                <div class="contact-rel">Sister</div>
-                <div class="contact-phone">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    +1 (555) 234-8901
-                </div>
-                <div class="verified-badge">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Verified
-                </div>
-            </div>
-
-            <!-- Contact 2 -->
-            <div class="glass-card contact-card reveal reveal-d2" draggable="true" data-magnetic>
-                <span class="priority-label">Priority 2</span>
-                <div class="contact-actions">
-                    <button class="contact-action-btn" title="Edit" aria-label="Edit contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-                    <button class="contact-action-btn" title="Delete" aria-label="Delete contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                </div>
-                <div class="contact-avatar">JP</div>
-                <div class="contact-name">James Park</div>
-                <div class="contact-rel">Partner</div>
-                <div class="contact-phone">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    +1 (555) 876-4523
-                </div>
-                <div class="verified-badge">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Verified
-                </div>
-            </div>
-
-            <!-- Contact 3 -->
-            <div class="glass-card contact-card reveal reveal-d3" draggable="true" data-magnetic>
-                <span class="priority-label">Priority 3</span>
-                <div class="contact-actions">
-                    <button class="contact-action-btn" title="Edit" aria-label="Edit contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-                    <button class="contact-action-btn" title="Delete" aria-label="Delete contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                </div>
-                <div class="contact-avatar">RL</div>
-                <div class="contact-name">Dr. Rachel Liu</div>
-                <div class="contact-rel">Doctor</div>
-                <div class="contact-phone">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    +1 (555) 901-3344
-                </div>
-                <div class="verified-badge" style="background: rgba(181, 101, 74, 0.1); color: var(--alert-terra); border-color: rgba(181, 101, 74, 0.15);">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    Pending
-                </div>
-            </div>
-
-            <!-- Add New Contact -->
-            <div class="add-contact-card reveal reveal-d4" id="addContactBtn" data-magnetic>
-                <div class="add-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                </div>
-                <span>Add New Contact</span>
-            </div>
+            <!-- Dynamically populated via javascript -->
         </div>
     </section>
 
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          SCREEN 3: POLICE STATION MAP  (Leaflet.js + Overpass API)
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <section class="screen" id="screen-map">
         <div style="padding: 1.5rem;">
           <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 1rem;">
@@ -922,7 +856,7 @@
     </section>
     <!-- ═══════════════════════════════════════════════════════
          SCREEN 4: SETTINGS / TRIGGER WORD
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <section class="screen" id="screen-settings">
         <h2 class="section-title reveal">Settings</h2>
         <p class="section-subtitle reveal reveal-d1">Configure your trigger word, detection sensitivity, and emergency preferences.</p>
@@ -930,7 +864,7 @@
         <!-- Trigger Word Card -->
         <div class="glass-card settings-card reveal reveal-d2">
             <h3>Trigger Word</h3>
-            <p class="settings-desc">Say this word aloud and SafeHer will instantly activate SOS mode â€” even with your phone locked.</p>
+            <p class="settings-desc">Say this word aloud and SafeHer will instantly activate SOS mode — even with your phone locked.</p>
             <div class="trigger-display" id="triggerDisplay">
                 <div class="trigger-word-display" id="triggerWordText">"help"</div>
                 <button class="btn btn-ghost" style="margin-top:1rem;" id="btnEditTrigger" data-magnetic>
@@ -989,9 +923,9 @@
     </section>
 
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          SCREEN 5: EVIDENCE / RECORDINGS HISTORY
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <section class="screen" id="screen-evidence">
         <div style="padding: 1.5rem;">
           <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 1.5rem;">
@@ -1007,14 +941,14 @@
         <div style="font-family:var(--font-headline); font-size:1.3rem; font-weight:600; color:var(--dark-brown); margin-bottom:0.5rem;">SafeHer</div>
         <div style="font-size:0.75rem; color:var(--cool-brown); max-width:400px; margin:0 auto; line-height:1.6;">
             A frontend portfolio project showcasing glassmorphism, custom cursor physics, scroll-triggered animations, and device-adaptive trigger systems.<br>
-            <span class="footer-credit">Built with care by <a href="#">Chetna</a> â€” designed for peace of mind.</span>
+            <span class="footer-credit">Built with care by <a href="#">Chetna</a> — designed for peace of mind.</span>
         </div>
         <div style="margin-top:1rem; font-size:0.65rem; color:var(--mushroom);">All data stored in localStorage for this demo. Will be replaced by real backend API calls.</div>
     </footer>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════════════════════════
          "I'M SAFE" CONFIRMATION MODAL
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════════════════════════ -->
     <div class="confirm-modal" id="confirmModal">
         <div class="confirm-box">
             <h3>Are you safe?</h3>
@@ -1056,15 +990,15 @@
 
 
     <script>
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // SAFEHER DASHBOARD â€” PHASE 2 JAVASCRIPT
+    // ═══════════════════════════════════════════════════════
+    // SAFEHER DASHBOARD — PHASE 2 JAVASCRIPT
     // All interactions, animations, and screen switching
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════
     (function() {
         'use strict';
         const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-        // â”€â”€â”€ CUSTOM CURSOR (brown glow) â”€â”€â”€
+        // ─── CUSTOM CURSOR (brown glow) ───
         if (!isTouch) {
             const cursor = document.getElementById('cursor');
             const trails = [document.getElementById('trail1'), document.getElementById('trail2'), document.getElementById('trail3'), document.getElementById('trail4')];
@@ -1086,7 +1020,7 @@
             });
         }
 
-        // â”€â”€â”€ MAGNETIC BUTTONS â”€â”€â”€
+        // ─── MAGNETIC BUTTONS ───
         if (!isTouch) {
             document.querySelectorAll('[data-magnetic]').forEach(el => {
                 el.addEventListener('mousemove', (e) => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width/2) * 0.15}px, ${(e.clientY - r.top - r.height/2) * 0.15}px)`; });
@@ -1094,13 +1028,13 @@
             });
         }
 
-        // â”€â”€â”€ SCROLL REVEAL (IntersectionObserver) â”€â”€â”€
+        // ─── SCROLL REVEAL (IntersectionObserver) ───
         const revealObs = new IntersectionObserver((entries) => {
             entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
         }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
         document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
-        // â”€â”€â”€ BLOB PARALLAX â”€â”€â”€
+        // ─── BLOB PARALLAX ───
         if (!isTouch) {
             const blobContainer = document.getElementById('blobContainer');
             let tx = 0, ty = 0, bx = 0, by = 0;
@@ -1109,7 +1043,7 @@
             loopBlobs();
         }
 
-        // â”€â”€â”€ SCREEN / TAB SWITCHING â”€â”€â”€
+        // ─── SCREEN / TAB SWITCHING ───
         const screens = document.querySelectorAll('.screen');
         const sidebarItems = document.querySelectorAll('.sidebar .nav-item');
         const tabItems = document.querySelectorAll('.tab-item');
@@ -1122,6 +1056,9 @@
             if (target) { target.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
             // Trigger tab specific actions
+            } else if (name === 'contacts' && typeof renderDashboardContacts === 'function') {
+                renderDashboardContacts();
+            }
             if (name === 'map' && typeof window.triggerMapLoad === 'function') {
                 window.triggerMapLoad();
             } else if (name === 'evidence' && typeof window.triggerRecordingsRender === 'function') {
@@ -1132,7 +1069,7 @@
             item.addEventListener('click', (e) => { e.preventDefault(); showScreen(item.dataset.screen); });
         });
 
-        // â”€â”€â”€ SOS TIMER & CHECKLIST ANIMATION â”€â”€â”€
+        // ─── SOS TIMER & CHECKLIST ANIMATION ───
         let sosSeconds = 0, sosTimerInterval = null, checklistInterval = null;
         const checklistOrder = ['police', 'contacts', 'location', 'recording'];
         let checklistIndex = 0;
@@ -1180,7 +1117,7 @@
         // Start SOS timer when page loads (simulating active SOS state)
         startSosTimer();
 
-        // â”€â”€â”€ "I'M SAFE" CONFIRMATION â”€â”€â”€
+        // ─── "I'M SAFE" CONFIRMATION ───
         const confirmModal = document.getElementById('confirmModal');
         const btnSafe = document.getElementById('btnSafe');
         const btnConfirmCancel = document.getElementById('btnConfirmCancel');
@@ -1195,18 +1132,18 @@
             if (sosHeadline) { sosHeadline.textContent = 'You are safe'; sosHeadline.style.color = 'var(--success-sage)'; }
             const timerLabel = document.querySelector('.sos-timer-label');
             if (timerLabel) timerLabel.textContent = 'Session ended';
-            if (timerEl) { timerEl.textContent = 'âœ“'; timerEl.style.color = 'var(--success-sage)'; }
+            if (timerEl) { timerEl.textContent = '✓'; timerEl.style.color = 'var(--success-sage)'; }
             document.querySelectorAll('.wave-bar').forEach(b => b.style.animationPlayState = 'paused');
         });
         if (confirmModal) confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) confirmModal.classList.remove('active'); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && confirmModal && confirmModal.classList.contains('active')) confirmModal.classList.remove('active'); });
 
-        // â”€â”€â”€ TOGGLE SWITCHES â”€â”€â”€
+        // ─── TOGGLE SWITCHES ───
         document.querySelectorAll('[data-toggle]').forEach(toggle => {
             toggle.addEventListener('click', () => { toggle.classList.toggle('on'); });
         });
 
-        // â”€â”€â”€ TRIGGER WORD EDIT â”€â”€â”€
+        // ─── TRIGGER WORD EDIT ───
         const triggerDisplay = document.getElementById('triggerDisplay');
         const triggerEdit = document.getElementById('triggerEdit');
         const btnEditTrigger = document.getElementById('btnEditTrigger');
@@ -1229,19 +1166,19 @@
             if (triggerEdit) triggerEdit.classList.remove('active');
         });
 
-        // â”€â”€â”€ SENSITIVITY SLIDER â”€â”€â”€
+        // ─── SENSITIVITY SLIDER ───
         const slider = document.getElementById('sensitivitySlider');
         const sliderValue = document.getElementById('sliderValue');
         if (slider && sliderValue) {
             slider.addEventListener('input', () => { sliderValue.textContent = slider.value + '%'; });
         }
 
-        // â”€â”€â”€ PLAY/PAUSE BUTTON MORPH â”€â”€â”€
+        // ─── PLAY/PAUSE BUTTON MORPH ───
         document.querySelectorAll('.play-btn').forEach(btn => {
             btn.addEventListener('click', () => { btn.classList.toggle('playing'); });
         });
 
-        // â”€â”€â”€ DRAG-TO-REORDER CONTACTS (basic) â”€â”€â”€
+        // ─── DRAG-TO-REORDER CONTACTS (basic) ───
         const contactsGrid = document.getElementById('contactsGrid');
         let dragSrc = null;
         if (contactsGrid) {
@@ -1266,21 +1203,21 @@
             });
         }
 
-        // â”€â”€â”€ NAVBAR SCROLL SHADOW â”€â”€â”€
+        // ─── NAVBAR SCROLL SHADOW ───
         const appHeader = document.getElementById('appHeader');
         window.addEventListener('scroll', () => {
             if (appHeader) { appHeader.style.boxShadow = window.scrollY > 50 ? '0 4px 24px rgba(62,47,38,0.08)' : '0 8px 32px rgba(62,47,38,0.06), 0 1px 3px rgba(62,47,38,0.04)'; }
         }, { passive: true });
 
-        // â”€â”€â”€ SMOOTH ANCHOR SCROLL (if any) â”€â”€â”€
+        // ─── SMOOTH ANCHOR SCROLL (if any) ───
         document.querySelectorAll('a[href^="#"]').forEach(a => {
             a.addEventListener('click', (e) => { e.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
         });
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════
         // DEVICE-ADAPTIVE TRIGGER SYSTEM
         // Voice (Desktop) + Shake (Mobile) with graceful fallback
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════
         (function() {
             const triggerWidget = document.getElementById('triggerWidget');
             const triggerStatus = document.getElementById('triggerStatus');
@@ -1320,7 +1257,7 @@
                 return (isTouch && isSmall) ? 'mobile' : 'desktop';
             }
 
-            // â”€â”€â”€ VOICE TRIGGER â”€â”€â”€
+            // ─── VOICE TRIGGER ───
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             let recognition = null;
             function initVoice() {
@@ -1329,7 +1266,7 @@
                     showWidget(fallbackWidget);
                     return;
                 }
-                updateStatus('ðŸŽ¤ Voice trigger active', 'desktop');
+                updateStatus('🎙️ Voice trigger active', 'desktop');
                 showWidget(voiceWidget);
                 navigator.permissions?.query({ name: 'microphone' }).then(perm => {
                     if (perm.state === 'granted') { startVoice(); if (btnMicPermission) btnMicPermission.style.display = 'none'; }
@@ -1360,7 +1297,7 @@
                 if (btnMicPermission) btnMicPermission.style.display = 'none';
             }
 
-            // â”€â”€â”€ SHAKE TRIGGER â”€â”€â”€
+            // ─── SHAKE TRIGGER ───
             let shakeTimestamps = [];
             const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 400;
             function initShake() {
@@ -1369,7 +1306,7 @@
                     showWidget(fallbackWidget);
                     return;
                 }
-                updateStatus('ðŸ“³ Shake trigger active', 'mobile');
+                updateStatus('📱 Shake trigger active', 'mobile');
                 showWidget(shakeWidget);
                 if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                     if (btnMotionPermission) btnMotionPermission.style.display = 'inline-flex';
@@ -1643,9 +1580,9 @@
         window.deleteRecording = deleteRecording;
         // ===================================================
         // LOADING SCREEN, PWA INSTALL, SERVICE WORKER, localStorage
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════
 
-        // â”€â”€â”€ Loading Screen â”€â”€â”€
+        // ─── Loading Screen ───
         const loadingScreen = document.getElementById('loadingScreen');
         window.addEventListener('load', () => {
             setTimeout(() => {
@@ -1654,14 +1591,14 @@
             }, 800);
         });
 
-        // â”€â”€â”€ Service Worker Registration â”€â”€â”€
+        // ─── Service Worker Registration ───
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('service-worker.js').catch(() => {});
             });
         }
 
-        // â”€â”€â”€ PWA Install Prompt â”€â”€â”€
+        // ─── PWA Install Prompt ───
         (function() {
             let deferredPrompt;
             const installBtn = document.getElementById('installBtn');
@@ -1676,7 +1613,7 @@
             });
         })();
 
-        // â”€â”€â”€ localStorage Data Integration â”€â”€â”€
+        // ─── localStorage Data Integration ───
         // Note: data stored in localStorage for this demo. Will be replaced by real backend API calls.
         (function() {
             const storedContacts = localStorage.getItem('safeher_contacts');
@@ -1742,8 +1679,146 @@
                 if (pillEl) pillEl.style.color = '#e8365d';
               }
             }
+            
+        // Cancel Add Contact
+        const btnCancelAddContact = document.getElementById('btnCancelAddContact');
+        if (btnCancelAddContact) {
+            btnCancelAddContact.addEventListener('click', () => {
+                const modal = document.getElementById('addContactModal');
+                if (modal) modal.classList.remove('active');
+            });
+        }
+
+        // Save Add Contact
+        const btnSaveAddContact = document.getElementById('btnSaveAddContact');
+        if (btnSaveAddContact) {
+            btnSaveAddContact.addEventListener('click', () => {
+                const name = document.getElementById('addContactName')?.value.trim();
+                const phone = document.getElementById('addContactPhone')?.value.trim();
+                const relation = document.getElementById('addContactRel')?.value.trim() || 'Emergency Contact';
+                
+                if (name && phone) {
+                    let contacts = [];
+                    try {
+                        const stored = localStorage.getItem('safeher_contacts');
+                        if (stored) contacts = JSON.parse(stored);
+                    } catch (e) {}
+                    
+                    contacts.push({ name, phone, relation, verified: true });
+                    localStorage.setItem('safeher_contacts', JSON.stringify(contacts));
+                    
+                    document.getElementById('addContactName').value = '';
+                    document.getElementById('addContactPhone').value = '';
+                    document.getElementById('addContactRel').value = '';
+                    
+                    const modal = document.getElementById('addContactModal');
+                    if (modal) modal.classList.remove('active');
+                    
+                    renderDashboardContacts();
+                }
+            });
+        }
+    
             checkBackendStatus();
+            renderDashboardContacts();
             setInterval(checkBackendStatus, 10000);
+
+            
+        // ─── DYNAMIC CONTACTS GRID MANAGEMENT ───
+        function getAvatar(name) {
+            const parts = name.split(' ');
+            if (parts.length >= 2) {
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function renderDashboardContacts() {
+            const grid = document.getElementById('contactsGrid');
+            if (!grid) return;
+            
+            let contacts = [];
+            try {
+                const stored = localStorage.getItem('safeher_contacts');
+                if (stored) {
+                    contacts = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error("Error parsing contacts", e);
+            }
+            
+            // If no contacts, use default placeholders
+            if (contacts.length === 0) {
+                contacts = [
+                    { name: "Sarah Mitchell", phone: "+1 (555) 234-8901", relation: "Sister", verified: true },
+                    { name: "James Park", phone: "+1 (555) 876-4523", relation: "Partner", verified: true },
+                    { name: "Dr. Rachel Liu", phone: "+1 (555) 901-3344", relation: "Doctor", verified: false }
+                ];
+                localStorage.setItem('safeher_contacts', JSON.stringify(contacts));
+            }
+            
+            let html = '';
+            contacts.forEach((c, i) => {
+                const avatar = getAvatar(c.name);
+                const relation = c.relation || 'Emergency Contact';
+                const verifiedText = c.verified !== false ? 'Verified' : 'Pending';
+                const badgeClass = c.verified !== false ? 'verified-badge' : 'verified-badge pending';
+                const badgeStyle = c.verified !== false ? '' : 'style="background: rgba(181, 101, 74, 0.1); color: var(--alert-terra); border-color: rgba(181, 101, 74, 0.15);"';
+                const badgeIcon = c.verified !== false ? 
+                    `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : 
+                    `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+
+                html += `
+                <div class="glass-card contact-card reveal reveal-d${(i%3)+1}" draggable="true" data-magnetic data-index="${i}">
+                    <span class="priority-label">Priority ${i + 1}</span>
+                    <div class="contact-actions">
+                        <button class="contact-action-btn edit-contact" title="Edit" aria-label="Edit contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                        <button class="contact-action-btn delete-contact" title="Delete" aria-label="Delete contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                    </div>
+                    <div class="contact-avatar">${avatar}</div>
+                    <div class="contact-name">${c.name}</div>
+                    <div class="contact-rel">${relation}</div>
+                    <div class="contact-phone">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        ${c.phone}
+                    </div>
+                    <div class="${badgeClass}" ${badgeStyle}>
+                        ${badgeIcon}
+                        ${verifiedText}
+                    </div>
+                </div>
+                `;
+            });
+            
+            html += `
+            <div class="add-contact-card reveal reveal-d4" id="addContactBtn" data-magnetic>
+                <div class="add-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <span>Add New Contact</span>
+            </div>
+            `;
+            
+            grid.innerHTML = html;
+            
+            // Re-bind click event handlers for newly created elements
+            const addBtn = document.getElementById('addContactBtn');
+            if (addBtn) {
+                addBtn.addEventListener('click', () => {
+                    const modal = document.getElementById('addContactModal');
+                    if (modal) modal.classList.add('active');
+                });
+            }
+            grid.querySelectorAll('.delete-contact').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const card = btn.closest('.contact-card');
+                    const idx = parseInt(card.getAttribute('data-index'));
+                    contacts.splice(idx, 1);
+                    localStorage.setItem('safeher_contacts', JSON.stringify(contacts));
+                    renderDashboardContacts();
+                });
+            });
+        }
 
             // Dummy listener to consume original closing brackets
             document.addEventListener('dummy', () => {
@@ -1752,6 +1827,31 @@
 
     })();
     </script>
+
+    <!-- Add Contact Modal -->
+    <div class="permission-modal" id="addContactModal">
+        <div class="permission-box-brown">
+            <div class="perm-icon-brown">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            </div>
+            <h3>Add Contact</h3>
+            <div style="margin-top:1.5rem; text-align:left;">
+                <label style="font-size:0.75rem; font-weight:600; color:var(--dark-brown);">Name</label>
+                <input type="text" id="addContactName" class="input-field" placeholder="e.g. Mom" style="width:100%; padding:0.6rem; border-radius:10px; border:1px solid rgba(62,47,38,0.2); background:rgba(255,255,255,0.4); margin-bottom:1rem; font-family:var(--font-body); font-size:0.85rem;">
+                
+                <label style="font-size:0.75rem; font-weight:600; color:var(--dark-brown);">Phone Number</label>
+                <input type="text" id="addContactPhone" class="input-field" placeholder="e.g. +1234567890" style="width:100%; padding:0.6rem; border-radius:10px; border:1px solid rgba(62,47,38,0.2); background:rgba(255,255,255,0.4); margin-bottom:1rem; font-family:var(--font-body); font-size:0.85rem;">
+
+                <label style="font-size:0.75rem; font-weight:600; color:var(--dark-brown);">Relation</label>
+                <input type="text" id="addContactRel" class="input-field" placeholder="e.g. Sister, Friend" style="width:100%; padding:0.6rem; border-radius:10px; border:1px solid rgba(62,47,38,0.2); background:rgba(255,255,255,0.4); margin-bottom:1.5rem; font-family:var(--font-body); font-size:0.85rem;">
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+                <button class="btn btn-ghost" id="btnCancelAddContact" style="flex:1;">Cancel</button>
+                <button class="btn btn-primary" id="btnSaveAddContact" style="flex:1;">Add</button>
+            </div>
+        </div>
+    </div>
+    
 </body>
 </html>
 

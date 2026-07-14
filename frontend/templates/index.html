@@ -15,9 +15,9 @@
         /* Page load fade-in (prevent FOUC) */
         html { opacity: 0; transition: opacity 0.4s ease; }
         html.loaded { opacity: 1; }
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           CSS VARIABLES â€” Yellow Palette
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+        /* ═══════════════════════════════════
+           CSS VARIABLES — Yellow Palette
+           ═══════════════════════════════════ */
         :root {
             --pale-yellow: #F5EFC8;
             --lemon-yellow: #F3E27A;
@@ -35,9 +35,9 @@
             --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            RESET & BASE
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         *, *::before, *::after {
             margin: 0;
             padding: 0;
@@ -66,9 +66,9 @@
             .custom-cursor { display: none !important; }
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            CUSTOM CURSOR
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .custom-cursor {
             position: fixed;
             top: 0;
@@ -111,9 +111,9 @@
         .cursor-trail:nth-child(3) { width: 6px; height: 6px; opacity: 0.15; transition-delay: 0.04s; }
         .cursor-trail:nth-child(4) { width: 4px; height: 4px; opacity: 0.1; transition-delay: 0.06s; }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            GLASSMORPHISM UTILITIES
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .glass {
             background: rgba(255, 250, 230, 0.4);
             backdrop-filter: blur(16px) saturate(180%);
@@ -130,9 +130,9 @@
             box-shadow: 0 12px 40px rgba(233, 217, 74, 0.15), 0 2px 8px rgba(46, 42, 31, 0.06);
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            ANIMATED FLOATING BLOBS
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .blob-container {
             position: fixed;
             top: 0;
@@ -226,9 +226,9 @@
             66% { transform: translate(30px, -70px) scale(1.05); }
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            SCROLL REVEAL ANIMATIONS
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .reveal {
             opacity: 0;
             transform: translateY(40px);
@@ -247,9 +247,9 @@
         .reveal-delay-5 { transition-delay: 0.5s; }
         .reveal-delay-6 { transition-delay: 0.6s; }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            NAVIGATION
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .navbar {
             position: sticky;
             top: 0;
@@ -325,9 +325,9 @@
             100% { transform: scale(2.5); opacity: 0; }
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            HERO SECTION
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .hero {
             position: relative;
             min-height: 100vh;
@@ -397,9 +397,9 @@
             font-family: var(--font-headline);
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            SOS BUTTON
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .sos-button-container {
             position: relative;
             display: inline-block;
@@ -558,9 +558,9 @@
             color: var(--chartreuse);
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            SECTIONS GENERAL
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         section {
             position: relative;
             z-index: 2;
@@ -587,10 +587,10 @@
             line-height: 1.7;
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            TRIGGER SYSTEM CSS (Device-Adaptive)
-           Yellow palette â€” desktop voice + mobile shake
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           Yellow palette — desktop voice + mobile shake
+           ═══════════════════════════════════ */
         .trigger-widget {
             margin-top: 2.5rem;
             padding: 1.5rem 2rem;
@@ -718,9 +718,9 @@
             transition: all 0.25s ease; text-decoration: none;
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            LOADING SCREEN
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .loading-screen {
             position: fixed; inset: 0; z-index: 9999;
             background: linear-gradient(135deg, var(--cream-base) 0%, var(--pale-yellow) 100%);
@@ -743,9 +743,9 @@
         }
         @keyframes barFill { to { width: 100%; } }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            ONBOARDING MODAL
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .onboarding-overlay {
             position: fixed; inset: 0; z-index: 1001;
             background: rgba(46, 42, 31, 0.35); backdrop-filter: blur(12px);
@@ -812,9 +812,9 @@
             margin-bottom: 0.5rem;
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            PWA INSTALL BUTTON
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .install-btn {
             position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
             z-index: 200; padding: 0.75rem 1.5rem; border-radius: 100px;
@@ -829,9 +829,9 @@
         @keyframes installSlideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
         .install-btn:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 12px 40px rgba(233, 217, 74, 0.3); }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            ACCESSIBILITY & FOCUS STATES
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         a:focus-visible, button:focus-visible, input:focus-visible, .nav-item:focus-visible, .tab-item:focus-visible, .rec-btn:focus-visible, .contact-action-btn:focus-visible, .station-btn:focus-visible {
             outline: 2px solid var(--citron-yellow); outline-offset: 3px; border-radius: 8px;
         }
@@ -849,9 +849,9 @@
             .sos-button-text { font-size: 1.6rem; }
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            FOOTER CREDIT
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .footer-credit {
             font-size: 0.75rem; color: var(--muted-text); text-align: center;
             margin-top: 1rem; opacity: 0.7; transition: opacity 0.3s ease;
@@ -861,7 +861,7 @@
             color: var(--deep-text); text-decoration: none; font-weight: 600; position: relative;
         }
         .footer-credit a::after {
-            content: 'âœ¨'; position: absolute; right: -1.2em; top: -0.2em;
+            content: '✨'; position: absolute; right: -1.2em; top: -0.2em;
             font-size: 0.8em; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
         }
         .footer-credit a:hover::after { opacity: 1; transform: translateY(-2px); }
@@ -898,7 +898,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
                 <h3 class="onboarding-title">Welcome to SafeHer</h3>
-                <p class="onboarding-desc">A calm, approachable emergency companion that listens, responds, and protects â€” without the panic. Let's set you up in 3 quick steps.</p>
+                <p class="onboarding-desc">A calm, approachable emergency companion that listens, responds, and protects — without the panic. Let's set you up in 3 quick steps.</p>
                 <div class="onboarding-progress">
                     <div class="progress-dot active"></div>
                     <div class="progress-dot"></div>
@@ -940,7 +940,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                 </div>
                 <h3 class="onboarding-title">Choose Your Trigger Word</h3>
-                <p class="onboarding-desc">Say this word aloud and SafeHer will instantly activate SOS â€” even with your phone locked. Default is "help".</p>
+                <p class="onboarding-desc">Say this word aloud and SafeHer will instantly activate SOS — even with your phone locked. Default is "help".</p>
                 <input type="text" id="obTriggerWord" value="help" maxlength="20" style="text-align:center; font-size:1.5rem; font-family:var(--font-headline); font-weight:700; padding:0.75rem; border-radius:14px; border:1px solid rgba(62,47,38,0.1); background:rgba(255,255,255,0.5); color:var(--deep-text); width:100%; margin-bottom:1.5rem; outline:none; cursor:none;">
                 <div class="onboarding-progress">
                     <div class="progress-dot active"></div>
@@ -961,18 +961,18 @@
         Add SafeHer to Home Screen
     </button>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          CUSTOM CURSOR ELEMENTS
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <div class="custom-cursor" id="cursor"></div>
     <div class="cursor-trail" id="trail1"></div>
     <div class="cursor-trail" id="trail2"></div>
     <div class="cursor-trail" id="trail3"></div>
     <div class="cursor-trail" id="trail4"></div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          FLOATING BLOB BACKGROUND
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <div class="blob-container" id="blobContainer">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
@@ -981,9 +981,9 @@
         <div class="blob blob-5"></div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          NAVIGATION
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <nav class="navbar glass" id="navbar">
         <a href="#" class="logo">SafeHer</a>
         <div style="display:flex; gap:0.5rem; align-items:center;">
@@ -1000,9 +1000,9 @@
         </div>
     </nav>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          HERO SECTION
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <section class="hero">
         <div class="hero-content">
             <div class="hero-label reveal">Women's Safety SOS App</div>
@@ -1010,7 +1010,7 @@
                 Safety that feels<br>warm, not alarming
             </h1>
             <p class="hero-subheadline reveal reveal-delay-2">
-                A calm, approachable emergency companion that listens, responds, and protects â€” <em>without the panic.</em> We chose warm yellow over alarming red because peace of mind shouldn't feel like a warning.
+                A calm, approachable emergency companion that listens, responds, and protects — <em>without the panic.</em> We chose warm yellow over alarming red because peace of mind shouldn't feel like a warning.
             </p>
 
             <div class="sos-button-container reveal reveal-delay-3" style="position:relative;">
@@ -1071,7 +1071,7 @@
                 </div>
             </div>
 
-            <!-- Trigger Widget â€” Device-Adaptive SOS (Voice Desktop / Shake Mobile) -->
+            <!-- Trigger Widget — Device-Adaptive SOS (Voice Desktop / Shake Mobile) -->
             <div class="trigger-widget glass reveal reveal-delay-6" id="triggerWidget">
                 <div class="status-pill" id="triggerStatus">Checking device...</div>
 
@@ -1121,10 +1121,10 @@
 
         </div>
     </section>
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <section id="features">
         <h2 class="section-title reveal">Built for real moments</h2>
-        <p class="section-subtitle reveal reveal-delay-1">Six core features designed to protect, notify, and document â€” instantly and automatically.</p>
+        <p class="section-subtitle reveal reveal-delay-1">Six core features designed to protect, notify, and document — instantly and automatically.</p>
 
         <div class="features-grid">
             <!-- Card 1: Trigger Word Detection -->
@@ -1138,7 +1138,7 @@
                     </svg>
                 </div>
                 <h3 class="feature-title">Trigger Word Detection</h3>
-                <p class="feature-desc">Continuously listens for a custom safe word. When spoken, the app activates instantly â€” no need to unlock your phone or press a button.</p>
+                <p class="feature-desc">Continuously listens for a custom safe word. When spoken, the app activates instantly — no need to unlock your phone or press a button.</p>
                 <div class="feature-tag">SpeechRecognition</div>
             </div>
 
@@ -1163,7 +1163,7 @@
                     </svg>
                 </div>
                 <h3 class="feature-title">Live GPS Location</h3>
-                <p class="feature-desc">Captures precise coordinates and sends a map link via SMS to all trusted contacts â€” updated in real-time until you mark yourself safe.</p>
+                <p class="feature-desc">Captures precise coordinates and sends a map link via SMS to all trusted contacts — updated in real-time until you mark yourself safe.</p>
                 <div class="feature-tag">Geolocation API</div>
             </div>
 
@@ -1222,12 +1222,12 @@
         </div>
     </section>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-         HOW IT WORKS â€” TIMELINE
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <!-- ═══════════════════════════════════
+         HOW IT WORKS — TIMELINE
+         ═══════════════════════════════════ -->
     <section id="how-it-works">
         <h2 class="section-title reveal">How it works</h2>
-        <p class="section-subtitle reveal reveal-delay-1">From trigger to safety in under 3 seconds. Every step is automated â€” you never need to fumble with your phone.</p>
+        <p class="section-subtitle reveal reveal-delay-1">From trigger to safety in under 3 seconds. Every step is automated — you never need to fumble with your phone.</p>
 
         <div class="timeline">
             <div class="timeline-line"></div>
@@ -1274,9 +1274,9 @@
         </div>
     </section>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          TECH STACK BADGES
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <section id="tech-stack">
         <h2 class="section-title reveal">Powered by</h2>
         <p class="section-subtitle reveal reveal-delay-1">A modern, reliable stack chosen for speed, accuracy, and real-world dependability.</p>
@@ -1325,9 +1325,9 @@
         </div>
     </section>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          FOOTER
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <footer class="footer glass">
         <div class="footer-inner">
             <div class="footer-brand">
@@ -1336,15 +1336,15 @@
             </div>
             <div class="footer-credits">
                 <p>Frontend portfolio project showcasing glassmorphism design, custom cursor physics, scroll-triggered animations, and premium micro-interactions.</p>
-                <p class="footer-copyright">Designed & built with care. No backend connected â€” this is a UI/UX demonstration.</p>
-                <p class="footer-credit">Built with care by <a href="#">Chetna</a> â€” a frontend portfolio project.</p>
+                <p class="footer-copyright">Designed & built with care. No backend connected — this is a UI/UX demonstration.</p>
+                <p class="footer-credit">Built with care by <a href="#">Chetna</a> — a frontend portfolio project.</p>
             </div>
         </div>
     </footer>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          SOS MODAL
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal glass-strong">
             <div class="modal-header">
@@ -1375,7 +1375,7 @@
                 
                 <!-- Audio Recording Indicator -->
                 <div id="recordingIndicator" style="display:none; align-items:center; justify-content:center; gap:0.75rem; margin:1.25rem 0; padding:0.6rem 1rem; border-radius:12px; background:rgba(181, 101, 74, 0.1); border:1px solid rgba(181, 101, 74, 0.2);">
-                    <span style="font-size:0.8rem; font-weight:600; color:var(--deep-text);">ðŸ”´ Recording evidence...</span>
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--deep-text);">🔴 Recording evidence...</span>
                     <!-- Animated sound wave bars -->
                     <div class="recording-bars" style="display:flex; align-items:flex-end; gap:2px; height:16px;">
                         <div class="rec-bar" style="width:3px; height:8px; background:var(--alert-terra); border-radius:1px; animation: recWave 1s ease-in-out infinite alternate;"></div>
@@ -1399,14 +1399,14 @@
                     <line x1="15" y1="9" x2="9" y2="15"/>
                     <line x1="9" y1="9" x2="15" y2="15"/>
                 </svg>
-                Cancel â€” I'm Safe
+                Cancel — I'm Safe
             </button>
         </div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    <!-- ═══════════════════════════════════
          PERMISSION MODALS (Voice + Motion)
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+         ═══════════════════════════════════ -->
     <div class="permission-modal" id="micPermissionModal">
         <div class="permission-box">
             <div class="perm-icon">
@@ -1449,9 +1449,9 @@
 
 
     <style>
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            FEATURES GRID STYLES
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .features-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1661,9 +1661,9 @@
             50% { opacity: 0.3; }
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            TIMELINE SECTION
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .timeline {
             position: relative;
             max-width: 700px;
@@ -1746,9 +1746,9 @@
             .timeline-step { gap: 1rem; }
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            TECH STACK BADGES
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .tech-grid {
             display: flex;
             flex-wrap: wrap;
@@ -1784,9 +1784,9 @@
             flex-shrink: 0;
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            FOOTER
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .footer {
             padding: 3rem 2rem;
             border-top: 1px solid rgba(255, 255, 255, 0.2);
@@ -1841,9 +1841,9 @@
             opacity: 0.7;
         }
 
-        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /* ═══════════════════════════════════
            SOS MODAL
-           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+           ═══════════════════════════════════ */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -2060,19 +2060,19 @@
 
     <script>
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // SAFEHER â€” INTERACTIONS & ANIMATIONS
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════
+    // SAFEHER — INTERACTIONS & ANIMATIONS
+    // ═══════════════════════════════════
 
     (function() {
         'use strict';
 
-        // Check if touch device â€” disable custom cursor
+        // Check if touch device — disable custom cursor
         const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // CUSTOM CURSOR with spring physics
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         if (!isTouchDevice) {
             const cursor = document.getElementById('cursor');
             const trails = [
@@ -2123,10 +2123,10 @@
             });
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // MAGNETIC BUTTON EFFECT
         // Buttons slightly follow cursor when nearby
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         if (!isTouchDevice) {
             const magneticElements = document.querySelectorAll('[data-magnetic]');
             magneticElements.forEach(el => {
@@ -2142,10 +2142,10 @@
             });
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        // SCROLL REVEAL â€” IntersectionObserver
+        // ═══════════════════════════════════
+        // SCROLL REVEAL — IntersectionObserver
         // Elements fade up + slide in when scrolled into view
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         const revealElements = document.querySelectorAll('.reveal');
         const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -2162,9 +2162,9 @@
 
         revealElements.forEach(el => revealObserver.observe(el));
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        // HERO TEXT ANIMATION â€” Word stagger on load
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
+        // HERO TEXT ANIMATION — Word stagger on load
+        // ═══════════════════════════════════
         const headline = document.getElementById('heroHeadline');
         if (headline) {
             const text = headline.innerHTML;
@@ -2192,10 +2192,10 @@
             heroLabel.classList.add('visible');
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // BLOB PARALLAX on mouse move
         // Blobs move slightly opposite to mouse for depth
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         if (!isTouchDevice) {
             const blobContainer = document.getElementById('blobContainer');
             let targetX = 0, targetY = 0;
@@ -2217,10 +2217,10 @@
             updateBlobs();
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // NAVBAR SCROLL EFFECT
         // Add subtle shadow when scrolled
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         const navbar = document.getElementById('navbar');
         let lastScroll = 0;
         window.addEventListener('scroll', () => {
@@ -2233,7 +2233,7 @@
             lastScroll = scrollY;
         }, { passive: true });
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // SOS MODAL LOGIC
         // Connected to Flask backend at http://127.0.0.1:5000
         // ===================================================
@@ -2449,7 +2449,7 @@
           if (e.key === 'Escape' && document.getElementById('modalOverlay').classList.contains('show')) cancelSOS();
         });
         // SMOOTH SCROLL for anchor links
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -2460,10 +2460,10 @@
             });
         });
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // GENTLE PARALLAX on sections
         // Subtle speed difference for depth
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         const parallaxSections = document.querySelectorAll('section');
         window.addEventListener('scroll', () => {
             const scrollY = window.scrollY;
@@ -2474,10 +2474,10 @@
             });
         }, { passive: true });
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // DEVICE-ADAPTIVE TRIGGER SYSTEM
         // Voice (Desktop) + Shake (Mobile) with graceful fallback
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         (function() {
             const triggerWidget = document.getElementById('triggerWidget');
             const triggerStatus = document.getElementById('triggerStatus');
@@ -2521,7 +2521,7 @@
                 return (isTouch && isSmall) ? 'mobile' : 'desktop';
             }
 
-            // â”€â”€â”€ VOICE TRIGGER (Web Speech API) â”€â”€â”€
+            // ─── VOICE TRIGGER (Web Speech API) ───
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             let recognition = null;
 
@@ -2531,7 +2531,7 @@
                     showWidget(fallbackWidget);
                     return;
                 }
-                updateStatus('ðŸŽ¤ Voice trigger active (Desktop)', 'desktop');
+                updateStatus('🎙️ Voice trigger active (Desktop)', 'desktop');
                 showWidget(voiceWidget);
                 navigator.permissions?.query({ name: 'microphone' }).then(perm => {
                     if (perm.state === 'granted') { startVoice(); if (btnMicPermission) btnMicPermission.style.display = 'none'; }
@@ -2565,7 +2565,7 @@
                 if (btnMicPermission) btnMicPermission.style.display = 'none';
             }
 
-            // â”€â”€â”€ SHAKE TRIGGER (DeviceMotion API) â”€â”€â”€
+            // ─── SHAKE TRIGGER (DeviceMotion API) ───
             let shakeTimestamps = [];
             const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 400;
 
@@ -2575,7 +2575,7 @@
                     showWidget(fallbackWidget);
                     return;
                 }
-                updateStatus('ðŸ“³ Shake trigger active (Mobile)', 'mobile');
+                updateStatus('📱 Shake trigger active (Mobile)', 'mobile');
                 showWidget(shakeWidget);
                 if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                     if (btnMotionPermission) btnMotionPermission.style.display = 'inline-flex';
@@ -2617,7 +2617,7 @@
                 }
             }
 
-            // â”€â”€â”€ PERMISSION HANDLERS â”€â”€â”€
+            // ─── PERMISSION HANDLERS ───
             if (btnMicPermission) btnMicPermission.addEventListener('click', () => { if (micPermissionModal) micPermissionModal.classList.add('active'); });
             if (btnMotionPermission) btnMotionPermission.addEventListener('click', () => { if (motionPermissionModal) motionPermissionModal.classList.add('active'); });
 
@@ -2644,11 +2644,11 @@
                 }
             });
 
-            // â”€â”€â”€ MANUAL SWITCH LINKS â”€â”€â”€
+            // ─── MANUAL SWITCH LINKS ───
             document.getElementById('switchToShake')?.addEventListener('click', (e) => { e.preventDefault(); initShake(); });
             document.getElementById('switchToVoice')?.addEventListener('click', (e) => { e.preventDefault(); initVoice(); });
 
-            // â”€â”€â”€ INIT & RESPONSIVE RE-EVAL â”€â”€â”€
+            // ─── INIT & RESPONSIVE RE-EVAL ───
             let currentDevice = detectDevice();
             if (currentDevice === 'mobile') initShake(); else initVoice();
             window.addEventListener('resize', () => {
@@ -2657,11 +2657,11 @@
             });
         })();
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // LOADING SCREEN, ONBOARDING, PWA INSTALL
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
 
-        // â”€â”€â”€ Loading Screen â”€â”€â”€
+        // ─── Loading Screen ───
         const loadingScreen = document.getElementById('loadingScreen');
         window.addEventListener('load', () => {
             setTimeout(() => {
@@ -2670,19 +2670,19 @@
             }, 800);
         });
 
-        // â”€â”€â”€ Service Worker Registration â”€â”€â”€
+        // ─── Service Worker Registration ───
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('service-worker.js').catch(() => {});
             });
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // LOCATION PERMISSION REQUEST
         // Shows friendly glass modal on first load, stores status in localStorage
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         (function() {
             const locModal = document.getElementById('locationPermissionModal');
             const btnGrant = document.getElementById('btnGrantLocation');
@@ -2737,7 +2737,7 @@
             });
         })();
 
-        // â”€â”€â”€ Onboarding Flow (first visit only) â”€â”€â”€
+        // ─── Onboarding Flow (first visit only) ───
         (function() {
             const obOverlay = document.getElementById('onboardingOverlay');
             const step1 = document.getElementById('obStep1');
@@ -2791,7 +2791,7 @@
             document.getElementById('obBack3')?.addEventListener('click', () => { showStep(step2); updateDots(2); });
         })();
 
-        // â”€â”€â”€ PWA Install Prompt â”€â”€â”€
+        // ─── PWA Install Prompt ───
         (function() {
             let deferredPrompt;
             const installBtn = document.getElementById('installBtn');
@@ -2806,12 +2806,12 @@
             });
         })();
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // LOCATION PERMISSION REQUEST
         // Shows friendly glass modal on first load, stores status in localStorage
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         (function() {
             const locModal = document.getElementById('locationPermissionModal');
             const btnGrant = document.getElementById('btnGrantLocation');
@@ -2842,11 +2842,11 @@
             if (locModal) locModal.addEventListener('click', (e) => { if (e.target === locModal) locModal.classList.remove('active'); });
         })();
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         // VOICE TRIGGER BADGE (desktop only)
-        // Shows ðŸŽ¤ Voice Trigger Active indicator in hero chips
+        // Shows 🎙️ Voice Trigger Active indicator in hero chips
         // Actual voice detection runs via trigger_listener.py in terminal
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════
         (function() {
             const badge = document.getElementById('voiceTriggerBadge');
             if (!badge) return;

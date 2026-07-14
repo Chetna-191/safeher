@@ -25,6 +25,32 @@ def dashboard():
         'dashboard.html'
     )
 
+# ── Serve static files (both local and Vercel routes) ──
+@app.route('/manifest.json')
+@app.route('/api/manifest.json')
+def serve_manifest():
+    return send_from_directory(os.path.join('..'), 'manifest.json')
+
+@app.route('/favicon.png')
+@app.route('/api/favicon.png')
+def serve_favicon():
+    return send_from_directory(os.path.join('..'), 'favicon.png')
+
+@app.route('/service-worker.js')
+@app.route('/api/service-worker.js')
+def serve_sw():
+    return send_from_directory(os.path.join('..'), 'service-worker.js')
+
+@app.route('/icon-192.png')
+@app.route('/api/icon-192.png')
+def serve_icon192():
+    return send_from_directory(os.path.join('..'), 'icon-192.png')
+
+@app.route('/icon-512.png')
+@app.route('/api/icon-512.png')
+def serve_icon512():
+    return send_from_directory(os.path.join('..'), 'icon-512.png')
+
 # ── Backend status check ──
 @app.route('/api/status', methods=['GET'])
 def status():
