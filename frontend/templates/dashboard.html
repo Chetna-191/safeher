@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1361,8 +1361,8 @@
             }
 
             // â”€â”€â”€ SHAKE TRIGGER â”€â”€â”€
-            let shakeCount = 0, lastShakeTime = 0;
-            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 800;
+            let shakeTimestamps = [];
+            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 400;
             function initShake() {
                 if (!('DeviceMotionEvent' in window)) {
                     updateStatus('Shake not supported', 'fallback');
@@ -1388,20 +1388,25 @@
                 const total = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
                 const delta = Math.abs(total - 9.8);
                 if (sensitivityBar) sensitivityBar.style.width = Math.min(100, (delta / 30) * 100) + '%';
+                if (delta > SHAKE_THRESHOLD) {
+                    const now = Date.now();
+                    if (shakeTimestamps.length > 0 && (now - shakeTimestamps[shakeTimestamps.length - 1] < SHAKE_COOLDOWN)) {
+                        return;
+                    }
+                    shakeTimestamps = shakeTimestamps.filter(t => now - t < SHAKE_WINDOW);
+                    shakeTimestamps.push(now);
 
-                const now = Date.now();
-                const elapsedSinceShake = now - lastShakeTime;
-                if (delta < SHAKE_THRESHOLD || elapsedSinceShake < SHAKE_COOLDOWN) return;
-                shakeCount = elapsedSinceShake > SHAKE_WINDOW ? 1 : shakeCount + 1;
-                lastShakeTime = now;
-                if (shakeIcon) shakeIcon.style.transform = 'rotate(-8deg) scale(1.08)';
-                setTimeout(() => { if (shakeIcon) shakeIcon.style.transform = ''; }, 160);
-                if (shakeCount >= 3) {
-                    shakeCount = 0;
-                    showScreen('sos');
-                    startSosTimer();
+                    if (shakeIcon) {
+                        shakeIcon.style.transform = 'rotate(-8deg) scale(1.08)';
+                        setTimeout(() => { shakeIcon.style.transform = ''; }, 160);
+                    }
+
+                    if (shakeTimestamps.length >= 3) {
+                        shakeTimestamps = [];
+                        showScreen('sos');
+                        startSosTimer();
+                    }
                 }
-                setTimeout(() => { shakeCount = 0; }, SHAKE_WINDOW);
             }
 
             if (btnMicPermission) btnMicPermission.addEventListener('click', () => {
@@ -1447,7 +1452,13 @@
         let map = null;
 
         window.triggerMapLoad = function() {
-          if (!map) loadMap();
+          if (!map) {
+            loadMap();
+          } else {
+            setTimeout(() => {
+              map.invalidateSize();
+            }, 100);
+          }
         }
 
         function loadMap() {
@@ -1475,11 +1486,15 @@
             }).addTo(map);
             userMarker.bindPopup('<b>📍 You are here</b>').openPopup();
 
-            // Fetch nearby police stations using Overpass API
+            // Fetch nearby police stations using Overpass API (querying nodes, ways, and relations)
             const query = `
-              [out:json];
-              node["amenity"="police"](around:5000,${lat},${lng});
-              out body;
+              [out:json][timeout:25];
+              (
+                node["amenity"="police"](around:5000,${lat},${lng});
+                way["amenity"="police"](around:5000,${lat},${lng});
+                relation["amenity"="police"](around:5000,${lat},${lng});
+              );
+              out center;
             `;
 
             try {
@@ -1499,9 +1514,10 @@
               let listHTML = '<h3 style="margin-bottom:1rem;">Nearby Stations</h3>';
 
               stations.forEach((station, index) => {
-                const sLat = station.lat;
-                const sLng = station.lon;
-                const name = station.tags.name || 'Police Station';
+                const sLat = station.lat || (station.center && station.center.lat);
+                const sLng = station.lon || (station.center && station.center.lon);
+                if (!sLat || !sLng) return;
+                const name = station.tags ? (station.tags.name || 'Police Station') : 'Police Station';
 
                 // Calculate distance
                 const dist = getDistance(lat, lng, sLat, sLng);
@@ -1588,35 +1604,27 @@
 
           if (recordings.length === 0) {
             container.innerHTML = `
-              <div style="text-align:center; padding: 3rem; opacity: 0.6;">
-                <div style="font-size: 3rem;">🎙️</div>
-                <p style="margin-top: 1rem;">No recordings yet.</p>
-                <p style="font-size:0.85rem;">
-                  Recordings are saved automatically when SOS triggers.
-                </p>
+              <div class="empty-state">
+                <div class="empty-state-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </div>
+                <h3>No recordings yet</h3>
+                <p>Recordings are saved automatically when SOS triggers.</p>
               </div>
             `;
             return;
           }
 
           container.innerHTML = recordings.map((rec, i) => `
-            <div style="background: rgba(255,250,230,0.3); 
-              backdrop-filter: blur(12px);
-              border: 1px solid rgba(255,255,255,0.25);
-              border-radius: 1rem; padding: 1.2rem; 
-              margin-bottom: 0.8rem;
-              display: flex; justify-content: space-between; 
-              align-items: center;">
-              <div>
-                <h4 style="font-size:0.9rem;">🎙️ ${rec.filename}</h4>
-                <p style="font-size:0.8rem; opacity:0.7; margin-top:0.2rem;">
+            <div class="glass-card recording-card">
+              <div class="recording-info">
+                <div class="recording-date">🎙️ ${rec.filename}</div>
+                <div class="recording-time">
                   📅 ${rec.date} at ${rec.time} · ${rec.size}
-                </p>
+                </div>
               </div>
-              <button onclick="deleteRecording(${i})" 
-                style="background: rgba(180,80,60,0.15); border: none;
-                border-radius: 8px; padding: 0.4rem 0.8rem; 
-                cursor: pointer; font-size: 0.8rem; color: #3E2F26;">
+              <button onclick="deleteRecording(${i})" class="btn btn-danger" 
+                style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 10px; cursor: none;">
                 🗑️ Delete
               </button>
             </div>
@@ -1711,7 +1719,34 @@
             // Save trigger word
             document.getElementById('btnSaveTrigger')?.addEventListener('click', () => {
                 const val = document.getElementById('triggerInput')?.value.trim();
-                if (val) localStorage.setItem('safeher_trigger_word', val);
+                if (val) {
+                    localStorage.setItem('safeher_trigger_word', val);
+                }
+            });
+
+            // Check backend status
+            const API_BASE = window.location.origin.includes('http') ? '' : 'http://127.0.0.1:5000';
+            async function checkBackendStatus() {
+              try {
+                const response = await fetch(`${API_BASE}/api/status`);
+                if (response.ok) {
+                  const textEl = document.getElementById('backendText');
+                  if (textEl) textEl.textContent = '🟢 Backend Connected';
+                  const pillEl = document.getElementById('backendStatus');
+                  if (pillEl) pillEl.style.color = '#2dd4a0';
+                }
+              } catch (e) {
+                const textEl = document.getElementById('backendText');
+                if (textEl) textEl.textContent = '🔴 Backend Offline';
+                const pillEl = document.getElementById('backendStatus');
+                if (pillEl) pillEl.style.color = '#e8365d';
+              }
+            }
+            checkBackendStatus();
+            setInterval(checkBackendStatus, 10000);
+
+            // Dummy listener to consume original closing brackets
+            document.addEventListener('dummy', () => {
             });
         })();
 

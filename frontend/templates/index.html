@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -2237,12 +2237,15 @@
         // SOS MODAL LOGIC
         // Connected to Flask backend at http://127.0.0.1:5000
         // ===================================================
+        const API_BASE = window.location.origin.includes('http') ? '' : 'http://127.0.0.1:5000';
         let sosLatitude = null;
         let sosLongitude = null;
         let countdownInterval = null;
         let countdownVal = 3;
         let mediaRecorder = null;
         let recordedChunks = [];
+        let recordingTimeout = null;
+        let recordingInterval = null;
 
         // Get GPS as soon as page loads
         window.addEventListener('load', function() {
@@ -2266,7 +2269,7 @@
         // Check if Flask backend is running
         async function checkBackendStatus() {
           try {
-            const response = await fetch('http://127.0.0.1:5000/api/status');
+            const response = await fetch(`${API_BASE}/api/status`);
             if (response.ok) {
               document.getElementById('backendStatus').textContent = '🟢 Backend Connected';
               document.getElementById('backendStatus').style.color = '#2dd4a0';
@@ -2286,6 +2289,7 @@
           document.querySelector('.modal-header').classList.remove('hidden');
           document.getElementById('modalCancel').classList.remove('hidden');
           document.getElementById('modalSuccess').classList.remove('active');
+          document.getElementById('recordingIndicator').style.display = 'none';
           document.getElementById('modalTitle').textContent = 'SOS Triggered!';
           document.getElementById('modalMsg').textContent = 'Emergency contacts will be notified in...';
           countdownVal = 3;
@@ -2305,6 +2309,26 @@
             };
             mediaRecorder.start();
             console.log('Recording started');
+
+            // 5 minutes timeout to stop recording automatically
+            recordingTimeout = setTimeout(() => {
+              if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                console.log('Recording stopped automatically after 5 minutes');
+                showToast('🎙️ Recording auto-saved after 5 minutes.');
+              }
+            }, 300000);
+
+            // Timer to update the elapsed recording time in the UI
+            let startTime = Date.now();
+            document.getElementById('recordingTime').textContent = '00:00';
+            recordingInterval = setInterval(() => {
+              const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+              const minutes = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
+              const seconds = (elapsedSeconds % 60).toString().padStart(2, '0');
+              document.getElementById('recordingTime').textContent = `${minutes}:${seconds}`;
+            }, 1000);
+
           } catch (err) {
             console.log('Mic not available:', err);
           }
@@ -2320,7 +2344,7 @@
 
               // Send SOS to Flask backend
               try {
-                const response = await fetch('http://127.0.0.1:5000/api/trigger-sos', {
+                const response = await fetch(`${API_BASE}/api/trigger-sos`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({
@@ -2330,10 +2354,10 @@
                 });
                 const result = await response.json();
                 if (result.success) {
-                  document.getElementById('countdown').textContent = '✅';
-                  document.getElementById('modalTitle').textContent = 'Help is on the way!';
-                  document.getElementById('modalMsg').textContent = 
-                    'Emergency contacts notified. Stay on the line.';
+                  document.getElementById('modalCountdown').classList.add('hidden');
+                  document.querySelector('.modal-header').classList.add('hidden');
+                  document.getElementById('modalSuccess').classList.add('active');
+                  document.getElementById('recordingIndicator').style.display = 'flex';
                 }
               } catch (e) {
                 document.getElementById('countdown').textContent = '⚠️';
@@ -2348,6 +2372,9 @@
         // Cancel SOS
         async function cancelSOS() {
           clearInterval(countdownInterval);
+          if (recordingTimeout) clearTimeout(recordingTimeout);
+          if (recordingInterval) clearInterval(recordingInterval);
+
           document.getElementById('modalOverlay').classList.remove('show');
           document.body.style.overflow = '';
 
@@ -2358,7 +2385,7 @@
 
           // Tell backend SOS cancelled
           try {
-            await fetch('http://127.0.0.1:5000/api/cancel-sos', {
+            await fetch(`${API_BASE}/api/cancel-sos`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' }
             });
@@ -2366,7 +2393,7 @@
             console.log('Backend offline');
           }
 
-          showToast('✅ Glad you are safe!');
+          showToast("Glad you're safe!");
         }
 
         // Save recording to device
@@ -2539,8 +2566,8 @@
             }
 
             // â”€â”€â”€ SHAKE TRIGGER (DeviceMotion API) â”€â”€â”€
-            let shakeCount = 0, lastShakeTime = 0;
-            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 800;
+            let shakeTimestamps = [];
+            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 400;
 
             function initShake() {
                 if (!('DeviceMotionEvent' in window)) {
@@ -2571,13 +2598,22 @@
                 if (sensitivityBar) sensitivityBar.style.width = Math.min(100, (delta / 30) * 100) + '%';
                 if (delta > SHAKE_THRESHOLD) {
                     const now = Date.now();
-                    if (now - lastShakeTime > SHAKE_COOLDOWN) {
-                        shakeCount++;
-                        lastShakeTime = now;
-                        if (shakeIcon) { shakeIcon.classList.remove('shaking'); void shakeIcon.offsetWidth; shakeIcon.classList.add('shaking'); }
+                    if (shakeTimestamps.length > 0 && (now - shakeTimestamps[shakeTimestamps.length - 1] < SHAKE_COOLDOWN)) {
+                        return;
                     }
-                    if (shakeCount >= 3 && (now - lastShakeTime < SHAKE_WINDOW)) { shakeCount = 0; openSosModal(); }
-                    if (now - lastShakeTime > SHAKE_WINDOW) shakeCount = 0;
+                    shakeTimestamps = shakeTimestamps.filter(t => now - t < SHAKE_WINDOW);
+                    shakeTimestamps.push(now);
+
+                    if (shakeIcon) { 
+                        shakeIcon.classList.remove('shaking'); 
+                        void shakeIcon.offsetWidth; 
+                        shakeIcon.classList.add('shaking'); 
+                    }
+
+                    if (shakeTimestamps.length >= 3) {
+                        shakeTimestamps = [];
+                        openSosModal();
+                    }
                 }
             }
 
