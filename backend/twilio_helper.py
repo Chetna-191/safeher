@@ -1,6 +1,7 @@
 from twilio.rest import Client
 from dotenv import load_dotenv
 import os
+import re
 
 load_dotenv()
 
@@ -11,16 +12,55 @@ TWILIO_NUMBER  = os.getenv('TWILIO_PHONE_NUMBER')
 CONTACTS       = os.getenv('EMERGENCY_CONTACTS', '').split(',')
 POLICE_NUMBER  = os.getenv('POLICE_NUMBER')
 
-client = Client(ACCOUNT_SID, AUTH_TOKEN)
 
-def make_emergency_calls():
-    """Call police + all emergency contacts"""
+def _get_twilio_client():
+    """Create a Twilio REST client when credentials are configured."""
+    if not ACCOUNT_SID or not AUTH_TOKEN or not TWILIO_NUMBER:
+        return None
+    return Client(ACCOUNT_SID, AUTH_TOKEN)
+
+
+def _normalize_phone(raw):
+    """Normalize a phone string and skip empty or obvious demo placeholders."""
+    if not raw:
+        return None
+    cleaned = re.sub(r'[^\d+]', '', str(raw).strip())
+    if not cleaned or len(re.sub(r'\D', '', cleaned)) < 7:
+        return None
+    # Skip 555 US fictional demo numbers from default UI placeholders
+    if '+1555' in cleaned or cleaned.startswith('555'):
+        return None
+    return cleaned
+
+
+def _collect_numbers(extra_contacts=None):
+    """Combine configured police/emergency numbers with optional user-provided contacts."""
+    raw_numbers = [POLICE_NUMBER] + list(CONTACTS)
+    if extra_contacts:
+        for item in extra_contacts:
+            if isinstance(item, dict):
+                raw_numbers.append(item.get('phone'))
+            else:
+                raw_numbers.append(item)
+
+    seen = set()
+    all_numbers = []
+    for raw in raw_numbers:
+        normalized = _normalize_phone(raw)
+        if normalized and normalized not in seen:
+            seen.add(normalized)
+            all_numbers.append(normalized)
+    return all_numbers
+
+
+def make_emergency_calls(extra_contacts=None):
+    """Call police + all emergency contacts."""
     results = []
-    
-    # Combine police + contacts into one list
-    all_numbers = [POLICE_NUMBER] + CONTACTS
-    # Remove empty strings if any
-    all_numbers = [n.strip() for n in all_numbers if n.strip()]
+    client = _get_twilio_client()
+    all_numbers = _collect_numbers(extra_contacts)
+
+    if not client:
+        return [{"status": "failed", "error": "Twilio credentials not configured"}]
 
     for number in all_numbers:
         try:
@@ -30,14 +70,14 @@ def make_emergency_calls():
                 # This message plays when they pick up
                 twiml='<Response><Say voice="alice">Emergency alert from SafeHer. A woman needs help. Her location has been sent to you via SMS. Please respond immediately.</Say></Response>'
             )
-            print(f"📞 Called {number} → SID: {call.sid}")
+            print(f"Called {number} -> SID: {call.sid}")
             results.append({
                 "number": number,
                 "status": "called",
                 "sid": call.sid
             })
         except Exception as e:
-            print(f"❌ Failed to call {number}: {e}")
+            print(f"Failed to call {number}: {e}")
             results.append({
                 "number": number,
                 "status": "failed",
@@ -47,9 +87,14 @@ def make_emergency_calls():
     return results
 
 
-def send_location_sms(latitude, longitude):
-    """Send GPS location SMS to all contacts"""
+def send_location_sms(latitude, longitude, extra_contacts=None):
+    """Send GPS location SMS to all contacts."""
     results = []
+    client = _get_twilio_client()
+    all_numbers = _collect_numbers(extra_contacts)
+
+    if not client:
+        return [{"status": "failed", "error": "Twilio credentials not configured"}]
 
     # Build Google Maps link
     if latitude != 'Unknown' and longitude != 'Unknown':
@@ -65,10 +110,6 @@ A woman needs immediate help!
 Please call her or contact police immediately.
 This is an automated emergency alert."""
 
-    # Send to all contacts
-    all_numbers = [POLICE_NUMBER] + CONTACTS
-    all_numbers = [n.strip() for n in all_numbers if n.strip()]
-
     for number in all_numbers:
         try:
             sms = client.messages.create(
@@ -76,14 +117,14 @@ This is an automated emergency alert."""
                 from_=TWILIO_NUMBER,
                 body=message_body
             )
-            print(f"📱 SMS sent to {number} → SID: {sms.sid}")
+            print(f"SMS sent to {number} -> SID: {sms.sid}")
             results.append({
                 "number": number,
                 "status": "sent",
                 "sid": sms.sid
             })
         except Exception as e:
-            print(f"❌ Failed to SMS {number}: {e}")
+            print(f"Failed to SMS {number}: {e}")
             results.append({
                 "number": number,
                 "status": "failed",

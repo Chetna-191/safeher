@@ -2,7 +2,7 @@
   "name": "SafeHer",
   "short_name": "SafeHer",
   "description": "Women's Safety SOS App — calm, approachable emergency companion",
-  "start_url": "/index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF6E8",
   "theme_color": "#E9D94A",

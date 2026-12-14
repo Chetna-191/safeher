@@ -3,1855 +3,888 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafeHer — Safety Dashboard</title>
+    <title>SafeHer — Dashboard</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#6B4F3F">
+    <meta name="theme-color" content="#E9D94A">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <style>
-        html { opacity: 0; transition: opacity 0.4s ease; }
-        html.loaded { opacity: 1; }
-        /* ═══════════════════════════════════════════════════════
-           PHASE 2 — SAFEHER DASHBOARD
-           Brown palette, glassmorphism, 5 inner app screens
-           ═══════════════════════════════════════════════════════ */
-
-        /* ─── CSS VARIABLES — Brown Palette ─── */
+        /* ── Core Palette & Tokens ── */
         :root {
-            --dark-brown: #3E2F26;
-            --cool-brown: #7D6E60;
+            --cream: #FAF6E8;
             --mocha: #6B4F3F;
-            --mushroom: #8C7E72;
-            --taupe: #B9A99B;
-            --sand: #C9AD8E;
-            --light-brown: #D9BD9C;
-            --cream-base: #F5EDE2;
-            --cream-deep: #E8D9C8;
-            --success-sage: #6B8E6B;
-            --alert-terra: #B5654A;
-            --white-glass: rgba(245, 237, 226, 0.45);
-            --white-border: rgba(255, 255, 255, 0.25);
-            --font-headline: 'Playfair Display', Georgia, serif;
+            --mocha-soft: rgba(107, 79, 63, 0.72);
+            --mocha-line: rgba(107, 79, 63, 0.14);
+            --yellow: #E9D94A;
+            --terracotta: #B5654A;
+            --sage: #6B8E6B;
+            --glass-bg: rgba(255, 255, 255, 0.58);
+            --glass-border: rgba(107, 79, 63, 0.14);
+            --font-head: 'Playfair Display', Georgia, serif;
             --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --radius: 20px;
         }
 
-        /* ─── RESET & BASE ─── */
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; cursor: none; }
-        body {
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            min-height: 100%;
+            background: var(--cream);
+            color: var(--mocha);
             font-family: var(--font-body);
-            background: linear-gradient(135deg, var(--cream-base) 0%, #EDE4D8 50%, var(--cream-deep) 100%);
-            background-attachment: fixed;
-            color: var(--dark-brown);
-            min-height: 100vh;
+            line-height: 1.5;
             overflow-x: hidden;
-            line-height: 1.6;
             -webkit-font-smoothing: antialiased;
         }
-        @media (pointer: coarse) { html { cursor: auto; } .custom-cursor { display: none !important; } }
 
-        /* ─── CUSTOM CURSOR (brown glow) ─── */
-        .custom-cursor {
-            position: fixed; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%;
-            background: radial-gradient(circle, var(--sand) 0%, var(--light-brown) 70%, transparent 100%);
-            pointer-events: none; z-index: 9999; mix-blend-mode: multiply;
-            transition: transform 0.15s ease-out, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
-            will-change: transform;
-            box-shadow: 0 0 20px rgba(201, 173, 142, 0.4), 0 0 40px rgba(217, 189, 156, 0.2);
-        }
-        .custom-cursor.hovering {
-            width: 48px; height: 48px;
-            background: radial-gradient(circle, var(--mocha) 0%, var(--sand) 60%, transparent 100%);
-            box-shadow: 0 0 30px rgba(107, 79, 63, 0.4), 0 0 60px rgba(201, 173, 142, 0.3);
-        }
-        .cursor-trail {
-            position: fixed; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%;
-            background: var(--sand); pointer-events: none; z-index: 9998; opacity: 0.3;
-            transition: transform 0.08s ease-out; will-change: transform;
-        }
-        .cursor-trail:nth-child(2) { width: 8px; height: 8px; opacity: 0.2; transition-delay: 0.02s; }
-        .cursor-trail:nth-child(3) { width: 6px; height: 6px; opacity: 0.15; transition-delay: 0.04s; }
-        .cursor-trail:nth-child(4) { width: 4px; height: 4px; opacity: 0.1; transition-delay: 0.06s; }
+        h1, h2, h3 { font-family: var(--font-head); font-weight: 700; color: var(--mocha); }
+        button, input, a { font-family: var(--font-body); }
 
-        /* ─── GLASSMORPHISM UTILITIES ─── */
-        .glass {
-            background: rgba(245, 237, 226, 0.45);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 8px 32px rgba(62, 47, 38, 0.08), 0 1px 3px rgba(62, 47, 38, 0.04);
-        }
-        .glass-strong {
-            background: rgba(245, 237, 226, 0.6);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 12px 40px rgba(62, 47, 38, 0.1), 0 2px 8px rgba(62, 47, 38, 0.05);
-        }
         .glass-card {
-            background: rgba(245, 237, 226, 0.5);
-            backdrop-filter: blur(16px) saturate(150%);
-            -webkit-backdrop-filter: blur(16px) saturate(150%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 6px 24px rgba(62, 47, 38, 0.06);
-            border-radius: 20px;
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
-            cursor: none;
-        }
-        .glass-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 40px rgba(62, 47, 38, 0.1), 0 3px 8px rgba(62, 47, 38, 0.05);
-        }
-        .glass-card::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-            background: linear-gradient(90deg, var(--sand), var(--light-brown), var(--taupe));
-            opacity: 0; transition: opacity 0.35s ease; border-radius: 20px 20px 0 0;
-        }
-        .glass-card:hover::before { opacity: 1; }
-
-        /* ─── FLOATING BLOBS (brown tones) ─── */
-        .blob-container {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 0; overflow: hidden;
-        }
-        .blob {
-            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35;
-            will-change: transform;
-        }
-        .blob-1 { width: 500px; height: 500px;
-            background: radial-gradient(circle, var(--light-brown) 0%, var(--sand) 50%, transparent 70%);
-            top: -10%; left: -5%; animation: blobDrift1 20s ease-in-out infinite; }
-        .blob-2 { width: 400px; height: 400px;
-            background: radial-gradient(circle, var(--taupe) 0%, var(--mushroom) 50%, transparent 70%);
-            top: 40%; right: -10%; animation: blobDrift2 25s ease-in-out infinite; }
-        .blob-3 { width: 350px; height: 350px;
-            background: radial-gradient(circle, var(--sand) 0%, var(--light-brown) 50%, transparent 70%);
-            bottom: 10%; left: 20%; animation: blobDrift3 22s ease-in-out infinite; }
-        .blob-4 { width: 300px; height: 300px;
-            background: radial-gradient(circle, var(--cream-deep) 0%, var(--light-brown) 50%, transparent 70%);
-            top: 60%; left: -5%; animation: blobDrift4 18s ease-in-out infinite; }
-        .blob-5 { width: 450px; height: 450px;
-            background: radial-gradient(circle, var(--taupe) 0%, var(--sand) 50%, transparent 70%);
-            top: 20%; right: 30%; animation: blobDrift5 28s ease-in-out infinite; }
-        @keyframes blobDrift1 { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(60px,40px) scale(1.1); } 66% { transform: translate(-30px,80px) scale(0.95); } }
-        @keyframes blobDrift2 { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-50px,-60px) scale(1.05); } 66% { transform: translate(40px,-30px) scale(0.9); } }
-        @keyframes blobDrift3 { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(70px,-50px) scale(1.15); } 66% { transform: translate(-40px,30px) scale(0.85); } }
-        @keyframes blobDrift4 { 0%, 100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-40px) scale(1.1); } }
-        @keyframes blobDrift5 { 0%, 100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-60px,50px) scale(0.9); } 66% { transform: translate(30px,-70px) scale(1.05); } }
-
-        /* ─── SCROLL REVEAL ─── */
-        .reveal { opacity: 0; transform: translateY(30px);
-            transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
-        .reveal.visible { opacity: 1; transform: translateY(0); }
-        .reveal-d1 { transition-delay: 0.1s; } .reveal-d2 { transition-delay: 0.2s; }
-        .reveal-d3 { transition-delay: 0.3s; } .reveal-d4 { transition-delay: 0.4s; }
-        .reveal-d5 { transition-delay: 0.5s; } .reveal-d6 { transition-delay: 0.6s; }
-
-        /* ─── APP LAYOUT ─── */
-        .app-shell { display: flex; min-height: 100vh; position: relative; z-index: 2; }
-
-        /* Top navbar */
-        .app-header {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
-            border-bottom: 1px solid rgba(255,255,255,0.2);
-        }
-        .app-header .logo { font-family: var(--font-headline); font-size: 1.5rem; font-weight: 600; color: var(--dark-brown); text-decoration: none; cursor: none; }
-        .app-header .status-pill {
-            display: flex; align-items: center; gap: 0.5rem;
-            padding: 0.4rem 0.9rem; border-radius: 100px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cool-brown);
-        }
-        .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success-sage); position: relative; }
-        .status-pill .dot::after { content:''; position: absolute; inset: -4px; border-radius: 50%; background: var(--success-sage); opacity: 0; animation: pulseRing 2s ease-out infinite; }
-        .status-pill .dot.alert { background: var(--alert-terra); }
-        .status-pill .dot.alert::after { background: var(--alert-terra); }
-        @keyframes pulseRing { 0% { transform: scale(0.5); opacity: 0.6; } 100% { transform: scale(2.5); opacity: 0; } }
-
-        /* Sidebar navigation (desktop) */
-        .sidebar {
-            position: fixed; top: 60px; left: 0; bottom: 0; width: 220px;
-            padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; z-index: 90;
-            border-right: 1px solid rgba(255,255,255,0.2);
-        }
-        .nav-item {
-            display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.75rem 1rem; border-radius: 14px; font-size: 0.85rem; font-weight: 500; color: var(--cool-brown);
-            text-decoration: none; transition: all 0.25s ease; cursor: none; border: 1px solid transparent;
-        }
-        .nav-item:hover { background: rgba(201, 173, 142, 0.15); color: var(--dark-brown); }
-        .nav-item.active { background: rgba(201, 173, 142, 0.25); color: var(--dark-brown); border-color: rgba(201, 173, 142, 0.3); box-shadow: 0 2px 12px rgba(62, 47, 38, 0.06); }
-        .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
-        .nav-item .nav-badge { margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem; border-radius: 100px; background: var(--alert-terra); color: #fff; font-weight: 700; }
-
-        /* Bottom tab bar (mobile) */
-        .bottom-tabs {
-            position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
-            display: none; padding: 0.5rem 0.25rem; justify-content: space-around; align-items: center;
-            border-top: 1px solid rgba(255,255,255,0.2);
-        }
-        .tab-item {
-            display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
-            padding: 0.4rem 0.5rem; border-radius: 12px; font-size: 0.6rem; font-weight: 500; color: var(--cool-brown);
-            text-decoration: none; transition: all 0.2s ease; cursor: none; flex: 1; max-width: 70px; text-align: center;
-        }
-        .tab-item.active { color: var(--dark-brown); background: rgba(201, 173, 142, 0.2); }
-        .tab-item svg { width: 20px; height: 20px; }
-
-        /* Content area */
-        .content-area { margin-left: 220px; padding: 5rem 2rem 2rem; min-height: 100vh; width: calc(100% - 220px); }
-        .screen { display: none; animation: screenIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .screen.active { display: block; }
-        @keyframes screenIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-
-        .section-title {
-            font-family: var(--font-headline); font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-            font-weight: 600; color: var(--dark-brown); margin-bottom: 0.5rem;
-        }
-        .section-subtitle { font-size: 0.95rem; color: var(--cool-brown); margin-bottom: 2rem; max-width: 500px; line-height: 1.6; }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .sidebar { display: none; }
-            .bottom-tabs { display: flex; }
-            .content-area { margin-left: 0; width: 100%; padding: 5rem 1rem 5rem; }
-        }
-
-        /* ─── UTILITY ─── */
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-            padding: 0.75rem 1.5rem; border-radius: 14px; border: none; font-family: var(--font-body);
-            font-size: 0.85rem; font-weight: 600; cursor: none; transition: all 0.25s ease; text-decoration: none;
-        }
-        .btn-primary { background: linear-gradient(135deg, var(--mocha), var(--mushroom)); color: #fff; box-shadow: 0 4px 16px rgba(107, 79, 63, 0.25); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(107, 79, 63, 0.35); }
-        .btn-primary:active { transform: scale(0.97); }
-        .btn-success { background: linear-gradient(135deg, var(--success-sage), #5a7a5a); color: #fff; box-shadow: 0 4px 16px rgba(107, 142, 107, 0.25); }
-        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(107, 142, 107, 0.35); }
-        .btn-ghost { background: transparent; border: 1.5px solid rgba(62, 47, 38, 0.2); color: var(--dark-brown); }
-        .btn-ghost:hover { background: rgba(201, 173, 142, 0.15); border-color: var(--sand); }
-        .btn-danger { background: linear-gradient(135deg, var(--alert-terra), #9a5440); color: #fff; box-shadow: 0 4px 16px rgba(181, 101, 74, 0.25); }
-        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(181, 101, 74, 0.35); }
-
-        /* Toggle switch (custom glass) */
-        .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(62, 47, 38, 0.06); }
-        .toggle-row:last-child { border-bottom: none; }
-        .toggle-label { font-size: 0.9rem; font-weight: 500; color: var(--dark-brown); }
-        .toggle-desc { font-size: 0.75rem; color: var(--cool-brown); margin-top: 0.15rem; }
-        .toggle-switch { position: relative; width: 48px; height: 26px; border-radius: 13px; background: rgba(185, 169, 155, 0.4); border: 1px solid rgba(255,255,255,0.3); cursor: none; transition: background 0.3s ease; flex-shrink: 0; }
-        .toggle-switch.on { background: linear-gradient(135deg, var(--success-sage), #5a7a5a); }
-        .toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(62,47,38,0.15); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
-        .toggle-switch.on::after { transform: translateX(22px); }
-
-        /* Slider */
-        .slider-row { padding: 1rem 0; }
-        .slider-label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; color: var(--dark-brown); margin-bottom: 0.5rem; }
-        .slider-value { font-size: 0.8rem; color: var(--cool-brown); font-weight: 600; }
-        input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--sand), var(--light-brown)); outline: none; cursor: none; }
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, var(--mocha), var(--sand)); box-shadow: 0 2px 8px rgba(62,47,38,0.2); border: 2px solid #fff; transition: transform 0.2s ease; }
-        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-        input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, var(--mocha), var(--sand)); box-shadow: 0 2px 8px rgba(62,47,38,0.2); border: 2px solid #fff; }
-
-        /* Text input */
-        .input-field { width: 100%; padding: 0.85rem 1rem; border-radius: 14px; border: 1px solid rgba(62,47,38,0.12); background: rgba(255,255,255,0.4); font-family: var(--font-body); font-size: 0.9rem; color: var(--dark-brown); outline: none; transition: all 0.25s ease; cursor: none; }
-        .input-field:focus { border-color: var(--sand); box-shadow: 0 0 0 3px rgba(201, 173, 142, 0.15); background: rgba(255,255,255,0.6); }
-        .input-field::placeholder { color: var(--mushroom); }
-    </style>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</head>
-<body>
-
-    <!-- ═══════════════════════════════════════════════════════
-         BODY: Cursor, Blobs, Header, Nav, Screens
-         ═══════════════════════════════════════════════════════ -->
-
-    <!-- Custom cursor -->
-    <div class="custom-cursor" id="cursor"></div>
-    <div class="cursor-trail" id="trail1"></div>
-    <div class="cursor-trail" id="trail2"></div>
-    <div class="cursor-trail" id="trail3"></div>
-    <div class="cursor-trail" id="trail4"></div>
-
-    <!-- Floating blobs -->
-    <div class="blob-container" id="blobContainer">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-        <div class="blob blob-4"></div>
-        <div class="blob blob-5"></div>
-    </div>
-
-    <!-- Header -->
-    <header class="app-header glass" id="appHeader">
-        <div style="display:flex; align-items:center; gap:1.5rem;">
-            <a href="/" class="logo">SafeHer</a>
-            <a href="/" class="home-link" style="margin-left: 0.5rem;" data-magnetic aria-label="Back to Home">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px; height:14px; margin-right: 0.25rem;"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                Back to Home
-            </a>
-        </div>
-        <div style="display:flex; gap:0.5rem; align-items:center;">
-            <div class="glass status-pill" id="backendStatus" style="font-size:0.7rem; padding: 0.4rem 0.9rem; border-radius: 100px; display: flex; align-items: center; justify-content: center; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
-                <span id="backendText">🔴 Backend Offline</span>
-            </div>
-            <div class="glass status-pill">
-                <span class="dot" id="headerDot"></span>
-                <span id="headerStatus">All systems safe</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- Sidebar Navigation (desktop) -->
-    <nav class="sidebar glass" id="sidebar">
-        <a href="#" class="nav-item active" data-screen="sos" data-magnetic>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Active SOS
-            <span class="nav-badge" id="sosBadge">1</span>
-        </a>
-        <a href="#" class="nav-item" data-screen="contacts" data-magnetic>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Contacts
-        </a>
-        <a href="#" class="nav-item" data-screen="map" data-magnetic>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            Police Map
-        </a>
-        <a href="#" class="nav-item" data-screen="settings" data-magnetic>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.17 15a1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.17 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.17a1.65 1.65 0 0 0 1 1.51V4a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            Settings
-        </a>
-        <a href="#" class="nav-item" data-screen="evidence" data-magnetic>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            Evidence
-        </a>
-    </nav>
-
-    <!-- Bottom Tabs (mobile) -->
-    <nav class="bottom-tabs glass" id="bottomTabs">
-        <a href="#" class="tab-item active" data-screen="sos">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            SOS
-        </a>
-        <a href="#" class="tab-item" data-screen="contacts">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Contacts
-        </a>
-        <a href="#" class="tab-item" data-screen="map">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            Map
-        </a>
-        <a href="#" class="tab-item" data-screen="settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.17 15a1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.17 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.17a1.65 1.65 0 0 0 1 1.51V4a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            Settings
-        </a>
-        <a href="#" class="tab-item" data-screen="evidence">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            Evidence
-        </a>
-    </nav>
-
-    <!-- ═══════════════════════════════════════════════════════
-         CONTENT AREA — ALL 5 SCREENS
-         ═══════════════════════════════════════════════════════ -->
-    <main class="content-area" id="contentArea">
-
-
-    <!-- ═══════════════════════════════════════════════════════
-         SCREEN-SPECIFIC CSS (inline styles block for screen layouts)
-         ═══════════════════════════════════════════════════════ -->
-    <style>
-        /* ─── SCREEN 1: ACTIVE SOS ─── */
-        .sos-active-card {
-            position: relative; overflow: hidden; border-radius: 28px; padding: 3rem 2.5rem;
-            background: rgba(245, 237, 226, 0.55); backdrop-filter: blur(20px) saturate(170%);
-            -webkit-backdrop-filter: blur(20px) saturate(170%);
-            border: 1px solid rgba(255,255,255,0.3);
-            box-shadow: 0 0 0 1px rgba(181, 101, 74, 0.1), 0 12px 48px rgba(62, 47, 38, 0.1);
-            text-align: center; max-width: 600px; margin: 0 auto 2rem;
-            animation: sosBorderPulse 3s ease-in-out infinite;
-        }
-        @keyframes sosBorderPulse {
-            0%, 100% { box-shadow: 0 0 0 1px rgba(181, 101, 74, 0.1), 0 12px 48px rgba(62, 47, 38, 0.1); }
-            50% { box-shadow: 0 0 0 3px rgba(181, 101, 74, 0.2), 0 12px 48px rgba(62, 47, 38, 0.12); }
-        }
-        .sos-active-card::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, var(--alert-terra), var(--sand), var(--alert-terra));
-            border-radius: 28px 28px 0 0; animation: gradientShift 4s ease-in-out infinite;
-        }
-        @keyframes gradientShift { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
-        .sos-headline { font-family: var(--font-headline); font-size: 2rem; font-weight: 600; color: var(--dark-brown); margin-bottom: 0.5rem; }
-        .sos-timer { font-size: 2.5rem; font-weight: 700; font-family: var(--font-headline); color: var(--alert-terra); letter-spacing: 0.05em; margin: 1rem 0; }
-        .sos-timer-label { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cool-brown); font-weight: 600; }
-        .checklist { display: flex; flex-direction: column; gap: 0.6rem; max-width: 320px; margin: 1.5rem auto; text-align: left; }
-        .check-item { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; color: var(--cool-brown); opacity: 0.5; transition: all 0.5s ease; }
-        .check-item.done { opacity: 1; color: var(--dark-brown); }
-        .check-item.done .check-icon { background: linear-gradient(135deg, var(--success-sage), #5a7a5a); border-color: var(--success-sage); }
-        .check-icon { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--mushroom); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.4s ease; }
-        .check-icon svg { width: 12px; height: 12px; color: #fff; opacity: 0; transition: opacity 0.3s ease; }
-        .check-item.done .check-icon svg { opacity: 1; }
-        .waveform { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 40px; margin-top: 1.5rem; }
-        .wave-bar { width: 4px; border-radius: 2px; background: linear-gradient(to top, var(--mocha), var(--sand)); animation: waveBounce 1.2s ease-in-out infinite; }
-        .wave-bar:nth-child(1) { height: 60%; animation-delay: 0s; }
-        .wave-bar:nth-child(2) { height: 100%; animation-delay: 0.1s; }
-        .wave-bar:nth-child(3) { height: 40%; animation-delay: 0.2s; }
-        .wave-bar:nth-child(4) { height: 80%; animation-delay: 0.3s; }
-        .wave-bar:nth-child(5) { height: 30%; animation-delay: 0.15s; }
-        .wave-bar:nth-child(6) { height: 70%; animation-delay: 0.25s; }
-        .wave-bar:nth-child(7) { height: 50%; animation-delay: 0.05s; }
-        .wave-bar:nth-child(8) { height: 90%; animation-delay: 0.35s; }
-        .wave-bar:nth-child(9) { height: 45%; animation-delay: 0.1s; }
-        .wave-bar:nth-child(10) { height: 65%; animation-delay: 0.2s; }
-        .wave-bar:nth-child(11) { height: 35%; animation-delay: 0.3s; }
-        .wave-bar:nth-child(12) { height: 75%; animation-delay: 0.05s; }
-        .wave-bar:nth-child(13) { height: 55%; animation-delay: 0.25s; }
-        .wave-bar:nth-child(14) { height: 85%; animation-delay: 0.15s; }
-        .wave-bar:nth-child(15) { height: 40%; animation-delay: 0.2s; }
-        .wave-bar:nth-child(16) { height: 60%; animation-delay: 0.1s; }
-        @keyframes waveBounce { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.4); } }
-        .waveform-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cool-brown); margin-top: 0.5rem; }
-
-        /* I'm Safe confirmation modal */
-        .confirm-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(62, 47, 38, 0.3); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 1rem; }
-        .confirm-modal.active { display: flex; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .confirm-box { background: rgba(245, 237, 226, 0.8); backdrop-filter: blur(24px); border-radius: 24px; padding: 2.5rem; max-width: 400px; width: 100%; text-align: center; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 20px 60px rgba(62,47,38,0.15); }
-        .confirm-box h3 { font-family: var(--font-headline); font-size: 1.4rem; margin-bottom: 0.5rem; color: var(--dark-brown); }
-        .confirm-box p { font-size: 0.85rem; color: var(--cool-brown); margin-bottom: 1.5rem; }
-        .confirm-actions { display: flex; gap: 0.75rem; justify-content: center; }
-
-        /* ─── SCREEN 2: EMERGENCY CONTACTS ─── */
-        .contacts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
-        .contact-card { position: relative; padding: 1.5rem; border-radius: 20px; }
-        .contact-card .contact-actions { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.4rem; opacity: 0; transition: opacity 0.3s ease; }
-        .contact-card:hover .contact-actions { opacity: 1; }
-        .contact-action-btn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(245,237,226,0.6); display: flex; align-items: center; justify-content: center; cursor: none; transition: all 0.2s ease; }
-        .contact-action-btn:hover { background: rgba(201,173,142,0.2); transform: scale(1.1); }
-        .contact-action-btn svg { width: 14px; height: 14px; color: var(--cool-brown); }
-        .contact-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--sand), var(--light-brown)); display: flex; align-items: center; justify-content: center; font-family: var(--font-headline); font-weight: 600; font-size: 1.1rem; color: var(--dark-brown); margin-bottom: 0.75rem; box-shadow: 0 2px 8px rgba(62,47,38,0.08); }
-        .contact-name { font-family: var(--font-headline); font-size: 1.1rem; font-weight: 600; color: var(--dark-brown); }
-        .contact-rel { font-size: 0.75rem; color: var(--cool-brown); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; margin-top: 0.15rem; }
-        .contact-phone { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--cool-brown); margin-top: 0.6rem; }
-        .contact-phone svg { width: 14px; height: 14px; }
-        .verified-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border-radius: 100px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(107, 142, 107, 0.15); color: var(--success-sage); border: 1px solid rgba(107, 142, 107, 0.2); margin-top: 0.5rem; }
-        .add-contact-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; min-height: 180px; border: 2px dashed rgba(185, 169, 155, 0.5); background: rgba(245, 237, 226, 0.25); border-radius: 20px; transition: all 0.3s ease; cursor: none; }
-        .add-contact-card:hover { border-color: var(--sand); background: rgba(201, 173, 142, 0.15); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(62,47,38,0.08); }
-        .add-contact-card .add-icon { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed var(--mushroom); display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
-        .add-contact-card:hover .add-icon { border-color: var(--sand); background: rgba(201, 173, 142, 0.2); }
-        .add-contact-card .add-icon svg { width: 20px; height: 20px; color: var(--cool-brown); }
-        .add-contact-card span { font-size: 0.8rem; font-weight: 600; color: var(--cool-brown); }
-        .priority-label { position: absolute; top: 1rem; left: 1rem; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand); background: rgba(201, 173, 142, 0.2); padding: 0.2rem 0.5rem; border-radius: 6px; }
-
-        /* ─── SCREEN 3: POLICE MAP ─── */
-        .map-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
-        .map-area { flex: 1; border-radius: 24px; overflow: hidden; position: relative; min-height: 500px; background: linear-gradient(135deg, #E8DDD0, #D9CFC0, #CFC2B0); box-shadow: 0 8px 32px rgba(62,47,38,0.08); }
-        .map-search { position: absolute; top: 1rem; left: 1rem; right: 1rem; z-index: 5; display: flex; gap: 0.5rem; }
-        .map-search input { flex: 1; padding: 0.7rem 1rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.4); background: rgba(245,237,226,0.7); backdrop-filter: blur(12px); font-family: var(--font-body); font-size: 0.85rem; color: var(--dark-brown); outline: none; }
-        .map-search input::placeholder { color: var(--mushroom); }
-        .map-sidebar { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-        @media (max-width: 900px) { .map-layout { flex-direction: column; } .map-sidebar { width: 100%; } .map-area { min-height: 300px; } }
-        .station-card { padding: 1.25rem; border-radius: 18px; position: relative; overflow: hidden; }
-        .station-card::before { content:''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, var(--sand), var(--light-brown)); border-radius: 18px 0 0 18px; opacity: 0.7; }
-        .station-name { font-family: var(--font-headline); font-size: 1rem; font-weight: 600; color: var(--dark-brown); margin-bottom: 0.2rem; }
-        .station-distance { font-size: 0.8rem; color: var(--cool-brown); display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.75rem; }
-        .station-distance svg { width: 14px; height: 14px; }
-        .station-actions { display: flex; gap: 0.5rem; }
-        .station-btn { flex: 1; padding: 0.5rem; border-radius: 10px; font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(62,47,38,0.1); background: rgba(255,255,255,0.3); color: var(--dark-brown); cursor: none; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 0.3rem; }
-        .station-btn:hover { background: rgba(201,173,142,0.2); border-color: var(--sand); }
-        .station-btn svg { width: 12px; height: 12px; }
-        .map-pin { position: absolute; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(62,47,38,0.15); }
-        .map-pin.you { background: linear-gradient(135deg, var(--alert-terra), #9a5440); z-index: 10; }
-        .map-pin.you::after { content:''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--alert-terra); opacity: 0.5; animation: pinPulse 2s ease-out infinite; }
-        .map-pin.station { background: linear-gradient(135deg, var(--mocha), var(--mushroom)); }
-        .map-pin.station::after { content:''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--sand); opacity: 0.3; animation: pinPulse 2.5s ease-out infinite 0.5s; }
-        @keyframes pinPulse { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.6); opacity: 0; } }
-        .map-pin svg { width: 16px; height: 16px; color: #fff; }
-        .map-tooltip { position: absolute; background: rgba(245,237,226,0.85); backdrop-filter: blur(8px); padding: 0.4rem 0.7rem; border-radius: 10px; font-size: 0.7rem; font-weight: 600; color: var(--dark-brown); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 2px 8px rgba(62,47,38,0.08); white-space: nowrap; }
-        .safe-route { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
-
-        /* Leaflet map sizing (preserves all existing glass/map CSS) */
-        #mapArea { min-height: auto; }
-        #policeMap { height: 400px; width: 100%; }
-        @media (max-width: 900px) { #policeMap { height: 280px; } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* ─── SCREEN 4: SETTINGS ─── */
-        .settings-card { padding: 2rem; border-radius: 24px; max-width: 600px; margin: 0 auto 1.5rem; }
-        .settings-card h3 { font-family: var(--font-headline); font-size: 1.2rem; font-weight: 600; color: var(--dark-brown); margin-bottom: 0.25rem; }
-        .settings-card .settings-desc { font-size: 0.8rem; color: var(--cool-brown); margin-bottom: 1.5rem; }
-        .trigger-word-display { font-family: var(--font-headline); font-size: 3rem; font-weight: 700; color: var(--dark-brown); text-align: center; margin: 1.5rem 0; letter-spacing: 0.1em; }
-        .trigger-edit { display: none; }
-        .trigger-edit.active { display: block; }
-        .trigger-display { display: block; }
-        .trigger-display.hidden { display: none; }
-        .trigger-word-display { font-family: var(--font-headline); font-size: 3rem; font-weight: 700; color: var(--dark-brown); text-align: center; margin: 1.5rem 0; letter-spacing: 0.1em; }
-
-        /* ─── SCREEN 5: EVIDENCE ─── */
-        .recording-list { display: flex; flex-direction: column; gap: 0.75rem; max-width: 700px; margin: 0 auto; }
-        .recording-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 18px; position: relative; overflow: hidden; transition: all 0.3s ease; }
-        .recording-card:hover { transform: translateX(4px); }
-        .recording-card::before { content:''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: linear-gradient(180deg, var(--sand), var(--light-brown)); opacity: 0.6; border-radius: 18px 0 0 18px; }
-        .recording-waveform-mini { display: flex; align-items: flex-end; gap: 2px; height: 32px; flex: 1; min-width: 80px; }
-        .recording-waveform-mini .bar { width: 3px; border-radius: 1px; background: linear-gradient(to top, var(--mocha), var(--sand)); }
-        .recording-info { flex: 1; min-width: 0; }
-        .recording-date { font-size: 0.8rem; font-weight: 600; color: var(--dark-brown); }
-        .recording-time { font-size: 0.7rem; color: var(--cool-brown); margin-top: 0.1rem; }
-        .recording-duration { font-size: 0.75rem; font-weight: 600; color: var(--cool-brown); padding: 0.2rem 0.5rem; border-radius: 6px; background: rgba(201,173,142,0.15); margin-left: auto; flex-shrink: 0; }
-        .recording-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
-        .rec-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); background: rgba(245,237,226,0.5); display: flex; align-items: center; justify-content: center; cursor: none; transition: all 0.2s ease; }
-        .rec-btn:hover { background: rgba(201,173,142,0.2); transform: scale(1.1); }
-        .rec-btn svg { width: 16px; height: 16px; color: var(--dark-brown); }
-        .rec-btn .pause-icon { display: none; }
-        .rec-btn.playing .play-icon { display: none; }
-        .rec-btn.playing .pause-icon { display: block; }
-        .empty-state { text-align: center; padding: 4rem 2rem; }
-        .empty-state-icon { width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%; border: 2px dashed var(--taupe); display: flex; align-items: center; justify-content: center; }
-        .empty-state-icon svg { width: 32px; height: 32px; color: var(--mushroom); }
-        .empty-state h3 { font-family: var(--font-headline); font-size: 1.2rem; color: var(--dark-brown); margin-bottom: 0.5rem; }
-        .empty-state p { font-size: 0.85rem; color: var(--cool-brown); max-width: 300px; margin: 0 auto; }
-
-        /* ─── TRIGGER SYSTEM (Device-Adaptive: Voice / Shake) ─── */
-        .trigger-widget {
-            margin-top: 1.5rem;
-            padding: 1.25rem 1.5rem;
-            border-radius: 20px;
-            text-align: center;
-            max-width: 480px;
-            margin-left: auto;
-            margin-right: auto;
-            position: relative;
-            overflow: hidden;
-            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .trigger-widget .status-pill {
-            display: inline-flex; align-items: center; gap: 0.4rem;
-            padding: 0.3rem 0.8rem; border-radius: 100px;
-            font-size: 0.65rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-            margin-bottom: 0.75rem;
-        }
-        .trigger-widget .status-pill.desktop { background: rgba(107, 142, 107, 0.12); color: var(--success-sage); border: 1px solid rgba(107, 142, 107, 0.2); }
-        .trigger-widget .status-pill.mobile { background: rgba(201, 173, 142, 0.15); color: var(--mocha); border: 1px solid rgba(201, 173, 142, 0.2); }
-        .trigger-widget .status-pill.fallback { background: rgba(140, 126, 114, 0.08); color: var(--mushroom); border: 1px solid rgba(140, 126, 114, 0.12); }
-
-        .mic-widget, .shake-widget {
-            display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
-        }
-        .mic-center-brown {
-            width: 44px; height: 44px; border-radius: 50%;
-            background: linear-gradient(135deg, var(--sand), var(--light-brown));
-            display: flex; align-items: center; justify-content: center;
-            position: relative; z-index: 2;
-            box-shadow: 0 4px 14px rgba(62, 47, 38, 0.12);
-        }
-        .mic-center-brown svg { width: 20px; height: 20px; color: var(--dark-brown); }
-        .listening-ring-brown {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            border-radius: 50%; border: 2px solid var(--sand); opacity: 0.4; pointer-events: none;
-        }
-        .listening-ring-brown.lr-1 { width: 60px; height: 60px; animation: listeningPulseBrown 2.5s ease-out infinite; }
-        .listening-ring-brown.lr-2 { width: 76px; height: 76px; animation: listeningPulseBrown 2.5s ease-out infinite 0.5s; }
-        .listening-ring-brown.lr-3 { width: 92px; height: 92px; animation: listeningPulseBrown 2.5s ease-out infinite 1s; }
-        @keyframes listeningPulseBrown {
-            0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.4; border-width: 2px; }
-            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; border-width: 1px; }
-        }
-
-        .shake-icon-wrapper { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
-        .shake-icon-wrapper svg { width: 28px; height: 28px; color: var(--dark-brown); }
-        .shake-icon-wrapper.shaking svg { animation: shakePhone 0.8s ease-in-out; }
-        @keyframes shakePhone {
-            0%, 100% { transform: rotate(0deg); }
-            10% { transform: rotate(-8deg); } 20% { transform: rotate(8deg); }
-            30% { transform: rotate(-6deg); } 40% { transform: rotate(6deg); }
-            50% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); }
-            70% { transform: rotate(-2deg); } 80% { transform: rotate(2deg); }
-            90% { transform: rotate(0deg); }
-        }
-
-        .transcript-line {
-            font-size: 0.75rem; color: var(--cool-brown); min-height: 1.2em;
-            margin-top: 0.4rem; opacity: 0; transition: opacity 0.4s ease;
-        }
-        .transcript-line.active { opacity: 1; }
-
-        .sensitivity-meter {
-            width: 100%; max-width: 180px; height: 6px;
-            background: rgba(201, 173, 142, 0.15); border-radius: 3px;
-            overflow: hidden; margin-top: 0.5rem;
-            border: 1px solid rgba(255,255,255,0.15);
-        }
-        .sensitivity-bar {
-            height: 100%;
-            background: linear-gradient(90deg, var(--sand), var(--mocha));
-            width: 0%; transition: width 0.05s ease-out; border-radius: 3px;
-        }
-
-        .permission-modal {
-            position: fixed; inset: 0; z-index: 1000;
-            background: rgba(62, 47, 38, 0.25);
+            background: var(--glass-bg);
             backdrop-filter: blur(12px);
-            display: none; align-items: center; justify-content: center;
-            padding: 1rem;
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 24px rgba(107, 79, 63, 0.06);
         }
-        .permission-modal.active { display: flex; animation: fadeIn 0.3s ease; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 48px;
+            min-width: 48px;
+            padding: 0.85rem 1.5rem;
+            border-radius: 14px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.18s ease, opacity 0.2s ease, background-color 0.2s ease;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-mocha { background: var(--mocha); color: var(--cream); }
+        .btn-outline { background: transparent; color: var(--mocha); border: 1.5px solid var(--mocha-line); }
+        .btn-sage { background: var(--sage); color: var(--cream); }
+        .btn-terra { background: var(--terracotta); color: var(--cream); }
+        .btn-full { width: 100%; }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            min-height: 48px;
+            border-radius: 14px;
+            border: 1px solid var(--mocha-line);
+            background: var(--glass-bg);
+            color: var(--mocha);
+            cursor: pointer;
+        }
+
+        .field {
+            width: 100%;
+            min-height: 48px;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: 1.5px solid var(--mocha-line);
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--mocha);
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .field:focus { border-color: var(--mocha); }
+
+        .app-shell { max-width: 520px; margin: 0 auto; min-height: 100dvh; position: relative; }
+
+        .step-screen { display: none; min-height: 100dvh; padding: 1rem 1.25rem 5.5rem; flex-direction: column; }
+        .step-screen.active { display: flex; animation: fadeIn 0.25s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .permission-box-brown {
-            background: rgba(245, 237, 226, 0.85);
-            backdrop-filter: blur(24px); border-radius: 24px;
-            padding: 2.5rem; max-width: 400px; width: 100%; text-align: center;
-            border: 1px solid rgba(255,255,255,0.35);
-            box-shadow: 0 20px 60px rgba(62, 47, 38, 0.1);
-        }
-        .permission-box-brown h3 { font-family: var(--font-headline); font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--dark-brown); }
-        .permission-box-brown p { font-size: 0.85rem; color: var(--cool-brown); margin-bottom: 1.5rem; line-height: 1.6; }
-        .perm-icon-brown {
-            width: 52px; height: 52px; border-radius: 50%;
-            background: linear-gradient(135deg, var(--sand), var(--light-brown));
-            display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 1.25rem; box-shadow: 0 4px 14px rgba(62, 47, 38, 0.1);
-        }
-        .perm-icon-brown svg { width: 22px; height: 22px; color: var(--dark-brown); }
-        .btn-sm-brown {
-            padding: 0.55rem 1.1rem; font-size: 0.75rem; border-radius: 12px;
-            display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-            border: none; font-family: var(--font-body); font-weight: 600; cursor: none;
-            transition: all 0.25s ease; text-decoration: none;
-        }
 
-        /* ─── LOADING SCREEN (brown palette) ─── */
-        .loading-screen {
-            position: fixed; inset: 0; z-index: 9999;
-            background: linear-gradient(135deg, var(--cream-base) 0%, #EDE4D8 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .top-bar-logo {
+            font-family: var(--font-head);
+            font-size: 1.45rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            color: var(--mocha);
         }
-        .loading-screen.done { opacity: 0; visibility: hidden; pointer-events: none; }
-        .loading-logo {
-            font-family: var(--font-headline); font-size: 2.5rem; font-weight: 600; color: var(--dark-brown);
-            animation: logoPulse 1.5s ease-in-out infinite;
-        }
-        @keyframes logoPulse { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
-        .loading-bar { width: 120px; height: 3px; border-radius: 2px; background: rgba(201, 173, 142, 0.2); margin-top: 1.5rem; overflow: hidden; }
-        .loading-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--sand), var(--mocha)); border-radius: 2px; animation: barFill 0.8s ease forwards; }
-        @keyframes barFill { to { width: 100%; } }
+        .brand-mark { width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); display: inline-block; }
 
-        /* ─── PWA INSTALL BUTTON (brown) ─── */
-        .install-btn-brown {
-            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-            z-index: 200; padding: 0.75rem 1.5rem; border-radius: 100px;
-            font-size: 0.85rem; font-weight: 600; gap: 0.5rem;
-            display: none; align-items: center; cursor: none;
-            background: linear-gradient(135deg, var(--sand), var(--mocha));
-            color: #fff; border: 1px solid rgba(255,255,255,0.2);
-            box-shadow: 0 8px 32px rgba(62, 47, 38, 0.1), 0 2px 8px rgba(62,47,38,0.04);
-            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
-        }
-        .install-btn-brown.show { display: inline-flex; animation: installSlideUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
-        @keyframes installSlideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
-        .install-btn-brown:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 12px 40px rgba(62, 47, 38, 0.14); }
+        .tab-panel { display: none; flex: 1; flex-direction: column; }
+        .tab-panel.active { display: flex; animation: fadeIn 0.25s ease; }
 
-        /* ─── ACCESSIBILITY & FOCUS STATES ─── */
-        a:focus-visible, button:focus-visible, input:focus-visible, .nav-item:focus-visible, .tab-item:focus-visible, .rec-btn:focus-visible, .contact-action-btn:focus-visible, .station-btn:focus-visible, .btn:focus-visible, .btn-sm-brown:focus-visible, .toggle-switch:focus-visible, .input-field:focus-visible {
-            outline: 2px solid var(--sand); outline-offset: 3px; border-radius: 8px;
+        .home-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
         }
-        .btn-success:focus-visible, .btn-danger:focus-visible, .btn-primary:focus-visible { outline-offset: 4px; }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-            .blob { display: none; }
+        .sos-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+        .sos-ring {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            border: 2px solid rgba(233, 217, 74, 0.55);
+            animation: sosPulse 2.4s ease-out infinite;
+            pointer-events: none;
         }
-        @keyframes waveBounce {
-            0%, 100% { transform: scaleY(1); }
-            50% { transform: scaleY(1.8); }
+        .sos-ring.r2 { animation-delay: 1.2s; }
+        @keyframes sosPulse {
+            0% { transform: scale(0.85); opacity: 0.7; }
+            100% { transform: scale(1.25); opacity: 0; }
         }
-        .recording-card.playing .recording-waveform-mini .bar {
-            transform-origin: bottom;
-            animation: waveBounce 1.2s ease-in-out infinite;
+        .sos-btn {
+            position: relative;
+            z-index: 2;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: none;
+            background: var(--yellow);
+            color: var(--mocha);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 14px 36px rgba(233, 217, 74, 0.45);
+            transition: transform 0.18s ease;
         }
-        .recording-card.playing .recording-waveform-mini .bar:nth-child(even) {
-            animation-delay: 0.15s;
+        .sos-btn:active { transform: scale(0.95); }
+        .sos-btn-main { font-family: var(--font-head); font-size: 2.3rem; font-weight: 700; line-height: 1; }
+        .sos-btn-sub { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.35rem; }
+
+        .trigger-hint { font-size: 0.86rem; color: var(--mocha-soft); min-height: 1.4em; }
+        .status-line {
+            padding: 0.7rem 1.1rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
         }
-        .recording-card.playing .recording-waveform-mini .bar:nth-child(3n) {
-            animation-delay: 0.3s;
+        .status-ok { color: var(--sage); }
+        .status-bad { color: var(--terracotta); }
+
+        .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+        .panel-head h2 { font-size: 1.5rem; }
+        #map { width: 100%; height: 300px; border-radius: var(--radius); border: 1px solid var(--mocha-line); overflow: hidden; margin-bottom: 1rem; }
+        .list-stack { display: flex; flex-direction: column; gap: 0.75rem; }
+        .item-card { padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+        .item-card-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+        .item-title { font-weight: 700; font-size: 0.95rem; word-break: break-word; }
+        .item-meta { font-size: 0.82rem; color: var(--mocha-soft); }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 520px;
+            background: rgba(250, 246, 232, 0.94);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--mocha-line);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 0.35rem 0.5rem;
+            z-index: 50;
         }
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.2rem;
+            min-height: 50px;
+            border: none;
+            background: transparent;
+            color: var(--mocha-soft);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .nav-tab.active { color: var(--mocha); background: rgba(233, 217, 74, 0.28); }
+
+        .step-sos { justify-content: space-between; text-align: center; padding: 2rem 1.25rem; }
+        .sos-active-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            background: rgba(181, 101, 74, 0.14);
+            color: var(--terracotta);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin: 0 auto;
+        }
+        .sos-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); }
+        .countdown-num { font-family: var(--font-head); font-size: 5.5rem; font-weight: 700; color: var(--terracotta); line-height: 1; margin: 1.5rem 0; }
+        .sos-timer { font-family: var(--font-head); font-size: 2.5rem; font-weight: 700; color: var(--terracotta); margin: 0.35rem 0 1rem; }
+        .waveform { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; margin-bottom: 1.25rem; }
+        .wave-bar { width: 4px; height: 10px; border-radius: 4px; background: var(--terracotta); animation: wave 0.9s ease-in-out infinite alternate; }
+        .wave-bar:nth-child(2n) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(3n) { animation-delay: 0.4s; }
+        @keyframes wave { from { height: 8px; opacity: 0.45; } to { height: 28px; opacity: 1; } }
+        .sos-checklist { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; text-align: left; margin-bottom: 1.5rem; }
+        .sos-check-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.95rem; font-weight: 500; }
+        .check-mark { color: var(--mocha-soft); font-weight: 700; }
+        .check-mark.done { color: var(--sage); }
+
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(107, 79, 63, 0.28);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+        }
+        .sheet-backdrop.open { display: flex; }
+        .sheet-panel {
+            width: 100%;
+            max-width: 520px;
+            max-height: 86dvh;
+            overflow-y: auto;
+            background: var(--cream);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            border-top: 1px solid var(--mocha-line);
+            padding: 1.25rem 1.25rem 2rem;
+            animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .sheet-section { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.65rem; }
+        .sheet-section h3 { font-size: 1.1rem; }
+        .contact-inputs { display: flex; flex-direction: column; gap: 0.65rem; }
+
+        .toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--mocha);
+            color: var(--cream);
+            padding: 0.75rem 1.25rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            z-index: 200;
+            display: none;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show { display: block; animation: fadeIn 0.2s ease; }
 
         @media (max-width: 360px) {
-            body { font-size: 14px; }
-            .section-title { font-size: 1.5rem; }
-            .sos-timer { font-size: 1.8rem; }
-        }
-
-        /* ─── FOOTER CREDIT ─── */
-        .footer-credit {
-            font-size: 0.75rem; color: var(--cool-brown); text-align: center;
-            margin-top: 1rem; opacity: 0.7; transition: opacity 0.3s ease;
-        }
-        .footer-credit:hover { opacity: 1; }
-        .footer-credit a {
-            color: var(--dark-brown); text-decoration: none; font-weight: 600; position: relative;
-        }
-        .footer-credit a::after {
-            content: '✨'; position: absolute; right: -1.2em; top: -0.2em;
-            font-size: 0.8em; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-        .footer-credit a:hover::after { opacity: 1; transform: translateY(-2px); }
-
-        /* ─── EMPTY STATES ─── */
-        .empty-state-actions { margin-top: 1rem; }
-        .empty-state .btn { margin-top: 0.5rem; }
-
-        /* ─── HOME LINK ─── */
-        .home-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--cool-brown); text-decoration: none; transition: color 0.2s ease; cursor: none; }
-        .home-link:hover { color: var(--dark-brown); }
-        .home-link svg { width: 14px; height: 14px; }
-
-        /* Leaflet Glass Popup Override */
-        .leaflet-popup-content-wrapper {
-            background: rgba(245, 237, 226, 0.85) !important;
-            backdrop-filter: blur(16px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.3) !important;
-            box-shadow: 0 8px 32px rgba(62, 47, 38, 0.15) !important;
-            border-radius: 16px !important;
-        }
-        .leaflet-popup-tip {
-            background: rgba(245, 237, 226, 0.85) !important;
-            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            .sos-btn { width: 156px; height: 156px; }
+            .sos-ring { width: 184px; height: 184px; }
+            .sos-btn-main { font-size: 2rem; }
         }
     </style>
+</head>
+<body>
+    <div class="toast" id="toast"></div>
 
-    <!-- Loading Screen -->
-    <div class="loading-screen" id="loadingScreen">
-        <div class="loading-logo">SafeHer</div>
-        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
-    </div>
+    <div class="app-shell">
+        <!-- HOME SCREEN -->
+        <section class="step-screen active" id="step-home">
+            <header class="top-bar">
+                <a href="/" class="top-bar-logo"><span class="brand-mark"></span>SafeHer</a>
+                <button class="icon-btn" id="btnOpenSettings" aria-label="Open Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+                </button>
+            </header>
 
-    <!-- PWA Install Button (mobile) -->
-    <button class="install-btn-brown" id="installBtn" data-magnetic>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Add SafeHer to Home Screen
-    </button>
-
-    <!-- ═══════════════════════════════════════════════════════
-         SCREEN 1: ACTIVE SOS
-         ═══════════════════════════════════════════════════════ -->
-    <section class="screen active" id="screen-sos">
-        <div class="sos-active-card reveal">
-            <div class="sos-headline">Help is on the way</div>
-            <div class="sos-timer-label">Active for</div>
-            <div class="sos-timer" id="sosTimer">00:00</div>
-            <div class="checklist" id="checklist">
-                <div class="check-item" data-check="police">
-                    <div class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-                    <span>Police notified</span>
-                </div>
-                <div class="check-item" data-check="contacts">
-                    <div class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-                    <span>Contacts called</span>
-                </div>
-                <div class="check-item" data-check="location">
-                    <div class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-                    <span>Location sent</span>
-                </div>
-                <div class="check-item" data-check="recording">
-                    <div class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-                    <span>Recording started</span>
-                </div>
-            </div>
-            <div class="waveform" aria-hidden="true">
-                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-            </div>
-            <div class="waveform-label">Audio recording in progress</div>
-
-            <!-- Trigger Widget — Device-Adaptive (Voice Desktop / Shake Mobile) -->
-            <div class="trigger-widget glass" id="triggerWidget" style="margin-top:1.5rem;">
-                <div class="status-pill" id="triggerStatus">Checking device...</div>
-
-                <!-- Desktop: Voice Trigger -->
-                <div class="mic-widget" id="voiceWidget" style="display:none;">
-                    <div style="position:relative; width:72px; height:72px; display:flex; align-items:center; justify-content:center; margin:0 auto;">
-                        <div class="mic-center-brown">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <div class="tab-panel active" id="tab-home">
+                <div class="home-center">
+                    <div class="sos-wrap">
+                        <div class="sos-ring"></div>
+                        <div class="sos-ring r2"></div>
+                        <button class="sos-btn" id="btnMainSOS" aria-label="Trigger SOS">
+                            <span class="sos-btn-main">SOS</span>
+                            <span class="sos-btn-sub">Tap for help</span>
+                        </button>
+                    </div>
+                    <div>
+                        <div class="trigger-hint" id="triggerLabel">Checking trigger mode...</div>
+                        <div style="margin-top:0.5rem;">
+                            <button class="btn btn-outline" id="btnEnableMotionIOS" style="display:none;">Enable Shake Access</button>
                         </div>
-                        <div class="listening-ring-brown lr-1"></div>
-                        <div class="listening-ring-brown lr-2"></div>
-                        <div class="listening-ring-brown lr-3"></div>
                     </div>
-                    <div class="transcript-line" id="voiceTranscript">Listening... say "help" to trigger</div>
-                    <div style="margin-top:0.4rem;">
-                        <button class="btn-sm-brown btn-primary" id="btnMicPermission" data-magnetic>Enable Microphone</button>
+                    <div class="glass-card status-line">
+                        <span id="statusLoc">Location ✕</span>
+                        <span id="statusMic">Mic ✕</span>
+                        <span id="statusBackend">Backend 🔴</span>
                     </div>
-                    <div style="margin-top:0.4rem; font-size:0.7rem; color:var(--cool-brown);">
-                        <a href="#" id="switchToShake" style="color:var(--cool-brown); text-decoration:underline; cursor:none;">Try shake trigger instead</a>
-                    </div>
-                </div>
-
-                <!-- Mobile: Shake Trigger -->
-                <div class="shake-widget" id="shakeWidget" style="display:none;">
-                    <div class="shake-icon-wrapper" id="shakeIcon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    </div>
-                    <div style="font-family:var(--font-headline); font-size:1rem; font-weight:600; color:var(--dark-brown); margin-top:0.4rem;">Shake to Alert</div>
-                    <div style="font-size:0.75rem; color:var(--cool-brown); margin-top:0.15rem;">Shake your phone 3 times to trigger SOS</div>
-                    <div class="sensitivity-meter" id="sensitivityMeter"><div class="sensitivity-bar" id="sensitivityBar"></div></div>
-                    <div style="margin-top:0.5rem;">
-                        <button class="btn-sm-brown btn-primary" id="btnMotionPermission" data-magnetic>Enable Shake Detection</button>
-                    </div>
-                    <div style="margin-top:0.4rem; font-size:0.7rem; color:var(--cool-brown);">
-                        <a href="#" id="switchToVoice" style="color:var(--cool-brown); text-decoration:underline; cursor:none;">Try voice trigger instead</a>
-                    </div>
-                </div>
-
-                <!-- Fallback -->
-                <div id="fallbackWidget" style="display:none; padding:0.4rem 0;">
-                    <div style="font-size:0.8rem; color:var(--cool-brown);">Your browser doesn't support automatic triggers.<br>Use the <strong>SOS button</strong> above.</div>
                 </div>
             </div>
 
-            <div style="margin-top: 1.5rem;">
-                <button class="btn btn-success" style="padding: 1rem 2.5rem; font-size: 1rem; border-radius: 16px;" id="btnSafe" data-magnetic>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    I'm Safe Now
+            <div class="tab-panel" id="tab-map">
+                <div class="panel-head">
+                    <h2>Nearby Police</h2>
+                    <button class="btn btn-outline" id="btnRefreshMap">Refresh</button>
+                </div>
+                <div id="map"></div>
+                <div class="list-stack" id="stationsList">
+                    <p class="item-meta">Tap Map to load nearby police stations.</p>
+                </div>
+            </div>
+
+            <div class="tab-panel" id="tab-evidence">
+                <div class="panel-head">
+                    <h2>Evidence</h2>
+                </div>
+                <div class="list-stack" id="recordingsList"></div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Primary Navigation">
+                <button class="nav-tab active" data-tab="home">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Home
                 </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════
-         SCREEN 2: EMERGENCY CONTACTS
-         ═══════════════════════════════════════════════════════ -->
-    <section class="screen" id="screen-contacts">
-        <h2 class="section-title reveal">Emergency Contacts</h2>
-        <p class="section-subtitle reveal reveal-d1">People who will be notified instantly when you trigger SOS. Drag to reorder priority.</p>
-
-        <div class="contacts-grid" id="contactsGrid">
-            <!-- Dynamically populated via javascript -->
-        </div>
-    </section>
-
-
-    <!-- ═══════════════════════════════════════════════════════
-         SCREEN 3: POLICE STATION MAP  (Leaflet.js + Overpass API)
-         ═══════════════════════════════════════════════════════ -->
-    <section class="screen" id="screen-map">
-        <div style="padding: 1.5rem;">
-          <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 1rem;">
-            Nearest Police Stations
-          </h2>
-          <button onclick="loadMap()" style="margin-bottom:1rem; padding: 0.5rem 1.2rem;
-            background: rgba(255,250,230,0.4); border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 999px; cursor: pointer; backdrop-filter: blur(8px);">
-            📍 Refresh My Location
-          </button>
-          <div id="map" style="height: 400px; border-radius: 1rem; 
-            overflow: hidden; border: 1px solid rgba(255,255,255,0.2);">
-          </div>
-          <div id="stationsList" style="margin-top: 1.5rem;"></div>
-        </div>
-    </section>
-    <!-- ═══════════════════════════════════════════════════════
-         SCREEN 4: SETTINGS / TRIGGER WORD
-         ═══════════════════════════════════════════════════════ -->
-    <section class="screen" id="screen-settings">
-        <h2 class="section-title reveal">Settings</h2>
-        <p class="section-subtitle reveal reveal-d1">Configure your trigger word, detection sensitivity, and emergency preferences.</p>
-
-        <!-- Trigger Word Card -->
-        <div class="glass-card settings-card reveal reveal-d2">
-            <h3>Trigger Word</h3>
-            <p class="settings-desc">Say this word aloud and SafeHer will instantly activate SOS mode — even with your phone locked.</p>
-            <div class="trigger-display" id="triggerDisplay">
-                <div class="trigger-word-display" id="triggerWordText">"help"</div>
-                <button class="btn btn-ghost" style="margin-top:1rem;" id="btnEditTrigger" data-magnetic>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                    Change trigger word
+                <button class="nav-tab" data-tab="map">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+                    Map
                 </button>
-            </div>
-            <div class="trigger-edit" id="triggerEdit">
-                <input type="text" class="input-field" id="triggerInput" value="help" maxlength="20" style="text-align:center; font-size:1.5rem; font-family:var(--font-headline); font-weight:700; margin-bottom:1rem;">
-                <div style="display:flex; gap:0.75rem; justify-content:center;">
-                    <button class="btn btn-ghost" id="btnCancelTrigger" data-magnetic>Cancel</button>
-                    <button class="btn btn-primary" id="btnSaveTrigger" data-magnetic>Save</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Toggles Card -->
-        <div class="glass-card settings-card reveal reveal-d3">
-            <h3>Emergency Preferences</h3>
-            <p class="settings-desc">Control what happens automatically when SOS is triggered.</p>
-            <div class="toggle-row">
-                <div>
-                    <div class="toggle-label">Background Listening</div>
-                    <div class="toggle-desc">Keep mic active to detect trigger word</div>
-                </div>
-                <div class="toggle-switch on" id="toggleListening" data-toggle></div>
-            </div>
-            <div class="toggle-row">
-                <div>
-                    <div class="toggle-label">Auto-Record Audio</div>
-                    <div class="toggle-desc">Start recording evidence immediately</div>
-                </div>
-                <div class="toggle-switch on" id="toggleRecording" data-toggle></div>
-            </div>
-            <div class="toggle-row">
-                <div>
-                    <div class="toggle-label">Share Location</div>
-                    <div class="toggle-desc">Send GPS coordinates to all contacts</div>
-                </div>
-                <div class="toggle-switch on" id="toggleLocation" data-toggle></div>
-            </div>
-        </div>
-
-        <!-- Sensitivity Slider -->
-        <div class="glass-card settings-card reveal reveal-d4">
-            <h3>Detection Sensitivity</h3>
-            <p class="settings-desc">How easily the trigger word is recognized. Higher = more responsive, but may have false positives.</p>
-            <div class="slider-row">
-                <div class="slider-label">
-                    <span>Sensitivity</span>
-                    <span class="slider-value" id="sliderValue">75%</span>
-                </div>
-                <input type="range" min="10" max="100" value="75" id="sensitivitySlider" data-magnetic>
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ═══════════════════════════════════════════════════════
-         SCREEN 5: EVIDENCE / RECORDINGS HISTORY
-         ═══════════════════════════════════════════════════════ -->
-    <section class="screen" id="screen-evidence">
-        <div style="padding: 1.5rem;">
-          <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 1.5rem;">
-            Evidence Recordings
-          </h2>
-          <div id="recordingsList"></div>
-        </div>
-    </section>
-    </main>
-
-    <!-- Footer -->
-    <footer style="position:relative; z-index:2; padding:2rem 2rem 3rem; text-align:center; border-top:1px solid rgba(255,255,255,0.15); margin-top:2rem;">
-        <div style="font-family:var(--font-headline); font-size:1.3rem; font-weight:600; color:var(--dark-brown); margin-bottom:0.5rem;">SafeHer</div>
-        <div style="font-size:0.75rem; color:var(--cool-brown); max-width:400px; margin:0 auto; line-height:1.6;">
-            A frontend portfolio project showcasing glassmorphism, custom cursor physics, scroll-triggered animations, and device-adaptive trigger systems.<br>
-            <span class="footer-credit">Built with care by <a href="#">Chetna</a> — designed for peace of mind.</span>
-        </div>
-        <div style="margin-top:1rem; font-size:0.65rem; color:var(--mushroom);">All data stored in localStorage for this demo. Will be replaced by real backend API calls.</div>
-    </footer>
-
-    <!-- ═══════════════════════════════════════════════════════
-         "I'M SAFE" CONFIRMATION MODAL
-         ═══════════════════════════════════════════════════════ -->
-    <div class="confirm-modal" id="confirmModal">
-        <div class="confirm-box">
-            <h3>Are you safe?</h3>
-            <p>This will deactivate the active SOS session, stop all emergency calls, and notify your contacts that you are okay.</p>
-            <div class="confirm-actions">
-                <button class="btn btn-ghost" id="btnConfirmCancel" data-magnetic>Cancel</button>
-                <button class="btn btn-success" id="btnConfirmSafe" data-magnetic>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    Yes, I'm Safe
+                <button class="nav-tab" data-tab="evidence">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                    Evidence
                 </button>
+            </nav>
+        </section>
+
+        <!-- SOS ACTIVE SCREEN -->
+        <section class="step-screen step-sos" id="step-sos">
+            <div id="sosCountdownView" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+                <div class="sos-active-pill"><span class="sos-dot"></span>Sending Alert</div>
+                <div class="countdown-num" id="countdownNum">3</div>
+                <p style="color:var(--mocha-soft); margin-bottom:2rem;">Notifying police &amp; emergency contacts...</p>
+                <button class="btn btn-mocha btn-full" id="btnCancelCountdown" style="min-height:54px;">Cancel</button>
+            </div>
+
+            <div id="sosActiveView" style="display:none; flex:1; flex-direction:column; justify-content:space-between;">
+                <div>
+                    <div class="sos-active-pill"><span class="sos-dot"></span>SOS Active</div>
+                    <h1 style="font-size:2rem; margin-top:1rem;">Help is on the way</h1>
+                    <div class="sos-timer" id="sosTimer">00:00</div>
+                    <div class="waveform" aria-hidden="true">
+                        <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                        <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                        <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                    </div>
+                </div>
+                <div class="glass-card sos-checklist">
+                    <div class="sos-check-row"><span>Police notified</span><span class="check-mark" id="chkPolice">Pending</span></div>
+                    <div class="sos-check-row"><span>Contacts called</span><span class="check-mark" id="chkContacts">Pending</span></div>
+                    <div class="sos-check-row"><span>Location sent</span><span class="check-mark" id="chkLocation">Pending</span></div>
+                    <div class="sos-check-row"><span>Recording</span><span class="check-mark" id="chkRecording">Pending</span></div>
+                </div>
+                <button class="btn btn-sage btn-full" id="btnImSafe" style="min-height:54px;">I'm Safe</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- SETTINGS SLIDE-UP SHEET -->
+    <div class="sheet-backdrop" id="settingsSheet">
+        <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Settings">
+            <div class="panel-head">
+                <h2>Settings</h2>
+                <button class="icon-btn" id="btnCloseSettings" aria-label="Close Settings">✕</button>
+            </div>
+            <div class="sheet-section glass-card item-card">
+                <h3>Voice Trigger Word</h3>
+                <p class="item-meta">Say this word on desktop to activate SOS.</p>
+                <div style="display:flex; gap:0.5rem;">
+                    <input type="text" class="field" id="settingsTriggerInput" value="help" maxlength="20">
+                    <button class="btn btn-mocha" id="btnSaveTriggerWord">Save</button>
+                </div>
+            </div>
+            <div class="sheet-section">
+                <h3>Emergency Contacts</h3>
+                <div class="glass-card item-card">
+                    <div class="contact-inputs">
+                        <input type="text" class="field" id="sheetContactName" placeholder="Contact name" maxlength="40">
+                        <input type="tel" class="field" id="sheetContactPhone" placeholder="Phone number" maxlength="24">
+                        <button class="btn btn-mocha btn-full" id="btnAddSheetContact">Add Contact</button>
+                    </div>
+                </div>
+                <div class="list-stack" id="sheetContactsList"></div>
+            </div>
+            <div class="sheet-section">
+                <a class="btn btn-outline btn-full" href="/" id="btnLinkSetup">Open Intro &amp; Setup</a>
             </div>
         </div>
     </div>
 
-    <!-- Permission Modals (Voice + Motion) -->
-    <div class="permission-modal" id="micPermissionModal">
-        <div class="permission-box-brown">
-            <div class="perm-icon-brown">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            </div>
-            <h3>Microphone Access</h3>
-            <p>SafeHer needs microphone access to listen for your trigger word ("help") and automatically activate SOS when you need it.</p>
-            <button class="btn btn-primary" id="btnGrantMic" style="width:100%;" data-magnetic>Allow Microphone Access</button>
-            <button class="btn btn-ghost" id="btnDenyMic" style="width:100%; margin-top:0.5rem;" data-magnetic>Not Now</button>
-        </div>
-    </div>
-
-    <div class="permission-modal" id="motionPermissionModal">
-        <div class="permission-box-brown">
-            <div class="perm-icon-brown">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-            </div>
-            <h3>Motion Access</h3>
-            <p>SafeHer needs motion sensor access to detect when you shake your phone to trigger SOS in an emergency.</p>
-            <button class="btn btn-primary" id="btnGrantMotion" style="width:100%;" data-magnetic>Allow Motion Access</button>
-            <button class="btn btn-ghost" id="btnDenyMotion" style="width:100%; margin-top:0.5rem;" data-magnetic>Not Now</button>
-        </div>
-    </div>
-
-
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-    // ═══════════════════════════════════════════════════════
-    // SAFEHER DASHBOARD — PHASE 2 JAVASCRIPT
-    // All interactions, animations, and screen switching
-    // ═══════════════════════════════════════════════════════
-    (function() {
-        'use strict';
-        const isTouch = window.matchMedia('(pointer: coarse)').matches;
+        (function () {
+            'use strict';
 
-        // ─── CUSTOM CURSOR (brown glow) ───
-        if (!isTouch) {
-            const cursor = document.getElementById('cursor');
-            const trails = [document.getElementById('trail1'), document.getElementById('trail2'), document.getElementById('trail3'), document.getElementById('trail4')];
-            let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-            let cx = mx, cy = my;
-            let tPos = trails.map(() => ({ x: mx, y: my }));
-            const cSpeed = 0.15, tSpeeds = [0.12, 0.09, 0.06, 0.04];
-            document.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; });
-            function loopCursor() {
-                cx += (mx - cx) * cSpeed; cy += (my - cy) * cSpeed;
-                cursor.style.transform = `translate(${cx - 10}px, ${cy - 10}px)`;
-                trails.forEach((t, i) => { tPos[i].x += (mx - tPos[i].x) * tSpeeds[i]; tPos[i].y += (my - tPos[i].y) * tSpeeds[i]; const s = [12, 8, 6, 4][i]; t.style.transform = `translate(${tPos[i].x - s/2}px, ${tPos[i].y - s/2}px)`; });
-                requestAnimationFrame(loopCursor);
+            const API_BASE = window.location.origin.includes('http') ? '' : 'http://127.0.0.1:5000';
+            let locGranted = localStorage.getItem('safeher_location_permission') === 'granted';
+            let micGranted = localStorage.getItem('safeher_mic_permission') === 'granted';
+            let backendOnline = false;
+            let currentLat = null;
+            let currentLng = null;
+
+            let sosActive = false;
+            let countdownTimer = null;
+            let sosElapsedTimer = null;
+            let sosSeconds = 0;
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let recordingAutoStop = null;
+            let leafletMap = null;
+
+            function escapeHtml(str) {
+                return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
-            loopCursor();
-            document.querySelectorAll('a, button, .feature-card, .tech-badge, .glass-card, .contact-card, .station-btn, .rec-btn, .nav-item, .tab-item, [data-magnetic]').forEach(el => {
-                el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
-                el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
-            });
-        }
-
-        // ─── MAGNETIC BUTTONS ───
-        if (!isTouch) {
-            document.querySelectorAll('[data-magnetic]').forEach(el => {
-                el.addEventListener('mousemove', (e) => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width/2) * 0.15}px, ${(e.clientY - r.top - r.height/2) * 0.15}px)`; });
-                el.addEventListener('mouseleave', () => { el.style.transform = ''; });
-            });
-        }
-
-        // ─── SCROLL REVEAL (IntersectionObserver) ───
-        const revealObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-        document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
-
-        // ─── BLOB PARALLAX ───
-        if (!isTouch) {
-            const blobContainer = document.getElementById('blobContainer');
-            let tx = 0, ty = 0, bx = 0, by = 0;
-            document.addEventListener('mousemove', (e) => { tx = (e.clientX / window.innerWidth - 0.5) * -35; ty = (e.clientY / window.innerHeight - 0.5) * -35; });
-            function loopBlobs() { bx += (tx - bx) * 0.05; by += (ty - by) * 0.05; if (blobContainer) blobContainer.style.transform = `translate(${bx}px, ${by}px)`; requestAnimationFrame(loopBlobs); }
-            loopBlobs();
-        }
-
-        // ─── SCREEN / TAB SWITCHING ───
-        const screens = document.querySelectorAll('.screen');
-        const sidebarItems = document.querySelectorAll('.sidebar .nav-item');
-        const tabItems = document.querySelectorAll('.tab-item');
-        const allNavItems = [...sidebarItems, ...tabItems];
-        function showScreen(name) {
-            screens.forEach(s => s.classList.remove('active'));
-            allNavItems.forEach(n => n.classList.remove('active'));
-            document.querySelectorAll(`[data-screen="${name}"]`).forEach(n => n.classList.add('active'));
-            const target = document.getElementById('screen-' + name);
-            if (target) { target.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-            // Trigger tab specific actions
-            } else if (name === 'contacts' && typeof renderDashboardContacts === 'function') {
-                renderDashboardContacts();
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(el._t);
+                el._t = setTimeout(() => el.classList.remove('show'), 2800);
             }
-            if (name === 'map' && typeof window.triggerMapLoad === 'function') {
-                window.triggerMapLoad();
-            } else if (name === 'evidence' && typeof window.triggerRecordingsRender === 'function') {
-                window.triggerRecordingsRender();
+            function getTriggerWord() { return (localStorage.getItem('safeher_trigger_word') || 'help').trim().toLowerCase() || 'help'; }
+            function getContacts() {
+                try { const list = JSON.parse(localStorage.getItem('safeher_contacts') || '[]'); return Array.isArray(list) ? list : []; }
+                catch (e) { return []; }
             }
-        }
-        allNavItems.forEach(item => {
-            item.addEventListener('click', (e) => { e.preventDefault(); showScreen(item.dataset.screen); });
-        });
+            function saveContacts(list) { localStorage.setItem('safeher_contacts', JSON.stringify(list)); }
 
-        // ─── SOS TIMER & CHECKLIST ANIMATION ───
-        let sosSeconds = 0, sosTimerInterval = null, checklistInterval = null;
-        const checklistOrder = ['police', 'contacts', 'location', 'recording'];
-        let checklistIndex = 0;
-        const timerEl = document.getElementById('sosTimer');
-        const checklistItems = document.querySelectorAll('.check-item');
-        const sosBadge = document.getElementById('sosBadge');
-        const headerDot = document.getElementById('headerDot');
-        const headerStatus = document.getElementById('headerStatus');
+            function showScreen(id) {
+                document.querySelectorAll('.step-screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id)?.classList.add('active');
+                window.scrollTo(0, 0);
+            }
 
-        function startSosTimer() {
-            if (sosTimerInterval) return;
-            sosSeconds = 0; checklistIndex = 0;
-            checklistItems.forEach(item => item.classList.remove('done'));
-            if (sosBadge) { sosBadge.textContent = '1'; sosBadge.style.display = 'inline-flex'; }
-            if (headerDot) { headerDot.classList.add('alert'); }
-            if (headerStatus) { headerStatus.textContent = 'SOS ACTIVE'; headerStatus.style.color = 'var(--alert-terra)'; }
-            sosTimerInterval = setInterval(() => {
-                sosSeconds++;
-                const m = Math.floor(sosSeconds / 60).toString().padStart(2, '0');
-                const s = (sosSeconds % 60).toString().padStart(2, '0');
-                if (timerEl) timerEl.textContent = `${m}:${s}`;
-            }, 1000);
-            // Animate checklist items sequentially
-            checklistInterval = setInterval(() => {
-                if (checklistIndex < checklistItems.length) {
-                    checklistItems[checklistIndex].classList.add('done');
-                    checklistIndex++;
-                } else {
-                    clearInterval(checklistInterval);
-                    checklistInterval = null;
-                }
-            }, 1200);
-        }
-
-        function stopSosTimer() {
-            if (sosTimerInterval) { clearInterval(sosTimerInterval); sosTimerInterval = null; }
-            if (checklistInterval) { clearInterval(checklistInterval); checklistInterval = null; }
-            if (sosBadge) { sosBadge.style.display = 'none'; }
-            if (headerDot) { headerDot.classList.remove('alert'); }
-            if (headerStatus) { headerStatus.textContent = 'All systems safe'; headerStatus.style.color = ''; }
-            if (timerEl) timerEl.textContent = '00:00';
-            checklistItems.forEach(item => item.classList.remove('done'));
-        }
-
-        // Start SOS timer when page loads (simulating active SOS state)
-        startSosTimer();
-
-        // ─── "I'M SAFE" CONFIRMATION ───
-        const confirmModal = document.getElementById('confirmModal');
-        const btnSafe = document.getElementById('btnSafe');
-        const btnConfirmCancel = document.getElementById('btnConfirmCancel');
-        const btnConfirmSafe = document.getElementById('btnConfirmSafe');
-        if (btnSafe) btnSafe.addEventListener('click', () => { if (confirmModal) confirmModal.classList.add('active'); });
-        if (btnConfirmCancel) btnConfirmCancel.addEventListener('click', () => { if (confirmModal) confirmModal.classList.remove('active'); });
-        if (btnConfirmSafe) btnConfirmSafe.addEventListener('click', () => {
-            if (confirmModal) confirmModal.classList.remove('active');
-            stopSosTimer();
-            // Show success toast or feedback
-            const sosHeadline = document.querySelector('.sos-headline');
-            if (sosHeadline) { sosHeadline.textContent = 'You are safe'; sosHeadline.style.color = 'var(--success-sage)'; }
-            const timerLabel = document.querySelector('.sos-timer-label');
-            if (timerLabel) timerLabel.textContent = 'Session ended';
-            if (timerEl) { timerEl.textContent = '✓'; timerEl.style.color = 'var(--success-sage)'; }
-            document.querySelectorAll('.wave-bar').forEach(b => b.style.animationPlayState = 'paused');
-        });
-        if (confirmModal) confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) confirmModal.classList.remove('active'); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && confirmModal && confirmModal.classList.contains('active')) confirmModal.classList.remove('active'); });
-
-        // ─── TOGGLE SWITCHES ───
-        document.querySelectorAll('[data-toggle]').forEach(toggle => {
-            toggle.addEventListener('click', () => { toggle.classList.toggle('on'); });
-        });
-
-        // ─── TRIGGER WORD EDIT ───
-        const triggerDisplay = document.getElementById('triggerDisplay');
-        const triggerEdit = document.getElementById('triggerEdit');
-        const btnEditTrigger = document.getElementById('btnEditTrigger');
-        const btnCancelTrigger = document.getElementById('btnCancelTrigger');
-        const btnSaveTrigger = document.getElementById('btnSaveTrigger');
-        const triggerWordText = document.getElementById('triggerWordText');
-        const triggerInput = document.getElementById('triggerInput');
-        if (btnEditTrigger) btnEditTrigger.addEventListener('click', () => {
-            if (triggerDisplay) triggerDisplay.classList.add('hidden');
-            if (triggerEdit) triggerEdit.classList.add('active');
-            if (triggerInput) triggerInput.focus();
-        });
-        if (btnCancelTrigger) btnCancelTrigger.addEventListener('click', () => {
-            if (triggerDisplay) triggerDisplay.classList.remove('hidden');
-            if (triggerEdit) triggerEdit.classList.remove('active');
-        });
-        if (btnSaveTrigger) btnSaveTrigger.addEventListener('click', () => {
-            if (triggerInput && triggerWordText) { triggerWordText.textContent = '"' + triggerInput.value.trim() + '"'; }
-            if (triggerDisplay) triggerDisplay.classList.remove('hidden');
-            if (triggerEdit) triggerEdit.classList.remove('active');
-        });
-
-        // ─── SENSITIVITY SLIDER ───
-        const slider = document.getElementById('sensitivitySlider');
-        const sliderValue = document.getElementById('sliderValue');
-        if (slider && sliderValue) {
-            slider.addEventListener('input', () => { sliderValue.textContent = slider.value + '%'; });
-        }
-
-        // ─── PLAY/PAUSE BUTTON MORPH ───
-        document.querySelectorAll('.play-btn').forEach(btn => {
-            btn.addEventListener('click', () => { btn.classList.toggle('playing'); });
-        });
-
-        // ─── DRAG-TO-REORDER CONTACTS (basic) ───
-        const contactsGrid = document.getElementById('contactsGrid');
-        let dragSrc = null;
-        if (contactsGrid) {
-            contactsGrid.querySelectorAll('.contact-card[draggable="true"]').forEach(card => {
-                card.addEventListener('dragstart', (e) => { dragSrc = card; e.dataTransfer.effectAllowed = 'move'; card.style.opacity = '0.5'; });
-                card.addEventListener('dragend', () => { card.style.opacity = '1'; contactsGrid.querySelectorAll('.contact-card').forEach(c => c.style.border = ''); });
-                card.addEventListener('dragover', (e) => { e.preventDefault(); return false; });
-                card.addEventListener('dragenter', () => { if (card !== dragSrc) card.style.border = '2px dashed var(--sand)'; });
-                card.addEventListener('dragleave', () => { card.style.border = ''; });
-                card.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    if (dragSrc && dragSrc !== card) {
-                        const all = [...contactsGrid.querySelectorAll('.contact-card')];
-                        const srcIdx = all.indexOf(dragSrc);
-                        const tgtIdx = all.indexOf(card);
-                        if (srcIdx < tgtIdx) { card.after(dragSrc); } else { card.before(dragSrc); }
-                        // Update priority labels
-                        contactsGrid.querySelectorAll('.contact-card .priority-label').forEach((label, i) => { label.textContent = 'Priority ' + (i + 1); });
-                    }
-                    card.style.border = '';
-                });
-            });
-        }
-
-        // ─── NAVBAR SCROLL SHADOW ───
-        const appHeader = document.getElementById('appHeader');
-        window.addEventListener('scroll', () => {
-            if (appHeader) { appHeader.style.boxShadow = window.scrollY > 50 ? '0 4px 24px rgba(62,47,38,0.08)' : '0 8px 32px rgba(62,47,38,0.06), 0 1px 3px rgba(62,47,38,0.04)'; }
-        }, { passive: true });
-
-        // ─── SMOOTH ANCHOR SCROLL (if any) ───
-        document.querySelectorAll('a[href^="#"]').forEach(a => {
-            a.addEventListener('click', (e) => { e.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-        });
-
-        // ═══════════════════════════════════════════════════════
-        // DEVICE-ADAPTIVE TRIGGER SYSTEM
-        // Voice (Desktop) + Shake (Mobile) with graceful fallback
-        // ═══════════════════════════════════════════════════════
-        (function() {
-            const triggerWidget = document.getElementById('triggerWidget');
-            const triggerStatus = document.getElementById('triggerStatus');
-            const voiceWidget = document.getElementById('voiceWidget');
-            const shakeWidget = document.getElementById('shakeWidget');
-            const fallbackWidget = document.getElementById('fallbackWidget');
-            const voiceTranscript = document.getElementById('voiceTranscript');
-            const btnMicPermission = document.getElementById('btnMicPermission');
-            const btnMotionPermission = document.getElementById('btnMotionPermission');
-            const micPermissionModal = document.getElementById('micPermissionModal');
-            const motionPermissionModal = document.getElementById('motionPermissionModal');
-            const sensitivityBar = document.getElementById('sensitivityBar');
-            const shakeIcon = document.getElementById('shakeIcon');
-            const TRIGGER_WORD = 'help';
-
-            function showWidget(el) {
-                [voiceWidget, shakeWidget, fallbackWidget].forEach(w => { if (w) w.style.display = 'none'; });
-                if (el) {
-                    el.style.display = 'flex';
-                    el.style.opacity = '0';
-                    el.style.transform = 'scale(0.95)';
-                    requestAnimationFrame(() => {
-                        el.style.transition = 'opacity 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1)';
-                        el.style.opacity = '1';
-                        el.style.transform = 'scale(1)';
-                    });
+            function switchTab(tabName) {
+                document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                document.getElementById('tab-' + tabName)?.classList.add('active');
+                if (tabName === 'map') {
+                    if (!leafletMap) loadMap();
+                    else setTimeout(() => leafletMap.invalidateSize(), 120);
+                } else if (tabName === 'evidence') {
+                    renderRecordings();
                 }
             }
-            function updateStatus(text, type) {
-                if (!triggerStatus) return;
-                triggerStatus.textContent = text;
-                triggerStatus.className = 'status-pill ' + (type || 'desktop');
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+            function updateStatusLine() {
+                const elLoc = document.getElementById('statusLoc');
+                const elMic = document.getElementById('statusMic');
+                const elBack = document.getElementById('statusBackend');
+                if (elLoc) { elLoc.textContent = locGranted ? 'Location ✓' : 'Location ✕'; elLoc.className = locGranted ? 'status-ok' : 'status-bad'; }
+                if (elMic) { elMic.textContent = micGranted ? 'Mic ✓' : 'Mic ✕'; elMic.className = micGranted ? 'status-ok' : 'status-bad'; }
+                if (elBack) { elBack.textContent = backendOnline ? 'Backend 🟢' : 'Backend 🔴'; elBack.className = backendOnline ? 'status-ok' : 'status-bad'; }
             }
-            function detectDevice() {
-                const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-                const isSmall = window.innerWidth < 768;
-                return (isTouch && isSmall) ? 'mobile' : 'desktop';
+            async function checkBackendStatus() {
+                try { const res = await fetch(`${API_BASE}/api/status`); backendOnline = res.ok; }
+                catch (e) { backendOnline = false; }
+                updateStatusLine();
             }
 
-            // ─── VOICE TRIGGER ───
+            // ── Triggers ──
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            let recognition = null;
-            function initVoice() {
-                if (!SpeechRecognition) {
-                    updateStatus('Voice not supported', 'fallback');
-                    showWidget(fallbackWidget);
-                    return;
-                }
-                updateStatus('🎙️ Voice trigger active', 'desktop');
-                showWidget(voiceWidget);
-                navigator.permissions?.query({ name: 'microphone' }).then(perm => {
-                    if (perm.state === 'granted') { startVoice(); if (btnMicPermission) btnMicPermission.style.display = 'none'; }
-                    else { if (btnMicPermission) btnMicPermission.style.display = 'inline-flex'; }
-                }).catch(() => { if (btnMicPermission) btnMicPermission.style.display = 'inline-flex'; });
+            let recognition = null, voiceShouldRun = false, shakeTimestamps = [];
+            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 400;
+
+            function isMobileDevice() {
+                const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+                return isTouch && window.innerWidth < 768;
+            }
+            function updateTriggerLabel(text) {
+                const el = document.getElementById('triggerLabel');
+                if (el) el.textContent = text;
+            }
+            function stopVoice() {
+                voiceShouldRun = false;
+                if (recognition) { try { recognition.stop(); } catch (e) {} }
             }
             function startVoice() {
                 if (!SpeechRecognition) return;
-                recognition = new SpeechRecognition();
-                recognition.continuous = true;
-                recognition.interimResults = true;
-                recognition.lang = 'en-US';
-                recognition.onresult = (event) => {
-                    const result = event.results[event.results.length - 1];
-                    const transcript = result[0].transcript.toLowerCase().trim();
-                    if (voiceTranscript) { voiceTranscript.textContent = 'Last heard: "' + transcript + '"'; voiceTranscript.classList.add('active'); setTimeout(() => voiceTranscript.classList.remove('active'), 2000); }
-                    if (transcript.includes(TRIGGER_WORD)) {
-                        if (voiceTranscript) voiceTranscript.textContent = 'Trigger word detected!';
-                        if (recognition) recognition.stop();
-                        // Trigger SOS: show SOS screen, start timer, start checklist
-                        showScreen('sos');
-                        startSosTimer();
-                    }
-                };
-                recognition.onerror = (e) => { if (e.error !== 'not-allowed' && e.error !== 'aborted') setTimeout(() => { if (recognition) recognition.start(); }, 1000); };
-                recognition.onend = () => { setTimeout(() => { if (recognition) recognition.start(); }, 500); };
-                recognition.start();
-                if (btnMicPermission) btnMicPermission.style.display = 'none';
-            }
-
-            // ─── SHAKE TRIGGER ───
-            let shakeTimestamps = [];
-            const SHAKE_THRESHOLD = 15, SHAKE_WINDOW = 2000, SHAKE_COOLDOWN = 400;
-            function initShake() {
-                if (!('DeviceMotionEvent' in window)) {
-                    updateStatus('Shake not supported', 'fallback');
-                    showWidget(fallbackWidget);
-                    return;
+                voiceShouldRun = true;
+                if (!recognition) {
+                    recognition = new SpeechRecognition();
+                    recognition.continuous = true;
+                    recognition.interimResults = true;
+                    recognition.lang = 'en-US';
+                    recognition.onresult = (event) => {
+                        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+                        if (!sosActive && transcript.includes(getTriggerWord())) {
+                            stopVoice();
+                            startSOSCountdown();
+                        }
+                    };
+                    recognition.onerror = (e) => {
+                        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') voiceShouldRun = false;
+                        else if (e.error !== 'aborted' && voiceShouldRun) setTimeout(() => { if (voiceShouldRun && recognition) { try { recognition.start(); } catch (err) {} } }, 1000);
+                    };
+                    recognition.onend = () => {
+                        if (voiceShouldRun && !sosActive) setTimeout(() => { if (voiceShouldRun && recognition) { try { recognition.start(); } catch (err) {} } }, 500);
+                    };
                 }
-                updateStatus('📱 Shake trigger active', 'mobile');
-                showWidget(shakeWidget);
-                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                    if (btnMotionPermission) btnMotionPermission.style.display = 'inline-flex';
-                } else {
-                    startShake();
-                    if (btnMotionPermission) btnMotionPermission.style.display = 'none';
-                }
-            }
-            function startShake() {
-                window.addEventListener('devicemotion', handleMotion);
-                if (btnMotionPermission) btnMotionPermission.style.display = 'none';
+                try { recognition.start(); } catch (e) {}
             }
             function handleMotion(event) {
+                if (sosActive) return;
                 const acc = event.accelerationIncludingGravity;
                 if (!acc) return;
-                const total = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
-                const delta = Math.abs(total - 9.8);
-                if (sensitivityBar) sensitivityBar.style.width = Math.min(100, (delta / 30) * 100) + '%';
+                const delta = Math.abs(Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2) - 9.8);
                 if (delta > SHAKE_THRESHOLD) {
                     const now = Date.now();
-                    if (shakeTimestamps.length > 0 && (now - shakeTimestamps[shakeTimestamps.length - 1] < SHAKE_COOLDOWN)) {
-                        return;
-                    }
+                    if (shakeTimestamps.length && (now - shakeTimestamps[shakeTimestamps.length - 1] < SHAKE_COOLDOWN)) return;
                     shakeTimestamps = shakeTimestamps.filter(t => now - t < SHAKE_WINDOW);
                     shakeTimestamps.push(now);
-
-                    if (shakeIcon) {
-                        shakeIcon.style.transform = 'rotate(-8deg) scale(1.08)';
-                        setTimeout(() => { shakeIcon.style.transform = ''; }, 160);
-                    }
-
-                    if (shakeTimestamps.length >= 3) {
-                        shakeTimestamps = [];
-                        showScreen('sos');
-                        startSosTimer();
-                    }
+                    if (shakeTimestamps.length >= 3) { shakeTimestamps = []; startSOSCountdown(); }
                 }
             }
-
-            if (btnMicPermission) btnMicPermission.addEventListener('click', () => {
-                if (micPermissionModal) micPermissionModal.classList.add('active');
-            });
-            const btnGrantMic = document.getElementById('btnGrantMic');
-            const btnDenyMic = document.getElementById('btnDenyMic');
-            if (btnGrantMic) btnGrantMic.addEventListener('click', () => {
-                if (micPermissionModal) micPermissionModal.classList.remove('active');
-                startVoice();
-            });
-            if (btnDenyMic) btnDenyMic.addEventListener('click', () => {
-                if (micPermissionModal) micPermissionModal.classList.remove('active');
-            });
-            if (btnMotionPermission) btnMotionPermission.addEventListener('click', () => {
-                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                    if (motionPermissionModal) motionPermissionModal.classList.add('active');
+            function initTriggers() {
+                const iosBtn = document.getElementById('btnEnableMotionIOS');
+                if (isMobileDevice()) {
+                    stopVoice();
+                    if (!('DeviceMotionEvent' in window)) { updateTriggerLabel('Tap SOS button for emergency'); return; }
+                    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                        updateTriggerLabel('Shake trigger ready (enable access below)');
+                        if (iosBtn) {
+                            iosBtn.style.display = 'inline-flex';
+                            iosBtn.onclick = async () => {
+                                try {
+                                    const res = await DeviceMotionEvent.requestPermission();
+                                    if (res === 'granted') {
+                                        window.removeEventListener('devicemotion', handleMotion);
+                                        window.addEventListener('devicemotion', handleMotion);
+                                        iosBtn.style.display = 'none';
+                                        updateTriggerLabel('Shake trigger active (shake 3×)');
+                                    }
+                                } catch (e) {}
+                            };
+                        }
+                    } else {
+                        window.removeEventListener('devicemotion', handleMotion);
+                        window.addEventListener('devicemotion', handleMotion);
+                        if (iosBtn) iosBtn.style.display = 'none';
+                        updateTriggerLabel('Shake trigger active (shake 3×)');
+                    }
                 } else {
-                    startShake();
+                    window.removeEventListener('devicemotion', handleMotion);
+                    if (iosBtn) iosBtn.style.display = 'none';
+                    if (!SpeechRecognition) { updateTriggerLabel('Voice not supported — tap SOS button'); return; }
+                    updateTriggerLabel(`Voice trigger active — say "${getTriggerWord()}"`);
+                    if (micGranted) startVoice();
                 }
-            });
-            const btnGrantMotion = document.getElementById('btnGrantMotion');
-            const btnDenyMotion = document.getElementById('btnDenyMotion');
-            if (btnGrantMotion) btnGrantMotion.addEventListener('click', async () => {
-                if (motionPermissionModal) motionPermissionModal.classList.remove('active');
-                try {
-                    const result = await DeviceMotionEvent.requestPermission();
-                    if (result === 'granted') startShake();
-                } catch (err) {
-                    console.log('Motion permission error:', err);
-                }
-            });
-            if (btnDenyMotion) btnDenyMotion.addEventListener('click', () => {
-                if (motionPermissionModal) motionPermissionModal.classList.remove('active');
-            });
-
-            if (detectDevice() === 'mobile') initShake(); else initVoice();
-        })();
-
-        // ===================================================
-        // LEAFLET MAP + OVERPASS API
-        // ===================================================
-        let map = null;
-
-        window.triggerMapLoad = function() {
-          if (!map) {
-            loadMap();
-          } else {
-            setTimeout(() => {
-              map.invalidateSize();
-            }, 100);
-          }
-        }
-
-        function loadMap() {
-          document.getElementById('stationsList').innerHTML = 
-            '<p>📡 Finding your location and nearby stations...</p>';
-
-          navigator.geolocation.getCurrentPosition(async function(position) {
-            const lat = position.coords.latitude;
-            const lng = position.coords.longitude;
-
-            // Initialize map
-            if (map) { map.remove(); }
-            map = L.map('map').setView([lat, lng], 14);
-
-            // OpenStreetMap tiles (free)
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              attribution: 'OpenStreetMap'
-            }).addTo(map);
-
-            // User location marker
-            const userMarker = L.circleMarker([lat, lng], {
-              radius: 10, fillColor: '#E9D94A',
-              color: '#C9AD8E', weight: 3,
-              opacity: 1, fillOpacity: 0.9
-            }).addTo(map);
-            userMarker.bindPopup('<b>📍 You are here</b>').openPopup();
-
-            // Fetch nearby police stations using Overpass API (querying nodes, ways, and relations)
-            const query = `
-              [out:json][timeout:25];
-              (
-                node["amenity"="police"](around:5000,${lat},${lng});
-                way["amenity"="police"](around:5000,${lat},${lng});
-                relation["amenity"="police"](around:5000,${lat},${lng});
-              );
-              out center;
-            `;
-
-            try {
-              const response = await fetch('https://overpass-api.de/api/interpreter', {
-                method: 'POST',
-                body: query
-              });
-              const data = await response.json();
-              const stations = data.elements;
-
-              if (stations.length === 0) {
-                document.getElementById('stationsList').innerHTML = 
-                  '<p>⚠️ No police stations found within 5km.</p>';
-                return;
-              }
-
-              let listHTML = '<h3 style="margin-bottom:1rem;">Nearby Stations</h3>';
-
-              stations.forEach((station, index) => {
-                const sLat = station.lat || (station.center && station.center.lat);
-                const sLng = station.lon || (station.center && station.center.lon);
-                if (!sLat || !sLng) return;
-                const name = station.tags ? (station.tags.name || 'Police Station') : 'Police Station';
-
-                // Calculate distance
-                const dist = getDistance(lat, lng, sLat, sLng);
-
-                // Add marker
-                const marker = L.circleMarker([sLat, sLng], {
-                  radius: 8, fillColor: '#6B4F3F',
-                  color: '#3E2F26', weight: 2,
-                  opacity: 1, fillOpacity: 0.9
-                }).addTo(map);
-
-                marker.bindPopup(`
-                  <b>🚔 ${name}</b><br>
-                  📏 ${dist} km away<br>
-                  <a href="https://maps.google.com/?q=${sLat},${sLng}" 
-                    target="_blank" 
-                    style="color:#6B4F3F; font-weight:500;">
-                    🗺️ Navigate
-                  </a>
-                `);
-
-                // Add to list
-                listHTML += `
-                  <div style="background: rgba(255,250,230,0.3); 
-                    backdrop-filter: blur(12px);
-                    border: 1px solid rgba(255,255,255,0.25);
-                    border-radius: 1rem; padding: 1rem; 
-                    margin-bottom: 0.8rem;">
-                    <h4>🚔 ${name}</h4>
-                    <p style="font-size:0.85rem; margin: 0.3rem 0;">
-                      📏 ${dist} km away
-                    </p>
-                    <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-                      <a href="https://maps.google.com/?q=${sLat},${sLng}" 
-                        target="_blank"
-                        style="padding: 0.4rem 1rem; background: rgba(107,79,63,0.2);
-                        border-radius: 999px; font-size:0.8rem; 
-                        text-decoration:none; color: #3E2F26;">
-                        🗺️ Navigate
-                      </a>
-                    </div>
-                  </div>
-                `;
-              });
-
-              document.getElementById('stationsList').innerHTML = listHTML;
-
-            } catch(e) {
-              document.getElementById('stationsList').innerHTML = 
-                '<p>❌ Could not load stations. Check your internet.</p>';
             }
 
-          }, function(error) {
-            document.getElementById('stationsList').innerHTML = 
-              '<p>❌ Location access denied. Please enable GPS.</p>';
-          });
-        }
-
-        window.loadMap = loadMap;
-
-        // Calculate distance between two coordinates in km
-        function getDistance(lat1, lng1, lat2, lng2) {
-          const R = 6371;
-          const dLat = (lat2 - lat1) * Math.PI / 180;
-          const dLng = (lng2 - lng1) * Math.PI / 180;
-          const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
-            Math.sin(dLng/2) * Math.sin(dLng/2);
-          return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
-        }
-
-        // ===================================================
-        // RECORDINGS HISTORY
-        // ===================================================
-        window.triggerRecordingsRender = function() {
-          renderRecordings();
-        }
-
-        function renderRecordings() {
-          const recordings = JSON.parse(
-            localStorage.getItem('safeher_recordings') || '[]'
-          );
-          const container = document.getElementById('recordingsList');
-
-          if (recordings.length === 0) {
-            container.innerHTML = `
-              <div class="empty-state">
-                <div class="empty-state-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                </div>
-                <h3>No recordings yet</h3>
-                <p>Recordings are saved automatically when SOS triggers.</p>
-              </div>
-            `;
-            return;
-          }
-
-          container.innerHTML = recordings.map((rec, i) => `
-            <div class="glass-card recording-card">
-              <div class="recording-info">
-                <div class="recording-date">🎙️ ${rec.filename}</div>
-                <div class="recording-time">
-                  📅 ${rec.date} at ${rec.time} · ${rec.size}
-                </div>
-              </div>
-              <button onclick="deleteRecording(${i})" class="btn btn-danger" 
-                style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 10px; cursor: none;">
-                🗑️ Delete
-              </button>
-            </div>
-          `).join('');
-        }
-
-        function deleteRecording(index) {
-          const recordings = JSON.parse(
-            localStorage.getItem('safeher_recordings') || '[]'
-          );
-          recordings.splice(index, 1);
-          localStorage.setItem('safeher_recordings', JSON.stringify(recordings));
-          renderRecordings();
-        }
-
-        window.deleteRecording = deleteRecording;
-        // ===================================================
-        // LOADING SCREEN, PWA INSTALL, SERVICE WORKER, localStorage
-        // ═══════════════════════════════════════════════════════
-
-        // ─── Loading Screen ───
-        const loadingScreen = document.getElementById('loadingScreen');
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                if (loadingScreen) loadingScreen.classList.add('done');
-                document.documentElement.classList.add('loaded');
-            }, 800);
-        });
-
-        // ─── Service Worker Registration ───
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('service-worker.js').catch(() => {});
-            });
-        }
-
-        // ─── PWA Install Prompt ───
-        (function() {
-            let deferredPrompt;
-            const installBtn = document.getElementById('installBtn');
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                if (installBtn && window.innerWidth < 768) installBtn.classList.add('show');
-            });
-            if (installBtn) installBtn.addEventListener('click', () => {
-                if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-                installBtn.classList.remove('show');
-            });
-        })();
-
-        // ─── localStorage Data Integration ───
-        // Note: data stored in localStorage for this demo. Will be replaced by real backend API calls.
-        (function() {
-            const storedContacts = localStorage.getItem('safeher_contacts');
-            if (storedContacts) {
-                try { JSON.parse(storedContacts); } catch (e) {}
-                // In a real app, this would populate the contacts grid from the backend.
-                // For the demo, sample contacts are already shown in the HTML.
+            // ── SOS Countdown & Active State ──
+            function setChecklist(id, text, done) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text;
+                el.classList.toggle('done', !!done);
             }
-            const storedTrigger = localStorage.getItem('safeher_trigger_word');
-            if (storedTrigger) {
-                const triggerEl = document.getElementById('triggerWordText');
-                if (triggerEl) triggerEl.textContent = '"' + storedTrigger + '"';
-                const triggerInput = document.getElementById('triggerInput');
-                if (triggerInput) triggerInput.value = storedTrigger;
-            }
-            const storedSettings = localStorage.getItem('safeher_settings');
-            if (storedSettings) {
-                try {
-                    const settings = JSON.parse(storedSettings);
-                    if (settings.listening !== undefined) { const el = document.getElementById('toggleListening'); if (el) el.classList.toggle('on', settings.listening); }
-                    if (settings.recording !== undefined) { const el = document.getElementById('toggleRecording'); if (el) el.classList.toggle('on', settings.recording); }
-                    if (settings.location !== undefined) { const el = document.getElementById('toggleLocation'); if (el) el.classList.toggle('on', settings.location); }
-                    if (settings.sensitivity) { const el = document.getElementById('sensitivitySlider'); if (el) { el.value = settings.sensitivity; document.getElementById('sliderValue').textContent = settings.sensitivity + '%'; } }
-                } catch (e) {}
-            }
-            // Save settings back to localStorage when toggles change
-            function saveSettings() {
-                const settings = {
-                    listening: document.getElementById('toggleListening')?.classList.contains('on') ?? true,
-                    recording: document.getElementById('toggleRecording')?.classList.contains('on') ?? true,
-                    location: document.getElementById('toggleLocation')?.classList.contains('on') ?? true,
-                    sensitivity: document.getElementById('sensitivitySlider')?.value ?? 75
-                };
-                localStorage.setItem('safeher_settings', JSON.stringify(settings));
-            }
-            document.getElementById('toggleListening')?.addEventListener('click', saveSettings);
-            document.getElementById('toggleRecording')?.addEventListener('click', saveSettings);
-            document.getElementById('toggleLocation')?.addEventListener('click', saveSettings);
-            document.getElementById('sensitivitySlider')?.addEventListener('input', saveSettings);
-            // Save trigger word
-            document.getElementById('btnSaveTrigger')?.addEventListener('click', () => {
-                const val = document.getElementById('triggerInput')?.value.trim();
-                if (val) {
-                    localStorage.setItem('safeher_trigger_word', val);
-                }
-            });
+            function saveRecordingBlob() {
+                if (recordedChunks.length === 0) return;
+                const blob = new Blob(recordedChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm' });
+                recordedChunks = [];
+                const url = URL.createObjectURL(blob);
+                const now = new Date();
+                const filename = `SafeHer_Evidence_${now.toISOString().replace(/[:.]/g, '-')}.webm`;
+                const a = document.createElement('a');
+                a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
 
-            // Check backend status
-            const API_BASE = window.location.origin.includes('http') ? '' : 'http://127.0.0.1:5000';
-            async function checkBackendStatus() {
-              try {
-                const response = await fetch(`${API_BASE}/api/status`);
-                if (response.ok) {
-                  const textEl = document.getElementById('backendText');
-                  if (textEl) textEl.textContent = '🟢 Backend Connected';
-                  const pillEl = document.getElementById('backendStatus');
-                  if (pillEl) pillEl.style.color = '#2dd4a0';
-                }
-              } catch (e) {
-                const textEl = document.getElementById('backendText');
-                if (textEl) textEl.textContent = '🔴 Backend Offline';
-                const pillEl = document.getElementById('backendStatus');
-                if (pillEl) pillEl.style.color = '#e8365d';
-              }
-            }
-            
-        // Cancel Add Contact
-        const btnCancelAddContact = document.getElementById('btnCancelAddContact');
-        if (btnCancelAddContact) {
-            btnCancelAddContact.addEventListener('click', () => {
-                const modal = document.getElementById('addContactModal');
-                if (modal) modal.classList.remove('active');
-            });
-        }
-
-        // Save Add Contact
-        const btnSaveAddContact = document.getElementById('btnSaveAddContact');
-        if (btnSaveAddContact) {
-            btnSaveAddContact.addEventListener('click', () => {
-                const name = document.getElementById('addContactName')?.value.trim();
-                const phone = document.getElementById('addContactPhone')?.value.trim();
-                const relation = document.getElementById('addContactRel')?.value.trim() || 'Emergency Contact';
-                
-                if (name && phone) {
-                    let contacts = [];
+                const persist = (dataUrl) => {
+                    const entry = { filename, date: now.toLocaleDateString(), time: now.toLocaleTimeString(), size: (blob.size / 1024).toFixed(1) + ' KB' };
+                    if (dataUrl) entry.dataUrl = dataUrl;
                     try {
-                        const stored = localStorage.getItem('safeher_contacts');
-                        if (stored) contacts = JSON.parse(stored);
+                        const list = JSON.parse(localStorage.getItem('safeher_recordings') || '[]');
+                        list.unshift(entry);
+                        localStorage.setItem('safeher_recordings', JSON.stringify(list));
+                    } catch (e) {
+                        try {
+                            delete entry.dataUrl;
+                            const list = JSON.parse(localStorage.getItem('safeher_recordings') || '[]');
+                            list.unshift(entry);
+                            localStorage.setItem('safeher_recordings', JSON.stringify(list));
+                        } catch (e2) {}
+                    }
+                };
+                if (blob.size <= 2 * 1024 * 1024) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => persist(reader.result);
+                    reader.onerror = () => persist(null);
+                    reader.readAsDataURL(blob);
+                } else {
+                    persist(null);
+                }
+            }
+            async function startAudioRecording() {
+                if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return;
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    if (!sosActive) { stream.getTracks().forEach(t => t.stop()); return; }
+                    recordedChunks = [];
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+                    mediaRecorder.onstop = () => { saveRecordingBlob(); stream.getTracks().forEach(t => t.stop()); };
+                    mediaRecorder.start();
+                    setChecklist('chkRecording', '✓', true);
+                    recordingAutoStop = setTimeout(() => { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); }, 300000);
+                } catch (e) {
+                    setChecklist('chkRecording', 'Unavailable', false);
+                }
+            }
+            function startSOSCountdown() {
+                if (sosActive) return;
+                sosActive = true;
+                let count = 3;
+                document.getElementById('sosCountdownView').style.display = 'flex';
+                document.getElementById('sosActiveView').style.display = 'none';
+                document.getElementById('countdownNum').textContent = count;
+                showScreen('step-sos');
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => { currentLat = pos.coords.latitude; currentLng = pos.coords.longitude; },
+                        () => {},
+                        { enableHighAccuracy: true, timeout: 2800, maximumAge: 15000 }
+                    );
+                }
+                countdownTimer = setInterval(() => {
+                    count--;
+                    if (count > 0) document.getElementById('countdownNum').textContent = count;
+                    else { clearInterval(countdownTimer); countdownTimer = null; activateSOS(); }
+                }, 1000);
+            }
+            async function activateSOS() {
+                document.getElementById('sosCountdownView').style.display = 'none';
+                document.getElementById('sosActiveView').style.display = 'flex';
+                setChecklist('chkPolice', 'Sending...', false);
+                setChecklist('chkContacts', 'Sending...', false);
+                setChecklist('chkLocation', currentLat !== null ? '✓' : 'Sending...', currentLat !== null);
+                setChecklist('chkRecording', 'Starting...', false);
+
+                sosSeconds = 0;
+                document.getElementById('sosTimer').textContent = '00:00';
+                sosElapsedTimer = setInterval(() => {
+                    sosSeconds++;
+                    const m = String(Math.floor(sosSeconds / 60)).padStart(2, '0');
+                    const s = String(sosSeconds % 60).padStart(2, '0');
+                    document.getElementById('sosTimer').textContent = `${m}:${s}`;
+                }, 1000);
+
+                startAudioRecording();
+                try {
+                    const res = await fetch(`${API_BASE}/api/trigger-sos`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            latitude: currentLat !== null ? currentLat : 'Unknown',
+                            longitude: currentLng !== null ? currentLng : 'Unknown',
+                            contacts: getContacts()
+                        })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        setChecklist('chkPolice', '✓', true);
+                        setChecklist('chkContacts', '✓', true);
+                        if (currentLat !== null) setChecklist('chkLocation', '✓', true);
+                    } else {
+                        setChecklist('chkPolice', 'Failed', false);
+                        setChecklist('chkContacts', 'Failed', false);
+                    }
+                } catch (e) {
+                    setChecklist('chkPolice', 'Offline', false);
+                    setChecklist('chkContacts', 'Offline', false);
+                }
+            }
+            async function cancelOrEndSOS(wasSafeEnd) {
+                sosActive = false;
+                if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+                if (sosElapsedTimer) { clearInterval(sosElapsedTimer); sosElapsedTimer = null; }
+                if (recordingAutoStop) { clearTimeout(recordingAutoStop); recordingAutoStop = null; }
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+                try { await fetch(`${API_BASE}/api/cancel-sos`, { method: 'POST', headers: { 'Content-Type': 'application/json' } }); }
+                catch (e) {}
+                showScreen('step-home');
+                initTriggers();
+                showToast(wasSafeEnd ? "You're safe — recording saved" : 'SOS cancelled');
+            }
+            document.getElementById('btnMainSOS')?.addEventListener('click', startSOSCountdown);
+            document.getElementById('btnCancelCountdown')?.addEventListener('click', () => cancelOrEndSOS(false));
+            document.getElementById('btnImSafe')?.addEventListener('click', () => cancelOrEndSOS(true));
+
+            // ── Leaflet Map ──
+            function getDistance(lat1, lng1, lat2, lng2) {
+                const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+                const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+                return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+            }
+            async function fetchOverpassStations(query) {
+                for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+                    try {
+                        const res = await fetch(url, { method: 'POST', body: query });
+                        if (!res.ok) continue;
+                        const json = await res.json();
+                        if (json && Array.isArray(json.elements)) return json.elements;
                     } catch (e) {}
-                    
-                    contacts.push({ name, phone, relation, verified: true });
-                    localStorage.setItem('safeher_contacts', JSON.stringify(contacts));
-                    
-                    document.getElementById('addContactName').value = '';
-                    document.getElementById('addContactPhone').value = '';
-                    document.getElementById('addContactRel').value = '';
-                    
-                    const modal = document.getElementById('addContactModal');
-                    if (modal) modal.classList.remove('active');
-                    
-                    renderDashboardContacts();
                 }
+                throw new Error('Overpass unavailable');
+            }
+            function loadMap() {
+                const listEl = document.getElementById('stationsList');
+                if (!navigator.geolocation) { listEl.innerHTML = '<p class="item-meta">Geolocation is not supported.</p>'; return; }
+                listEl.innerHTML = '<p class="item-meta">Finding your location and nearby police stations...</p>';
+                navigator.geolocation.getCurrentPosition(async (pos) => {
+                    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                    currentLat = lat; currentLng = lng;
+                    if (leafletMap) leafletMap.remove();
+                    leafletMap = L.map('map').setView([lat, lng], 14);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: 'OpenStreetMap' }).addTo(leafletMap);
+                    L.circleMarker([lat, lng], { radius: 9, fillColor: '#E9D94A', color: '#6B4F3F', weight: 3, fillOpacity: 0.95 })
+                        .addTo(leafletMap).bindPopup('<b>You are here</b>').openPopup();
+
+                    const query = `[out:json][timeout:25];(node["amenity"="police"](around:5000,${lat},${lng});way["amenity"="police"](around:5000,${lat},${lng});relation["amenity"="police"](around:5000,${lat},${lng}););out center;`;
+                    try {
+                        const raw = await fetchOverpassStations(query);
+                        const stations = raw.map(st => {
+                            const sLat = st.lat || st.center?.lat, sLng = st.lon || st.center?.lon;
+                            if (!sLat || !sLng) return null;
+                            const distNum = parseFloat(getDistance(lat, lng, sLat, sLng));
+                            return { sLat, sLng, name: st.tags?.name || 'Police Station', distNum, dist: distNum.toFixed(1) };
+                        }).filter(Boolean).sort((a, b) => a.distNum - b.distNum);
+                        if (!stations.length) { listEl.innerHTML = '<p class="item-meta">No police stations found within 5 km.</p>'; return; }
+                        listEl.innerHTML = stations.map(st => {
+                            const safeName = escapeHtml(st.name);
+                            L.circleMarker([st.sLat, st.sLng], { radius: 8, fillColor: '#6B4F3F', color: '#FAF6E8', weight: 2, fillOpacity: 0.9 })
+                                .addTo(leafletMap).bindPopup(`<b>${safeName}</b><br>${st.dist} km away`);
+                            return `<div class="glass-card item-card"><div class="item-card-row"><div><div class="item-title">${safeName}</div><div class="item-meta">${st.dist} km away</div></div><a class="btn btn-mocha" href="https://maps.google.com/?q=${st.sLat},${st.sLng}" target="_blank" rel="noopener">Navigate</a></div></div>`;
+                        }).join('');
+                    } catch (e) { listEl.innerHTML = '<p class="item-meta">Could not load stations. Tap Refresh to try again.</p>'; }
+                }, () => { listEl.innerHTML = '<p class="item-meta">Location access denied. Please enable GPS.</p>'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
+            }
+            document.getElementById('btnRefreshMap')?.addEventListener('click', loadMap);
+
+            // ── Evidence Recordings ──
+            function renderRecordings() {
+                const container = document.getElementById('recordingsList');
+                if (!container) return;
+                let recordings = [];
+                try { recordings = JSON.parse(localStorage.getItem('safeher_recordings') || '[]'); } catch (e) {}
+                if (!recordings.length) {
+                    container.innerHTML = '<div class="glass-card item-card"><div class="item-title">No recordings yet</div><div class="item-meta">Audio is recorded and saved automatically when SOS triggers.</div></div>';
+                    return;
+                }
+                container.innerHTML = recordings.map((rec, idx) => `
+                    <div class="glass-card item-card">
+                        <div class="item-title">${escapeHtml(rec.filename)}</div>
+                        <div class="item-meta">${escapeHtml(rec.date)} · ${escapeHtml(rec.time)} · ${escapeHtml(rec.size)}</div>
+                        ${rec.dataUrl ? `<audio controls src="${rec.dataUrl}" style="width:100%; height:40px; margin-top:0.25rem;"></audio>` : ''}
+                        <div class="item-card-row" style="margin-top:0.25rem;">
+                            ${rec.dataUrl ? `<a class="btn btn-outline" href="${rec.dataUrl}" download="${escapeHtml(rec.filename)}">Download</a>` : '<span></span>'}
+                            <button class="btn btn-terra" data-del-rec="${idx}">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+                container.querySelectorAll('[data-del-rec]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        recordings.splice(parseInt(btn.getAttribute('data-del-rec'), 10), 1);
+                        localStorage.setItem('safeher_recordings', JSON.stringify(recordings));
+                        renderRecordings();
+                    });
+                });
+            }
+
+            // ── Settings Sheet ──
+            function renderSettingsContacts() {
+                const container = document.getElementById('sheetContactsList');
+                if (!container) return;
+                const list = getContacts();
+                if (!list.length) { container.innerHTML = '<p class="item-meta">No custom contacts added yet.</p>'; return; }
+                container.innerHTML = list.map((c, idx) => `
+                    <div class="glass-card item-card"><div class="item-card-row"><div><div class="item-title">${escapeHtml(c.name)}</div><div class="item-meta">${escapeHtml(c.phone)}</div></div><button class="btn btn-outline" data-del-contact="${idx}">Remove</button></div></div>
+                `).join('');
+                container.querySelectorAll('[data-del-contact]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        list.splice(parseInt(btn.getAttribute('data-del-contact'), 10), 1);
+                        saveContacts(list);
+                        renderSettingsContacts();
+                    });
+                });
+            }
+            const settingsSheet = document.getElementById('settingsSheet');
+            document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
+                document.getElementById('settingsTriggerInput').value = getTriggerWord();
+                renderSettingsContacts();
+                settingsSheet.classList.add('open');
             });
-        }
-    
+            document.getElementById('btnCloseSettings')?.addEventListener('click', () => settingsSheet.classList.remove('open'));
+            settingsSheet?.addEventListener('click', (e) => { if (e.target === settingsSheet) settingsSheet.classList.remove('open'); });
+            document.getElementById('btnSaveTriggerWord')?.addEventListener('click', () => {
+                const word = document.getElementById('settingsTriggerInput').value.trim().toLowerCase();
+                if (!word) return;
+                localStorage.setItem('safeher_trigger_word', word);
+                if (!isMobileDevice() && SpeechRecognition) updateTriggerLabel(`Voice trigger active — say "${word}"`);
+                showToast(`Trigger word updated to "${word}"`);
+            });
+            document.getElementById('btnAddSheetContact')?.addEventListener('click', () => {
+                const nameEl = document.getElementById('sheetContactName'), phoneEl = document.getElementById('sheetContactPhone');
+                const name = nameEl.value.trim(), phone = phoneEl.value.trim();
+                if (!name || !phone) { showToast('Enter contact name and phone'); return; }
+                const list = getContacts(); list.push({ name, phone }); saveContacts(list);
+                nameEl.value = ''; phoneEl.value = '';
+                renderSettingsContacts();
+                showToast('Contact saved');
+            });
+
+            // ── Init ──
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
+            }
+            if (navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') locGranted = true; else if (p.state === 'denied') locGranted = false; updateStatusLine(); }).catch(() => {});
+                navigator.permissions.query({ name: 'microphone' }).then(p => { if (p.state === 'granted') micGranted = true; else if (p.state === 'denied') micGranted = false; updateStatusLine(); if (p.state === 'granted' && !isMobileDevice()) startVoice(); }).catch(() => {});
+            }
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => { currentLat = pos.coords.latitude; currentLng = pos.coords.longitude; locGranted = true; localStorage.setItem('safeher_location_permission', 'granted'); updateStatusLine(); },
+                    () => {},
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+                );
+            }
             checkBackendStatus();
-            renderDashboardContacts();
             setInterval(checkBackendStatus, 10000);
-
-            
-        // ─── DYNAMIC CONTACTS GRID MANAGEMENT ───
-        function getAvatar(name) {
-            const parts = name.split(' ');
-            if (parts.length >= 2) {
-                return (parts[0][0] + parts[1][0]).toUpperCase();
-            }
-            return name.substring(0, 2).toUpperCase();
-        }
-
-        function renderDashboardContacts() {
-            const grid = document.getElementById('contactsGrid');
-            if (!grid) return;
-            
-            let contacts = [];
-            try {
-                const stored = localStorage.getItem('safeher_contacts');
-                if (stored) {
-                    contacts = JSON.parse(stored);
-                }
-            } catch (e) {
-                console.error("Error parsing contacts", e);
-            }
-            
-            // If no contacts, use default placeholders
-            if (contacts.length === 0) {
-                contacts = [
-                    { name: "Sarah Mitchell", phone: "+1 (555) 234-8901", relation: "Sister", verified: true },
-                    { name: "James Park", phone: "+1 (555) 876-4523", relation: "Partner", verified: true },
-                    { name: "Dr. Rachel Liu", phone: "+1 (555) 901-3344", relation: "Doctor", verified: false }
-                ];
-                localStorage.setItem('safeher_contacts', JSON.stringify(contacts));
-            }
-            
-            let html = '';
-            contacts.forEach((c, i) => {
-                const avatar = getAvatar(c.name);
-                const relation = c.relation || 'Emergency Contact';
-                const verifiedText = c.verified !== false ? 'Verified' : 'Pending';
-                const badgeClass = c.verified !== false ? 'verified-badge' : 'verified-badge pending';
-                const badgeStyle = c.verified !== false ? '' : 'style="background: rgba(181, 101, 74, 0.1); color: var(--alert-terra); border-color: rgba(181, 101, 74, 0.15);"';
-                const badgeIcon = c.verified !== false ? 
-                    `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : 
-                    `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
-
-                html += `
-                <div class="glass-card contact-card reveal reveal-d${(i%3)+1}" draggable="true" data-magnetic data-index="${i}">
-                    <span class="priority-label">Priority ${i + 1}</span>
-                    <div class="contact-actions">
-                        <button class="contact-action-btn edit-contact" title="Edit" aria-label="Edit contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-                        <button class="contact-action-btn delete-contact" title="Delete" aria-label="Delete contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                    </div>
-                    <div class="contact-avatar">${avatar}</div>
-                    <div class="contact-name">${c.name}</div>
-                    <div class="contact-rel">${relation}</div>
-                    <div class="contact-phone">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                        ${c.phone}
-                    </div>
-                    <div class="${badgeClass}" ${badgeStyle}>
-                        ${badgeIcon}
-                        ${verifiedText}
-                    </div>
-                </div>
-                `;
-            });
-            
-            html += `
-            <div class="add-contact-card reveal reveal-d4" id="addContactBtn" data-magnetic>
-                <div class="add-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                </div>
-                <span>Add New Contact</span>
-            </div>
-            `;
-            
-            grid.innerHTML = html;
-            
-            // Re-bind click event handlers for newly created elements
-            const addBtn = document.getElementById('addContactBtn');
-            if (addBtn) {
-                addBtn.addEventListener('click', () => {
-                    const modal = document.getElementById('addContactModal');
-                    if (modal) modal.classList.add('active');
-                });
-            }
-            grid.querySelectorAll('.delete-contact').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const card = btn.closest('.contact-card');
-                    const idx = parseInt(card.getAttribute('data-index'));
-                    contacts.splice(idx, 1);
-                    localStorage.setItem('safeher_contacts', JSON.stringify(contacts));
-                    renderDashboardContacts();
-                });
-            });
-        }
-
-            // Dummy listener to consume original closing brackets
-            document.addEventListener('dummy', () => {
-            });
+            updateStatusLine();
+            initTriggers();
         })();
-
-    })();
     </script>
-
-    <!-- Add Contact Modal -->
-    <div class="permission-modal" id="addContactModal">
-        <div class="permission-box-brown">
-            <div class="perm-icon-brown">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-            </div>
-            <h3>Add Contact</h3>
-            <div style="margin-top:1.5rem; text-align:left;">
-                <label style="font-size:0.75rem; font-weight:600; color:var(--dark-brown);">Name</label>
-                <input type="text" id="addContactName" class="input-field" placeholder="e.g. Mom" style="width:100%; padding:0.6rem; border-radius:10px; border:1px solid rgba(62,47,38,0.2); background:rgba(255,255,255,0.4); margin-bottom:1rem; font-family:var(--font-body); font-size:0.85rem;">
-                
-                <label style="font-size:0.75rem; font-weight:600; color:var(--dark-brown);">Phone Number</label>
-                <input type="text" id="addContactPhone" class="input-field" placeholder="e.g. +1234567890" style="width:100%; padding:0.6rem; border-radius:10px; border:1px solid rgba(62,47,38,0.2); background:rgba(255,255,255,0.4); margin-bottom:1rem; font-family:var(--font-body); font-size:0.85rem;">
-
-                <label style="font-size:0.75rem; font-weight:600; color:var(--dark-brown);">Relation</label>
-                <input type="text" id="addContactRel" class="input-field" placeholder="e.g. Sister, Friend" style="width:100%; padding:0.6rem; border-radius:10px; border:1px solid rgba(62,47,38,0.2); background:rgba(255,255,255,0.4); margin-bottom:1.5rem; font-family:var(--font-body); font-size:0.85rem;">
-            </div>
-            <div style="display:flex; gap:0.5rem;">
-                <button class="btn btn-ghost" id="btnCancelAddContact" style="flex:1;">Cancel</button>
-                <button class="btn btn-primary" id="btnSaveAddContact" style="flex:1;">Add</button>
-            </div>
-        </div>
-    </div>
-    
 </body>
 </html>
-

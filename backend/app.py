@@ -11,6 +11,7 @@ CORS(app)
 
 # ── Serve index.html ──
 @app.route('/')
+@app.route('/index.html')
 def home_page():
     return send_from_directory(
         os.path.join('..', 'frontend', 'templates'), 
@@ -19,6 +20,7 @@ def home_page():
 
 # ── Serve dashboard.html ──
 @app.route('/dashboard')
+@app.route('/dashboard.html')
 def dashboard():
     return send_from_directory(
         os.path.join('..', 'frontend', 'templates'), 
@@ -63,15 +65,16 @@ def status():
 @app.route('/api/trigger-sos', methods=['POST'])
 def trigger_sos():
     try:
-        data = request.get_json()
+        data = request.get_json(silent=True) or {}
         latitude  = data.get('latitude', 'Unknown')
         longitude = data.get('longitude', 'Unknown')
+        contacts  = data.get('contacts') or []
 
         print(f"\nSOS TRIGGERED!")
         print(f"Location: {latitude}, {longitude}")
 
-        call_results = make_emergency_calls()
-        sms_results  = send_location_sms(latitude, longitude)
+        call_results = make_emergency_calls(extra_contacts=contacts)
+        sms_results  = send_location_sms(latitude, longitude, extra_contacts=contacts)
 
         return jsonify({
             "success": True,
