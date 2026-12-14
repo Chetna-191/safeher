@@ -9,49 +9,48 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEMPLATES_DIR = os.path.join(BASE_DIR, 'frontend', 'templates')
+
 # ── Serve index.html ──
 @app.route('/')
 @app.route('/index.html')
+@app.route('/frontend/templates/index.html')
 def home_page():
-    return send_from_directory(
-        os.path.join('..', 'frontend', 'templates'), 
-        'index.html'
-    )
+    return send_from_directory(TEMPLATES_DIR, 'index.html')
 
 # ── Serve dashboard.html ──
 @app.route('/dashboard')
 @app.route('/dashboard.html')
+@app.route('/frontend/templates/dashboard.html')
 def dashboard():
-    return send_from_directory(
-        os.path.join('..', 'frontend', 'templates'), 
-        'dashboard.html'
-    )
+    return send_from_directory(TEMPLATES_DIR, 'dashboard.html')
 
 # ── Serve static files (both local and Vercel routes) ──
 @app.route('/manifest.json')
 @app.route('/api/manifest.json')
 def serve_manifest():
-    return send_from_directory(os.path.join('..'), 'manifest.json')
+    return send_from_directory(BASE_DIR, 'manifest.json')
 
 @app.route('/favicon.png')
 @app.route('/api/favicon.png')
 def serve_favicon():
-    return send_from_directory(os.path.join('..'), 'favicon.png')
+    return send_from_directory(BASE_DIR, 'favicon.png')
 
 @app.route('/service-worker.js')
 @app.route('/api/service-worker.js')
 def serve_sw():
-    return send_from_directory(os.path.join('..'), 'service-worker.js')
+    return send_from_directory(BASE_DIR, 'service-worker.js')
 
 @app.route('/icon-192.png')
 @app.route('/api/icon-192.png')
 def serve_icon192():
-    return send_from_directory(os.path.join('..'), 'icon-192.png')
+    return send_from_directory(BASE_DIR, 'icon-192.png')
 
 @app.route('/icon-512.png')
 @app.route('/api/icon-512.png')
 def serve_icon512():
-    return send_from_directory(os.path.join('..'), 'icon-512.png')
+    return send_from_directory(BASE_DIR, 'icon-512.png')
 
 # ── Backend status check ──
 @app.route('/api/status', methods=['GET'])
