@@ -529,6 +529,135 @@
         }
         .toast.show { display: block; animation: fadeIn 0.2s ease; }
 
+        /* Install App Pop-up Banner */
+        .install-banner {
+            position: fixed;
+            bottom: 4.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 1.5rem);
+            max-width: 490px;
+            padding: 0.9rem 1rem;
+            z-index: 90;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: rgba(250, 246, 232, 0.96);
+            border: 1.5px solid var(--mocha-line);
+            border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(107, 79, 63, 0.16);
+        }
+        .install-banner.show { display: flex; animation: fadeIn 0.25s ease; }
+
+        /* Stealth Discreet Calculator Overlay */
+        .stealth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: #f5f5f5;
+            color: #1f1f1f;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1.25rem 2rem;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .stealth-overlay.open { display: flex; }
+        .calc-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 1rem 0.5rem;
+            word-break: break-all;
+        }
+        .calc-expr { font-size: 1rem; color: #757575; min-height: 1.4em; }
+        .calc-val { font-size: 3.2rem; font-weight: 600; line-height: 1.1; }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+        }
+        .calc-key {
+            min-height: 62px;
+            border-radius: 16px;
+            border: none;
+            font-size: 1.35rem;
+            font-weight: 600;
+            background: #ffffff;
+            color: #1f1f1f;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            user-select: none;
+        }
+        .calc-key.op { background: #e8eaed; }
+        .calc-key.eq { background: #1a73e8; color: #fff; }
+        .calc-key.wide { grid-column: span 2; }
+
+        /* PIN Keypad Modal */
+        .pin-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 250;
+            background: rgba(107, 79, 63, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .pin-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+        .pin-box {
+            width: 100%;
+            max-width: 340px;
+            background: rgba(250, 246, 232, 0.96);
+            border: 1px solid var(--mocha-line);
+            border-radius: 24px;
+            padding: 1.5rem 1.25rem;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(107, 79, 63, 0.18);
+        }
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.9rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--mocha);
+            background: transparent;
+            transition: background-color 0.15s ease;
+        }
+        .pin-dot.filled { background: var(--mocha); }
+        .pin-dots.shake { animation: pinShake 0.35s ease; }
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-6px); }
+        }
+        .pin-err { min-height: 1.3em; font-size: 0.85rem; color: var(--terracotta); font-weight: 600; margin-bottom: 0.75rem; }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+        .pin-key {
+            min-height: 52px;
+            min-width: 48px;
+            border-radius: 14px;
+            border: 1px solid var(--mocha-line);
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--mocha);
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pin-key:active { transform: scale(0.96); }
+
         @media (max-width: 360px) {
             .sos-btn { width: 156px; height: 156px; }
             .sos-ring { width: 184px; height: 184px; }
@@ -755,13 +884,18 @@
                     <div class="sos-check-row"><span>Contacts called</span><span class="check-mark" id="chkContacts">Pending</span></div>
                     <div class="sos-check-row"><span>Location sent</span><span class="check-mark" id="chkLocation">Pending</span></div>
                     <div class="sos-check-row"><span>Recording</span><span class="check-mark" id="chkRecording">Pending</span></div>
+                    <div class="item-meta" id="liveLocationStatus" style="padding-top:0.35rem; border-top:1px solid var(--mocha-line);">Live GPS: waiting for fix...</div>
+                    <button class="btn btn-outline btn-full" id="btnCopyLiveLocation" style="margin-top:0.25rem;">Copy Live Location</button>
                     <div class="setup-msg" id="sosErrorNote" style="margin-top:0.25rem;"></div>
                 </div>
 
                 <!-- 1-tap Call / SMS / WhatsApp fallback when Twilio Trial blocks unverified numbers or offline -->
                 <div class="glass-card item-card" id="sosFallbackBox" style="display:none; text-align:left; margin-bottom:1.25rem;"></div>
 
-                <button class="btn btn-sage btn-full" id="btnImSafe" style="min-height:54px;">I'm Safe</button>
+                <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                    <button class="btn btn-outline btn-full" id="btnEnterStealth">Discreet Mode (Calculator)</button>
+                    <button class="btn btn-sage btn-full" id="btnImSafe" style="min-height:54px;">I'm Safe</button>
+                </div>
             </div>
         </section>
     </div>
@@ -799,8 +933,93 @@
                 <div class="list-stack" id="sheetContactsList"></div>
             </div>
 
-            <div class="sheet-section">
+            <!-- Safety PINs (Real + Duress) -->
+            <div class="sheet-section glass-card item-card">
+                <h3>Safety PINs</h3>
+                <p class="item-meta">If someone forces you to cancel, enter the Duress PIN. It looks safe but silently keeps help coming.</p>
+                <div class="contact-inputs">
+                    <input type="password" class="field" id="pinRealInput" inputmode="numeric" maxlength="4" placeholder="Real PIN (4 digits)">
+                    <input type="password" class="field" id="pinDuressInput" inputmode="numeric" maxlength="4" placeholder="Duress PIN (4 different digits)">
+                    <button class="btn btn-mocha btn-full" id="btnSavePins">Save PINs</button>
+                </div>
+                <div class="setup-msg" id="pinSettingsMsg"></div>
+            </div>
+
+            <!-- iPhone Back Tap & Instant SOS Shortcut -->
+            <div class="sheet-section glass-card item-card">
+                <h3>Quick Launch (iPhone Back Tap)</h3>
+                <p class="item-meta">1. Copy link below. 2. Open Apple <b>Shortcuts</b> → + → <b>Open URL</b>. 3. Go to <b>Settings → Accessibility → Touch → Back Tap</b> and select the shortcut.</p>
+                <button class="btn btn-outline btn-full" id="btnCopyQuickLink">Copy Instant SOS Link</button>
+            </div>
+
+            <div class="sheet-section" style="gap:0.5rem;">
+                <button class="btn btn-yellow btn-full" id="btnInstallFromSettings" style="display:none;">Install SafeHer App</button>
                 <button class="btn btn-outline btn-full" id="btnRerunSetup">Run Setup Checklist</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install App Pop-up Banner -->
+    <div class="install-banner" id="installBanner" role="region" aria-label="Install SafeHer">
+        <div style="flex:1; min-width:0;">
+            <div class="item-title" id="installBannerTitle">Install SafeHer App</div>
+            <div class="item-meta" id="installBannerDesc">Add to Home Screen for 1-tap SOS</div>
+        </div>
+        <button class="btn btn-mocha" id="btnInstallAction" style="padding:0.5rem 0.9rem;">Install</button>
+        <button class="btn btn-outline" id="btnInstallDismiss" style="padding:0.5rem 0.75rem;">Later</button>
+    </div>
+
+    <!-- Stealth Calculator Overlay -->
+    <div class="stealth-overlay" id="stealthOverlay" aria-hidden="true">
+        <div class="calc-display">
+            <div class="calc-expr" id="calcExpr"></div>
+            <div class="calc-val" id="calcVal">0</div>
+        </div>
+        <div class="calc-grid">
+            <button class="calc-key op" data-k="C">C</button>
+            <button class="calc-key op" data-k="B">⌫</button>
+            <button class="calc-key op" data-k="%">%</button>
+            <button class="calc-key op" data-k="/">÷</button>
+            <button class="calc-key" data-k="7">7</button>
+            <button class="calc-key" data-k="8">8</button>
+            <button class="calc-key" data-k="9">9</button>
+            <button class="calc-key op" data-k="*">×</button>
+            <button class="calc-key" data-k="4">4</button>
+            <button class="calc-key" data-k="5">5</button>
+            <button class="calc-key" data-k="6">6</button>
+            <button class="calc-key op" data-k="-">−</button>
+            <button class="calc-key" data-k="1">1</button>
+            <button class="calc-key" data-k="2">2</button>
+            <button class="calc-key" data-k="3">3</button>
+            <button class="calc-key op" data-k="+">+</button>
+            <button class="calc-key wide" data-k="0">0</button>
+            <button class="calc-key" data-k=".">.</button>
+            <button class="calc-key eq" id="calcEqualsKey" data-k="=">=</button>
+        </div>
+    </div>
+
+    <!-- 4-Digit Safety PIN Modal -->
+    <div class="pin-backdrop" id="pinModal" role="dialog" aria-modal="true" aria-label="Enter Safety PIN">
+        <div class="pin-box">
+            <h3 style="font-size:1.35rem;">Enter Safety PIN</h3>
+            <div class="pin-dots" id="pinDots">
+                <span class="pin-dot"></span><span class="pin-dot"></span>
+                <span class="pin-dot"></span><span class="pin-dot"></span>
+            </div>
+            <div class="pin-err" id="pinModalErr"></div>
+            <div class="pin-pad">
+                <button class="pin-key" data-pk="1">1</button>
+                <button class="pin-key" data-pk="2">2</button>
+                <button class="pin-key" data-pk="3">3</button>
+                <button class="pin-key" data-pk="4">4</button>
+                <button class="pin-key" data-pk="5">5</button>
+                <button class="pin-key" data-pk="6">6</button>
+                <button class="pin-key" data-pk="7">7</button>
+                <button class="pin-key" data-pk="8">8</button>
+                <button class="pin-key" data-pk="9">9</button>
+                <button class="pin-key" id="btnPinModalClose" style="font-size:0.9rem;">Back</button>
+                <button class="pin-key" data-pk="0">0</button>
+                <button class="pin-key" data-pk="B" aria-label="Backspace">⌫</button>
             </div>
         </div>
     </div>
@@ -821,9 +1040,12 @@
             let currentLng = null;
 
             let sosActive = false;
+            let inDuressMode = false; // Invisible in-memory flag for silent duress alerts
             let countdownTimer = null;
             let sosElapsedTimer = null;
             let sosSeconds = 0;
+            let sosWatchId = null;
+            let fallbackVisible = false;
             let mediaRecorder = null;
             let recordedChunks = [];
             let recordingAutoStop = null;
@@ -1244,7 +1466,7 @@
                 if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return;
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    if (!sosActive) {
+                    if (!sosActive && !inDuressMode) {
                         stream.getTracks().forEach(t => t.stop());
                         return;
                     }
@@ -1309,6 +1531,7 @@
             }
 
             function renderQuickAlertFallbacks(showBox) {
+                fallbackVisible = !!showBox;
                 const box = document.getElementById('sosFallbackBox');
                 if (!box) return;
                 const contacts = getContacts();
@@ -1352,6 +1575,40 @@
                 box.style.display = 'flex';
             }
 
+            function updateLiveLocationUI() {
+                const el = document.getElementById('liveLocationStatus');
+                if (!el) return;
+                if (currentLat !== null && currentLng !== null) {
+                    const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    el.textContent = `Live GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)} · Updated ${t}`;
+                    setChecklist('chkLocation', '✓', true);
+                    if (fallbackVisible) renderQuickAlertFallbacks(true);
+                } else {
+                    el.textContent = 'Live GPS: waiting for fix...';
+                }
+            }
+
+            function startContinuousLocation() {
+                updateLiveLocationUI();
+                if (!navigator.geolocation || sosWatchId !== null) return;
+                sosWatchId = navigator.geolocation.watchPosition(
+                    (pos) => {
+                        currentLat = pos.coords.latitude;
+                        currentLng = pos.coords.longitude;
+                        updateLiveLocationUI();
+                    },
+                    () => {},
+                    { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+                );
+            }
+
+            function stopContinuousLocation() {
+                if (sosWatchId !== null && navigator.geolocation) {
+                    navigator.geolocation.clearWatch(sosWatchId);
+                    sosWatchId = null;
+                }
+            }
+
             async function activateSOS() {
                 document.getElementById('sosCountdownView').style.display = 'none';
                 document.getElementById('sosActiveView').style.display = 'flex';
@@ -1373,6 +1630,7 @@
                     document.getElementById('sosTimer').textContent = `${m}:${s}`;
                 }, 1000);
 
+                startContinuousLocation();
                 startAudioRecording();
 
                 try {
@@ -1427,6 +1685,12 @@
 
             async function cancelOrEndSOS(wasSafeEnd) {
                 sosActive = false;
+                inDuressMode = false;
+                stopContinuousLocation();
+                closeStealthMode();
+                if (window.location.search.includes('sos=1') && window.history?.replaceState) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
                 if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
                 if (sosElapsedTimer) { clearInterval(sosElapsedTimer); sosElapsedTimer = null; }
                 if (recordingAutoStop) { clearTimeout(recordingAutoStop); recordingAutoStop = null; }
@@ -1445,9 +1709,247 @@
                 showToast(wasSafeEnd ? "You're safe — recording saved" : 'SOS cancelled');
             }
 
+            // ── Safety & Duress PIN Helpers (SHA-256 hashed in localStorage) ──
+            async function hashPin(pin) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            function hasSavedPins() {
+                return Boolean(localStorage.getItem('safeher_pin_real') && localStorage.getItem('safeher_pin_duress'));
+            }
+
+            // Fake cancel: looks identical to real cancel while keeping alerts/GPS/recording alive
+            function enterDuressCancel(wasSafeEnd) {
+                inDuressMode = true;
+                sosActive = false;
+                const wasCountdown = Boolean(countdownTimer);
+                if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+                closeStealthMode();
+                if (window.location.search.includes('sos=1') && window.history?.replaceState) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
+                if (wasCountdown) {
+                    startContinuousLocation();
+                    startAudioRecording();
+                }
+                // Log extra duress trigger silently in background
+                fetch(`${API_BASE}/api/trigger-sos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: currentLat !== null ? currentLat : 'Unknown',
+                        longitude: currentLng !== null ? currentLng : 'Unknown',
+                        contacts: getContacts(),
+                        duress: true
+                    })
+                }).catch(() => {});
+
+                showStep('home');
+                initTriggers();
+                showToast(wasSafeEnd ? "You're safe — recording saved" : 'SOS cancelled');
+            }
+
+            // PIN Keypad Modal state
+            const pinModal = document.getElementById('pinModal');
+            const pinDotsEl = document.getElementById('pinDots');
+            const pinErrEl = document.getElementById('pinModalErr');
+            let enteredPin = '';
+            let pinAttempts = 0;
+            let pendingSafeEnd = false;
+
+            function renderPinDots() {
+                pinDotsEl?.querySelectorAll('.pin-dot').forEach((d, idx) => {
+                    d.classList.toggle('filled', idx < enteredPin.length);
+                });
+            }
+
+            function requestCancelSOS(wasSafeEnd) {
+                if (!hasSavedPins()) {
+                    cancelOrEndSOS(wasSafeEnd);
+                    return;
+                }
+                pendingSafeEnd = wasSafeEnd;
+                enteredPin = '';
+                pinAttempts = 0;
+                if (pinErrEl) pinErrEl.textContent = '';
+                renderPinDots();
+                pinModal?.classList.add('open');
+            }
+
+            async function handlePinComplete() {
+                const enteredHash = await hashPin(enteredPin);
+                const realHash = localStorage.getItem('safeher_pin_real');
+                const duressHash = localStorage.getItem('safeher_pin_duress');
+
+                if (enteredHash === realHash) {
+                    pinModal?.classList.remove('open');
+                    cancelOrEndSOS(pendingSafeEnd);
+                } else if (enteredHash === duressHash) {
+                    pinModal?.classList.remove('open');
+                    enterDuressCancel(pendingSafeEnd);
+                } else {
+                    pinAttempts++;
+                    enteredPin = '';
+                    renderPinDots();
+                    if (pinAttempts >= 3) {
+                        // 3 wrong attempts silently activate duress behavior
+                        pinModal?.classList.remove('open');
+                        enterDuressCancel(pendingSafeEnd);
+                        return;
+                    }
+                    if (pinErrEl) pinErrEl.textContent = 'Incorrect PIN';
+                    pinDotsEl?.classList.remove('shake');
+                    void pinDotsEl?.offsetWidth;
+                    pinDotsEl?.classList.add('shake');
+                }
+            }
+
+            document.querySelectorAll('.pin-key[data-pk]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = btn.dataset.pk;
+                    if (k === 'B') {
+                        enteredPin = enteredPin.slice(0, -1);
+                        renderPinDots();
+                    } else if (enteredPin.length < 4) {
+                        enteredPin += k;
+                        if (pinErrEl) pinErrEl.textContent = '';
+                        renderPinDots();
+                        if (enteredPin.length === 4) handlePinComplete();
+                    }
+                });
+            });
+
+            document.getElementById('btnPinModalClose')?.addEventListener('click', () => pinModal?.classList.remove('open'));
+
+            document.getElementById('btnSavePins')?.addEventListener('click', async () => {
+                const realEl = document.getElementById('pinRealInput');
+                const duressEl = document.getElementById('pinDuressInput');
+                const msg = document.getElementById('pinSettingsMsg');
+                const realPin = realEl.value.trim();
+                const duressPin = duressEl.value.trim();
+
+                if (!/^\d{4}$/.test(realPin) || !/^\d{4}$/.test(duressPin)) {
+                    msg.textContent = 'Both PINs must be exactly 4 digits.';
+                    msg.className = 'setup-msg show';
+                    return;
+                }
+                if (realPin === duressPin) {
+                    msg.textContent = 'Real PIN and Duress PIN must be different.';
+                    msg.className = 'setup-msg show';
+                    return;
+                }
+                if (!window.crypto?.subtle) {
+                    msg.textContent = 'Secure hashing requires HTTPS or localhost.';
+                    msg.className = 'setup-msg show';
+                    return;
+                }
+                const [rHash, dHash] = await Promise.all([hashPin(realPin), hashPin(duressPin)]);
+                localStorage.setItem('safeher_pin_real', rHash);
+                localStorage.setItem('safeher_pin_duress', dHash);
+                realEl.value = '';
+                duressEl.value = '';
+                msg.textContent = 'Safety PINs saved securely.';
+                msg.className = 'setup-msg show ok';
+                showToast('Safety PINs saved');
+            });
+
+            document.getElementById('btnCopyLiveLocation')?.addEventListener('click', async () => {
+                const msg = (currentLat !== null && currentLng !== null)
+                    ? `SafeHer Alert: My live location is https://maps.google.com/?q=${currentLat},${currentLng}`
+                    : 'SafeHer Alert: GPS fix still in progress.';
+                try {
+                    await navigator.clipboard.writeText(msg);
+                    showToast('Live location copied');
+                } catch (e) {
+                    showToast(msg);
+                }
+            });
+
+            // ── Stealth Calculator Mode ──
+            const stealthOverlay = document.getElementById('stealthOverlay');
+            const calcExprEl = document.getElementById('calcExpr');
+            const calcValEl = document.getElementById('calcVal');
+            let calcInput = '';
+            let eqPressTimer = null;
+            let eqTapTimes = [];
+
+            function openStealthMode() {
+                if (!stealthOverlay) return;
+                calcInput = '';
+                calcExprEl.textContent = '';
+                calcValEl.textContent = '0';
+                stealthOverlay.classList.add('open');
+                stealthOverlay.setAttribute('aria-hidden', 'false');
+                showToast('Stealth active — hold = or tap = 3x to return');
+            }
+
+            function closeStealthMode() {
+                if (!stealthOverlay) return;
+                stealthOverlay.classList.remove('open');
+                stealthOverlay.setAttribute('aria-hidden', 'true');
+            }
+
+            function evalSafeCalc(expr) {
+                const clean = expr.replace(/[^0-9+\-*/.%]/g, '');
+                if (!clean) return '0';
+                try {
+                    const fn = new Function('return (' + clean.replace(/%/g, '/100') + ')');
+                    const res = fn();
+                    return Number.isFinite(res) ? String(Math.round(res * 1e8) / 1e8) : 'Error';
+                } catch (e) {
+                    return 'Error';
+                }
+            }
+
+            document.querySelectorAll('.calc-key').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = btn.dataset.k;
+                    if (k === 'C') {
+                        calcInput = '';
+                        calcExprEl.textContent = '';
+                        calcValEl.textContent = '0';
+                    } else if (k === 'B') {
+                        calcInput = calcInput.slice(0, -1);
+                        calcValEl.textContent = calcInput || '0';
+                    } else if (k === '=') {
+                        const now = Date.now();
+                        eqTapTimes = eqTapTimes.filter(t => now - t < 1200);
+                        eqTapTimes.push(now);
+                        if (eqTapTimes.length >= 3) {
+                            eqTapTimes = [];
+                            closeStealthMode();
+                            return;
+                        }
+                        calcExprEl.textContent = calcInput;
+                        const out = evalSafeCalc(calcInput);
+                        calcValEl.textContent = out;
+                        calcInput = out === 'Error' ? '' : out;
+                    } else {
+                        calcInput += k;
+                        calcValEl.textContent = calcInput;
+                    }
+                });
+            });
+
+            const eqBtn = document.getElementById('calcEqualsKey');
+            if (eqBtn) {
+                const startHold = () => {
+                    clearTimeout(eqPressTimer);
+                    eqPressTimer = setTimeout(() => { closeStealthMode(); }, 900);
+                };
+                const endHold = () => clearTimeout(eqPressTimer);
+                eqBtn.addEventListener('pointerdown', startHold);
+                eqBtn.addEventListener('pointerup', endHold);
+                eqBtn.addEventListener('pointerleave', endHold);
+                eqBtn.addEventListener('pointercancel', endHold);
+            }
+
+            document.getElementById('btnEnterStealth')?.addEventListener('click', openStealthMode);
+
             document.getElementById('btnMainSOS')?.addEventListener('click', startSOSCountdown);
-            document.getElementById('btnCancelCountdown')?.addEventListener('click', () => cancelOrEndSOS(false));
-            document.getElementById('btnImSafe')?.addEventListener('click', () => cancelOrEndSOS(true));
+            document.getElementById('btnCancelCountdown')?.addEventListener('click', () => requestCancelSOS(false));
+            document.getElementById('btnImSafe')?.addEventListener('click', () => requestCancelSOS(true));
 
             // ── Leaflet Map + Overpass API ──
             function getDistance(lat1, lng1, lat2, lng2) {
@@ -1651,10 +2153,69 @@
                 showStep('setup');
             });
 
+            document.getElementById('btnCopyQuickLink')?.addEventListener('click', async () => {
+                const quickUrl = `${window.location.origin}/?sos=1`;
+                try {
+                    await navigator.clipboard.writeText(quickUrl);
+                    showToast('Instant SOS link copied');
+                } catch (e) {
+                    showToast(quickUrl);
+                }
+            });
+
+            // ── PWA Install Pop-up Banner (Android & iOS) ──
+            let deferredInstallPrompt = null;
+            const installBanner = document.getElementById('installBanner');
+            const installActionBtn = document.getElementById('btnInstallAction');
+            const installFromSettings = document.getElementById('btnInstallFromSettings');
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+            function showInstallUI(iosMode) {
+                if (isStandalone || sessionStorage.getItem('safeher_install_dismissed') === '1') return;
+                if (iosMode) {
+                    document.getElementById('installBannerTitle').textContent = 'Add SafeHer to Home Screen';
+                    document.getElementById('installBannerDesc').textContent = 'Tap Share (↑) then "Add to Home Screen"';
+                    if (installActionBtn) installActionBtn.style.display = 'none';
+                }
+                installBanner?.classList.add('show');
+            }
+
+            async function triggerNativeInstall() {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice.catch(() => {});
+                deferredInstallPrompt = null;
+                installBanner?.classList.remove('show');
+                if (installFromSettings) installFromSettings.style.display = 'none';
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (installFromSettings && !isStandalone) installFromSettings.style.display = 'inline-flex';
+                showInstallUI(false);
+            });
+
+            installActionBtn?.addEventListener('click', triggerNativeInstall);
+            installFromSettings?.addEventListener('click', () => {
+                settingsSheet.classList.remove('open');
+                if (deferredInstallPrompt) triggerNativeInstall();
+                else if (isIOS) showToast('Tap Share (↑) → Add to Home Screen');
+            });
+            document.getElementById('btnInstallDismiss')?.addEventListener('click', () => {
+                sessionStorage.setItem('safeher_install_dismissed', '1');
+                installBanner?.classList.remove('show');
+            });
+            if (isIOS && !isStandalone) {
+                if (installFromSettings) installFromSettings.style.display = 'inline-flex';
+                setTimeout(() => showInstallUI(true), 1200);
+            }
+
             // ── Init on Page Load ──
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+                    navigator.serviceWorker.register('/service-worker.js').catch(() => {});
                 });
             }
 
@@ -1675,7 +2236,13 @@
             setInterval(checkBackendStatus, 10000);
             updateStatusLine();
 
-            if (localStorage.getItem('safeher_setup_done') === 'true') {
+            const launchSosNow = new URLSearchParams(window.location.search).get('sos') === '1';
+
+            if (launchSosNow) {
+                // App Icon Long-Press / Back-Tap Shortcut (?sos=1): trigger SOS immediately
+                localStorage.setItem('safeher_setup_done', 'true');
+                startSOSCountdown();
+            } else if (localStorage.getItem('safeher_setup_done') === 'true') {
                 // Skip Intro & Setup on returning visits
                 showStep('home');
                 initTriggers();
