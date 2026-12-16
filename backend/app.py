@@ -68,8 +68,11 @@ def trigger_sos():
         latitude  = data.get('latitude', 'Unknown')
         longitude = data.get('longitude', 'Unknown')
         contacts  = data.get('contacts') or []
+        duress    = bool(data.get('duress', False))
 
         print(f"\nSOS TRIGGERED!")
+        if duress:
+            print("DURESS ALERT")
         print(f"Location: {latitude}, {longitude}")
 
         call_results = make_emergency_calls(extra_contacts=contacts)
