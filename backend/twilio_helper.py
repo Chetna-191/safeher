@@ -6,11 +6,12 @@ import re
 load_dotenv()
 
 # Load credentials from .env
-ACCOUNT_SID    = os.getenv('TWILIO_ACCOUNT_SID')
-AUTH_TOKEN     = os.getenv('TWILIO_AUTH_TOKEN')
-TWILIO_NUMBER  = os.getenv('TWILIO_PHONE_NUMBER')
-CONTACTS       = os.getenv('EMERGENCY_CONTACTS', '').split(',')
-POLICE_NUMBER  = os.getenv('POLICE_NUMBER')
+ACCOUNT_SID          = os.getenv('TWILIO_ACCOUNT_SID')
+AUTH_TOKEN           = os.getenv('TWILIO_AUTH_TOKEN')
+TWILIO_NUMBER        = os.getenv('TWILIO_PHONE_NUMBER')
+CONTACTS             = os.getenv('EMERGENCY_CONTACTS', '').split(',')
+POLICE_NUMBER        = os.getenv('POLICE_NUMBER')
+DEFAULT_COUNTRY_CODE = os.getenv('DEFAULT_COUNTRY_CODE', '+91')
 
 
 def _get_twilio_client():
@@ -21,16 +22,24 @@ def _get_twilio_client():
 
 
 def _normalize_phone(raw):
-    """Normalize a phone string and skip empty or obvious demo placeholders."""
+    """Normalize a phone string to E.164 and skip empty or demo placeholders."""
     if not raw:
         return None
     cleaned = re.sub(r'[^\d+]', '', str(raw).strip())
-    if not cleaned or len(re.sub(r'\D', '', cleaned)) < 7:
+    digits = re.sub(r'\D', '', cleaned)
+    if not digits or len(digits) < 7:
         return None
     # Skip 555 US fictional demo numbers from default UI placeholders
-    if '+1555' in cleaned or cleaned.startswith('555'):
+    if '+1555' in cleaned or digits.startswith('555'):
         return None
-    return cleaned
+
+    if cleaned.startswith('+'):
+        return '+' + digits
+    if digits.startswith('0') and len(digits) == 11:
+        return DEFAULT_COUNTRY_CODE + digits[1:]
+    if len(digits) == 10:
+        return DEFAULT_COUNTRY_CODE + digits
+    return '+' + digits
 
 
 def _collect_numbers(extra_contacts=None):

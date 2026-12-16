@@ -755,6 +755,7 @@
                     <div class="sos-check-row"><span>Contacts called</span><span class="check-mark" id="chkContacts">Pending</span></div>
                     <div class="sos-check-row"><span>Location sent</span><span class="check-mark" id="chkLocation">Pending</span></div>
                     <div class="sos-check-row"><span>Recording</span><span class="check-mark" id="chkRecording">Pending</span></div>
+                    <div class="setup-msg" id="sosErrorNote" style="margin-top:0.25rem;"></div>
                 </div>
 
                 <button class="btn btn-sage btn-full" id="btnImSafe" style="min-height:54px;">I'm Safe</button>
@@ -1034,6 +1035,20 @@
 
             document.getElementById('btnSetupContinue')?.addEventListener('click', () => {
                 if (!(locGranted && micGranted)) return;
+                // Auto-save contact if user typed it without clicking "Save Contact"
+                const nameEl = document.getElementById('setupContactName');
+                const phoneEl = document.getElementById('setupContactPhone');
+                const name = nameEl?.value.trim();
+                const phone = phoneEl?.value.trim();
+                if (name && phone) {
+                    const list = getContacts();
+                    if (!list.some(c => c.phone === phone)) {
+                        list.unshift({ name, phone });
+                        saveContacts(list);
+                    }
+                    nameEl.value = '';
+                    phoneEl.value = '';
+                }
                 localStorage.setItem('safeher_setup_done', 'true');
                 showStep('home');
                 initTriggers();
@@ -1288,6 +1303,8 @@
                 setChecklist('chkContacts', 'Sending...', false);
                 setChecklist('chkLocation', currentLat !== null ? '✓' : 'Sending...', currentLat !== null);
                 setChecklist('chkRecording', 'Starting...', false);
+                const errNote = document.getElementById('sosErrorNote');
+                if (errNote) { errNote.textContent = ''; errNote.className = 'setup-msg'; }
 
                 sosSeconds = 0;
                 document.getElementById('sosTimer').textContent = '00:00';
@@ -1312,16 +1329,38 @@
                     });
                     const data = await res.json();
                     if (res.ok && data.success) {
-                        setChecklist('chkPolice', '✓', true);
-                        setChecklist('chkContacts', '✓', true);
+                        const calls = Array.isArray(data.calls) ? data.calls : [];
+                        const sms = Array.isArray(data.sms) ? data.sms : [];
+                        const callsOk = calls.filter(c => c.status === 'called').length;
+                        const callsFail = calls.filter(c => c.status === 'failed');
+                        const smsOk = sms.filter(s => s.status === 'sent').length;
+
+                        if (callsOk > 0 && callsFail.length === 0) {
+                            setChecklist('chkPolice', '✓', true);
+                            setChecklist('chkContacts', '✓', true);
+                        } else if (callsOk > 0) {
+                            setChecklist('chkPolice', '✓', true);
+                            setChecklist('chkContacts', `${callsOk}/${calls.length} called`, true);
+                        } else {
+                            setChecklist('chkPolice', smsOk > 0 ? 'SMS only' : 'Failed', smsOk > 0);
+                            setChecklist('chkContacts', smsOk > 0 ? 'SMS only' : 'Failed', smsOk > 0);
+                        }
+
+                        if (callsFail.length > 0 && errNote) {
+                            const firstErr = callsFail[0].error || 'Call failed';
+                            errNote.textContent = 'Alert note: ' + firstErr;
+                            errNote.className = 'setup-msg show';
+                        }
                         if (currentLat !== null) setChecklist('chkLocation', '✓', true);
                     } else {
                         setChecklist('chkPolice', 'Failed', false);
                         setChecklist('chkContacts', 'Failed', false);
+                        if (errNote && data.error) { errNote.textContent = data.error; errNote.className = 'setup-msg show'; }
                     }
                 } catch (e) {
                     setChecklist('chkPolice', 'Offline', false);
                     setChecklist('chkContacts', 'Offline', false);
+                    if (errNote) { errNote.textContent = 'Could not reach backend.'; errNote.className = 'setup-msg show'; }
                 }
             }
 
