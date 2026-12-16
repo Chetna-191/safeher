@@ -758,6 +758,9 @@
                     <div class="setup-msg" id="sosErrorNote" style="margin-top:0.25rem;"></div>
                 </div>
 
+                <!-- 1-tap Call / SMS / WhatsApp fallback when Twilio Trial blocks unverified numbers or offline -->
+                <div class="glass-card item-card" id="sosFallbackBox" style="display:none; text-align:left; margin-bottom:1.25rem;"></div>
+
                 <button class="btn btn-sage btn-full" id="btnImSafe" style="min-height:54px;">I'm Safe</button>
             </div>
         </section>
@@ -1295,6 +1298,54 @@
                 }, 1000);
             }
 
+            function normalizeDialPhone(raw) {
+                const cleaned = String(raw || '').replace(/[^\d+]/g, '');
+                const digits = cleaned.replace(/\D/g, '');
+                if (digits.length < 7) return '';
+                if (cleaned.startsWith('+')) return '+' + digits;
+                if (digits.startsWith('0') && digits.length === 11) return '+91' + digits.slice(1);
+                if (digits.length === 10) return '+91' + digits;
+                return '+' + digits;
+            }
+
+            function renderQuickAlertFallbacks(showBox) {
+                const box = document.getElementById('sosFallbackBox');
+                if (!box) return;
+                const contacts = getContacts();
+                if (!showBox || !contacts.length) {
+                    box.style.display = 'none';
+                    box.innerHTML = '';
+                    return;
+                }
+                const locLink = (currentLat !== null && currentLng !== null)
+                    ? `https://maps.google.com/?q=${currentLat},${currentLng}`
+                    : 'Location unavailable';
+                const sosMsg = `🚨 EMERGENCY SOS — I need help immediately! My live location: ${locLink}`;
+                const encodedMsg = encodeURIComponent(sosMsg);
+
+                const rows = contacts.map(c => {
+                    const dial = normalizeDialPhone(c.phone);
+                    if (!dial) return '';
+                    const waDigits = dial.replace(/\D/g, '');
+                    return `
+                        <div style="padding-top:0.5rem; border-top:1px solid var(--mocha-line);">
+                            <div class="item-title" style="margin-bottom:0.45rem;">${escapeHtml(c.name)} (${escapeHtml(dial)})</div>
+                            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;">
+                                <a class="btn btn-terra" style="padding:0.5rem; font-size:0.82rem;" href="tel:${escapeHtml(dial)}">Call</a>
+                                <a class="btn btn-mocha" style="padding:0.5rem; font-size:0.82rem;" href="sms:${escapeHtml(dial)}?body=${encodedMsg}">SMS</a>
+                                <a class="btn btn-sage" style="padding:0.5rem; font-size:0.82rem;" href="https://wa.me/${escapeHtml(waDigits)}?text=${encodedMsg}" target="_blank" rel="noopener">WhatsApp</a>
+                            </div>
+                        </div>`;
+                }).filter(Boolean).join('');
+
+                if (!rows) {
+                    box.style.display = 'none';
+                    return;
+                }
+                box.innerHTML = `<div class="item-meta" style="font-weight:700; color:var(--mocha);">Direct 1-tap alert (No verification needed):</div>${rows}`;
+                box.style.display = 'flex';
+            }
+
             async function activateSOS() {
                 document.getElementById('sosCountdownView').style.display = 'none';
                 document.getElementById('sosActiveView').style.display = 'flex';
@@ -1305,6 +1356,7 @@
                 setChecklist('chkRecording', 'Starting...', false);
                 const errNote = document.getElementById('sosErrorNote');
                 if (errNote) { errNote.textContent = ''; errNote.className = 'setup-msg'; }
+                renderQuickAlertFallbacks(false);
 
                 sosSeconds = 0;
                 document.getElementById('sosTimer').textContent = '00:00';
@@ -1350,17 +1402,20 @@
                             const firstErr = callsFail[0].error || 'Call failed';
                             errNote.textContent = 'Alert note: ' + firstErr;
                             errNote.className = 'setup-msg show';
+                            renderQuickAlertFallbacks(true);
                         }
                         if (currentLat !== null) setChecklist('chkLocation', '✓', true);
                     } else {
                         setChecklist('chkPolice', 'Failed', false);
                         setChecklist('chkContacts', 'Failed', false);
                         if (errNote && data.error) { errNote.textContent = data.error; errNote.className = 'setup-msg show'; }
+                        renderQuickAlertFallbacks(true);
                     }
                 } catch (e) {
                     setChecklist('chkPolice', 'Offline', false);
                     setChecklist('chkContacts', 'Offline', false);
                     if (errNote) { errNote.textContent = 'Could not reach backend.'; errNote.className = 'setup-msg show'; }
+                    renderQuickAlertFallbacks(true);
                 }
             }
 
