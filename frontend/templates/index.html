@@ -1317,11 +1317,17 @@
                     box.innerHTML = '';
                     return;
                 }
-                const locLink = (currentLat !== null && currentLng !== null)
+                const hasCoords = currentLat !== null && currentLng !== null;
+                const locLink = hasCoords
                     ? `https://maps.google.com/?q=${currentLat},${currentLng}`
                     : 'Location unavailable';
-                const sosMsg = `🚨 EMERGENCY SOS — I need help immediately! My live location: ${locLink}`;
-                const encodedMsg = encodeURIComponent(sosMsg);
+                // Plain ASCII text for SMS (avoids emoji/UCS-2 & strict URL spam filtering)
+                const smsText = hasCoords
+                    ? `SafeHer Alert: I need help right now. Please call me. Location: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)} (maps.google.com/?q=${currentLat},${currentLng})`
+                    : 'SafeHer Alert: I need help right now. Please call me. Location unavailable.';
+                const waText = `SafeHer Alert: I need help immediately. My live location: ${locLink}`;
+                const encodedSms = encodeURIComponent(smsText);
+                const encodedWa = encodeURIComponent(waText);
 
                 const rows = contacts.map(c => {
                     const dial = normalizeDialPhone(c.phone);
@@ -1332,8 +1338,8 @@
                             <div class="item-title" style="margin-bottom:0.45rem;">${escapeHtml(c.name)} (${escapeHtml(dial)})</div>
                             <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;">
                                 <a class="btn btn-terra" style="padding:0.5rem; font-size:0.82rem;" href="tel:${escapeHtml(dial)}">Call</a>
-                                <a class="btn btn-mocha" style="padding:0.5rem; font-size:0.82rem;" href="sms:${escapeHtml(dial)}?body=${encodedMsg}">SMS</a>
-                                <a class="btn btn-sage" style="padding:0.5rem; font-size:0.82rem;" href="https://wa.me/${escapeHtml(waDigits)}?text=${encodedMsg}" target="_blank" rel="noopener">WhatsApp</a>
+                                <a class="btn btn-mocha" style="padding:0.5rem; font-size:0.82rem;" href="sms:${escapeHtml(dial)}?body=${encodedSms}">SMS</a>
+                                <a class="btn btn-sage" style="padding:0.5rem; font-size:0.82rem;" href="https://wa.me/${escapeHtml(waDigits)}?text=${encodedWa}" target="_blank" rel="noopener">WhatsApp</a>
                             </div>
                         </div>`;
                 }).filter(Boolean).join('');
