@@ -111,13 +111,11 @@ def send_location_sms(latitude, longitude, extra_contacts=None):
     else:
         maps_link = "Location unavailable"
 
-    message_body = f"""🚨 EMERGENCY ALERT — SafeHer SOS
-    
-A woman needs immediate help!
-📍 Live Location: {maps_link}
+    message_body = f"""SafeHer Alert: Immediate help needed.
+Live Location: {maps_link}
 
 Please call her or contact police immediately.
-This is an automated emergency alert."""
+This is an automated safety alert."""
 
     for number in all_numbers:
         try:
