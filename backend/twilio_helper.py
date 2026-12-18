@@ -2,6 +2,7 @@ from twilio.rest import Client
 from dotenv import load_dotenv
 import os
 import re
+from xml.sax.saxutils import escape as xml_escape
 
 load_dotenv()
 
@@ -62,7 +63,16 @@ def _collect_numbers(extra_contacts=None):
     return all_numbers
 
 
-def make_emergency_calls(extra_contacts=None):
+def _extract_profile(user_profile):
+    """Extract sanitized sender name and phone from user_profile dict."""
+    if not isinstance(user_profile, dict):
+        return "", ""
+    name = str(user_profile.get("name") or "").strip()[:80]
+    phone = str(user_profile.get("phone") or "").strip()[:30]
+    return name, phone
+
+
+def make_emergency_calls(extra_contacts=None, user_profile=None):
     """Call police + all emergency contacts."""
     results = []
     client = _get_twilio_client()
@@ -71,13 +81,27 @@ def make_emergency_calls(extra_contacts=None):
     if not client:
         return [{"status": "failed", "error": "Twilio credentials not configured"}]
 
+    sender_name, sender_phone = _extract_profile(user_profile)
+    if sender_name:
+        who_part = f"{xml_escape(sender_name)} needs help."
+        if sender_phone:
+            who_part += f" Her phone number is {xml_escape(sender_phone)}."
+    else:
+        who_part = "A woman needs help."
+
+    twiml_body = (
+        f'<Response><Say voice="alice">Emergency alert from SafeHer. '
+        f'{who_part} Her location has been sent to you via SMS. '
+        f'Please respond immediately.</Say></Response>'
+    )
+
     for number in all_numbers:
         try:
             call = client.calls.create(
                 to=number,
                 from_=TWILIO_NUMBER,
                 # This message plays when they pick up
-                twiml='<Response><Say voice="alice">Emergency alert from SafeHer. A woman needs help. Her location has been sent to you via SMS. Please respond immediately.</Say></Response>'
+                twiml=twiml_body
             )
             print(f"Called {number} -> SID: {call.sid}")
             results.append({
@@ -96,7 +120,7 @@ def make_emergency_calls(extra_contacts=None):
     return results
 
 
-def send_location_sms(latitude, longitude, extra_contacts=None):
+def send_location_sms(latitude, longitude, extra_contacts=None, user_profile=None):
     """Send GPS location SMS to all contacts."""
     results = []
     client = _get_twilio_client()
@@ -111,11 +135,22 @@ def send_location_sms(latitude, longitude, extra_contacts=None):
     else:
         maps_link = "Location unavailable"
 
-    message_body = f"""SafeHer Alert: Immediate help needed.
-Live Location: {maps_link}
+    sender_name, sender_phone = _extract_profile(user_profile)
+    sender_line = ""
+    if sender_name and sender_phone:
+        sender_line = f"From: {sender_name} ({sender_phone})\n"
+    elif sender_name:
+        sender_line = f"From: {sender_name}\n"
+    elif sender_phone:
+        sender_line = f"From: {sender_phone}\n"
 
-Please call her or contact police immediately.
-This is an automated safety alert."""
+    message_body = (
+        f"SafeHer Alert: Immediate help needed.\n"
+        f"{sender_line}"
+        f"Live Location: {maps_link}\n\n"
+        f"Please call her or contact police immediately.\n"
+        f"This is an automated safety alert."
+    )
 
     for number in all_numbers:
         try:

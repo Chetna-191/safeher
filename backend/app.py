@@ -68,6 +68,7 @@ def trigger_sos():
         latitude  = data.get('latitude', 'Unknown')
         longitude = data.get('longitude', 'Unknown')
         contacts  = data.get('contacts') or []
+        profile   = data.get('profile') or {}
         duress    = bool(data.get('duress', False))
 
         print(f"\nSOS TRIGGERED!")
@@ -75,8 +76,8 @@ def trigger_sos():
             print("DURESS ALERT")
         print(f"Location: {latitude}, {longitude}")
 
-        call_results = make_emergency_calls(extra_contacts=contacts)
-        sms_results  = send_location_sms(latitude, longitude, extra_contacts=contacts)
+        call_results = make_emergency_calls(extra_contacts=contacts, user_profile=profile)
+        sms_results  = send_location_sms(latitude, longitude, extra_contacts=contacts, user_profile=profile)
 
         return jsonify({
             "success": True,
