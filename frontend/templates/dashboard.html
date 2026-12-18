@@ -544,7 +544,7 @@
             <div id="sosCountdownView" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
                 <div class="sos-active-pill"><span class="sos-dot"></span>Sending Alert</div>
                 <div class="countdown-num" id="countdownNum">3</div>
-                <p style="color:var(--mocha-soft); margin-bottom:2rem;">Notifying police &amp; emergency contacts...</p>
+                <p style="color:var(--muted); margin-bottom:2rem;">Notifying police &amp; emergency contacts...</p>
                 <button class="btn btn-mocha btn-full" id="btnCancelCountdown" style="min-height:54px;">Cancel</button>
             </div>
 
@@ -565,7 +565,7 @@
                     <div class="sos-check-row"><span>Contacts called</span><span class="check-mark" id="chkContacts">Pending</span></div>
                     <div class="sos-check-row"><span>Location sent</span><span class="check-mark" id="chkLocation">Pending</span></div>
                     <div class="sos-check-row"><span>Recording</span><span class="check-mark" id="chkRecording">Pending</span></div>
-                    <div class="item-meta" id="liveLocationStatus" style="padding-top:0.35rem; border-top:1px solid var(--mocha-line);">Live GPS: waiting for fix...</div>
+                    <div class="item-meta" id="liveLocationStatus" style="padding-top:0.35rem; border-top:1px solid var(--glass-border);">Live GPS: waiting for fix...</div>
                     <button class="btn btn-outline btn-full" id="btnCopyLiveLocation" style="margin-top:0.25rem;">Copy Live Location</button>
                     <div id="sosErrorNote" style="font-size:0.82rem; color:var(--terracotta); display:none; margin-top:0.25rem;"></div>
                 </div>
@@ -1040,10 +1040,10 @@
                     const dial = normalizeDialPhone(c.phone);
                     if (!dial) return '';
                     const waDigits = dial.replace(/\D/g, '');
-                    return `<div style="padding-top:0.5rem; border-top:1px solid var(--mocha-line);"><div class="item-title" style="margin-bottom:0.45rem;">${escapeHtml(c.name)} (${escapeHtml(dial)})</div><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;"><a class="btn btn-terra" style="padding:0.5rem; font-size:0.82rem;" href="tel:${escapeHtml(dial)}">Call</a><a class="btn btn-mocha" style="padding:0.5rem; font-size:0.82rem;" href="sms:${escapeHtml(dial)}?body=${encodedSms}">SMS</a><a class="btn btn-sage" style="padding:0.5rem; font-size:0.82rem;" href="https://wa.me/${escapeHtml(waDigits)}?text=${encodedWa}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
+                    return `<div style="padding-top:0.5rem; border-top:1px solid var(--glass-border);"><div class="item-title" style="margin-bottom:0.45rem;">${escapeHtml(c.name)} (${escapeHtml(dial)})</div><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;"><a class="btn btn-terra" style="padding:0.5rem; font-size:0.82rem;" href="tel:${escapeHtml(dial)}">Call</a><a class="btn btn-mocha" style="padding:0.5rem; font-size:0.82rem;" href="sms:${escapeHtml(dial)}?body=${encodedSms}">SMS</a><a class="btn btn-sage" style="padding:0.5rem; font-size:0.82rem;" href="https://wa.me/${escapeHtml(waDigits)}?text=${encodedWa}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
                 }).filter(Boolean).join('');
                 if (!rows) { box.style.display = 'none'; return; }
-                box.innerHTML = `<div class="item-meta" style="font-weight:700; color:var(--mocha);">Direct 1-tap alert (No verification needed):</div>${rows}`;
+                box.innerHTML = `<div class="item-meta" style="font-weight:700; color:var(--text);">Direct 1-tap alert (Call / SMS / WhatsApp):</div>${rows}`;
                 box.style.display = 'flex';
             }
             function updateLiveLocationUI() {
@@ -1079,7 +1079,7 @@
                 setChecklist('chkRecording', 'Starting...', false);
                 const errNote = document.getElementById('sosErrorNote');
                 if (errNote) { errNote.textContent = ''; errNote.style.display = 'none'; }
-                renderQuickAlertFallbacks(false);
+                renderQuickAlertFallbacks(true);
 
                 sosSeconds = 0;
                 document.getElementById('sosTimer').textContent = '00:00';
