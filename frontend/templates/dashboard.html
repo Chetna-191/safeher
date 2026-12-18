@@ -1314,7 +1314,25 @@
                 eqBtn.addEventListener('pointerleave', endHold); eqBtn.addEventListener('pointercancel', endHold);
             }
             document.getElementById('btnEnterStealth')?.addEventListener('click', openStealthMode);
-            document.getElementById('btnMainSOS')?.addEventListener('click', startSOSCountdown);
+            const mainSosBtn = document.getElementById('btnMainSOS');
+            if (mainSosBtn) {
+                let sosHoldTimer = null, sosHoldFired = false;
+                const clearHold = () => { clearTimeout(sosHoldTimer); sosHoldTimer = null; };
+                mainSosBtn.addEventListener('pointerdown', () => {
+                    sosHoldFired = false; clearHold();
+                    sosHoldTimer = setTimeout(() => {
+                        sosHoldFired = true;
+                        if (!sosActive) { sosActive = true; showScreen('step-sos'); activateSOS(); }
+                    }, 800);
+                });
+                mainSosBtn.addEventListener('pointerup', clearHold);
+                mainSosBtn.addEventListener('pointerleave', clearHold);
+                mainSosBtn.addEventListener('pointercancel', clearHold);
+                mainSosBtn.addEventListener('click', () => {
+                    if (sosHoldFired) { sosHoldFired = false; return; }
+                    startSOSCountdown();
+                });
+            }
             document.getElementById('btnCancelCountdown')?.addEventListener('click', () => requestCancelSOS(false));
             document.getElementById('btnImSafe')?.addEventListener('click', () => requestCancelSOS(true));
 
