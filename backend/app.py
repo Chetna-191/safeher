@@ -2,7 +2,6 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from dotenv import load_dotenv
 import os
-from twilio_helper import make_emergency_calls, send_location_sms
 
 load_dotenv()
 
@@ -75,15 +74,15 @@ def trigger_sos():
         if duress:
             print("DURESS ALERT")
         print(f"Location: {latitude}, {longitude}")
-
-        call_results = make_emergency_calls(extra_contacts=contacts, user_profile=profile)
-        sms_results  = send_location_sms(latitude, longitude, extra_contacts=contacts, user_profile=profile)
+        if isinstance(profile, dict) and (profile.get('name') or profile.get('phone')):
+            print(f"Profile: {profile.get('name', '')} ({profile.get('phone', '')})")
+        print(f"Contacts provided: {len(contacts)}")
 
         return jsonify({
             "success": True,
             "message": "SOS activated!",
-            "calls": call_results,
-            "sms": sms_results
+            "duress": duress,
+            "contacts_count": len(contacts)
         })
 
     except Exception as e:

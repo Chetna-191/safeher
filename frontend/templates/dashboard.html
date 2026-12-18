@@ -1041,12 +1041,29 @@
                 if (digits.length === 10) return '+91' + digits;
                 return '+' + digits;
             }
+            let nearbyPoliceCall = null;
+            async function fetchNearbyPoliceForSOS() {
+                if (currentLat === null || currentLng === null || typeof fetchOverpassStations !== 'function') return;
+                const lat = currentLat, lng = currentLng;
+                const query = `[out:json][timeout:10];(node["amenity"="police"](around:5000,${lat},${lng});way["amenity"="police"](around:5000,${lat},${lng}););out center;`;
+                try {
+                    const raw = await fetchOverpassStations(query);
+                    const withPhone = raw.map(st => {
+                        const sLat = st.lat || st.center?.lat, sLng = st.lon || st.center?.lon;
+                        const dial = normalizeDialPhone(st.tags?.phone || st.tags?.['contact:phone'] || st.tags?.['phone:IN'] || '');
+                        if (!sLat || !sLng || !dial) return null;
+                        const distNum = parseFloat(getDistance(lat, lng, sLat, sLng));
+                        return { name: st.tags?.name || 'Nearby Police Station', phone: dial, distNum, dist: distNum.toFixed(1) };
+                    }).filter(Boolean).sort((a, b) => a.distNum - b.distNum);
+                    if (withPhone.length) { nearbyPoliceCall = withPhone[0]; if (fallbackVisible) renderQuickAlertFallbacks(true); }
+                } catch (e) {}
+            }
             function renderQuickAlertFallbacks(showBox) {
                 fallbackVisible = !!showBox;
                 const box = document.getElementById('sosFallbackBox');
                 if (!box) return;
+                if (!showBox) { box.style.display = 'none'; box.innerHTML = ''; return; }
                 const contacts = getContacts();
-                if (!showBox || !contacts.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
                 const hasCoords = currentLat !== null && currentLng !== null;
                 const locLink = hasCoords ? `https://maps.google.com/?q=${currentLat},${currentLng}` : 'Location unavailable';
                 const prof = getProfile();
@@ -1058,14 +1075,20 @@
                     : `SafeHer Alert: ${whoPrefix}I need help right now. Please call me. Location unavailable.`;
                 const encodedSms = encodeURIComponent(smsText);
                 const encodedWa = encodeURIComponent(`SafeHer Alert: ${whoPrefix}I need help immediately. My live location: ${locLink}`);
+                const nearbyBtn = nearbyPoliceCall?.phone
+                    ? `<a class="btn btn-terra btn-full" style="padding:0.55rem 0.75rem; font-size:0.85rem; margin-bottom:0.45rem;" href="tel:${escapeHtml(nearbyPoliceCall.phone)}">Call ${escapeHtml(nearbyPoliceCall.name)} (${escapeHtml(nearbyPoliceCall.dist)} km)</a>`
+                    : '';
+                const policeSection = `<div><div class="item-meta" style="font-weight:700; color:var(--text); margin-bottom:0.45rem;">Police Help (1-Tap Live Call):</div>${nearbyBtn}<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;"><a class="btn btn-terra" style="padding:0.5rem; font-size:0.84rem;" href="tel:112">Call Police (112)</a><a class="btn btn-mocha" style="padding:0.5rem; font-size:0.84rem;" href="tel:1091">Women (1091)</a></div></div>`;
                 const rows = contacts.map(c => {
                     const dial = normalizeDialPhone(c.phone);
                     if (!dial) return '';
                     const waDigits = dial.replace(/\D/g, '');
                     return `<div style="padding-top:0.5rem; border-top:1px solid var(--glass-border);"><div class="item-title" style="margin-bottom:0.45rem;">${escapeHtml(c.name)} (${escapeHtml(dial)})</div><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;"><a class="btn btn-terra" style="padding:0.5rem; font-size:0.82rem;" href="tel:${escapeHtml(dial)}">Call</a><a class="btn btn-mocha" style="padding:0.5rem; font-size:0.82rem;" href="sms:${escapeHtml(dial)}?body=${encodedSms}">SMS</a><a class="btn btn-sage" style="padding:0.5rem; font-size:0.82rem;" href="https://wa.me/${escapeHtml(waDigits)}?text=${encodedWa}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
                 }).filter(Boolean).join('');
-                if (!rows) { box.style.display = 'none'; return; }
-                box.innerHTML = `<div class="item-meta" style="font-weight:700; color:var(--text);">Direct 1-tap alert (Call / SMS / WhatsApp):</div>${rows}`;
+                const contactsHeader = rows
+                    ? `<div class="item-meta" style="font-weight:700; color:var(--text); margin-top:0.35rem;">Emergency Contacts (1-Tap Alert):</div>${rows}`
+                    : `<div class="item-meta" style="padding-top:0.5rem; border-top:1px solid var(--glass-border);">No personal contacts saved yet — add them in Settings.</div>`;
+                box.innerHTML = `${policeSection}${contactsHeader}`;
                 box.style.display = 'flex';
             }
             function updateLiveLocationUI() {
@@ -1095,13 +1118,15 @@
             async function activateSOS() {
                 document.getElementById('sosCountdownView').style.display = 'none';
                 document.getElementById('sosActiveView').style.display = 'flex';
-                setChecklist('chkPolice', 'Sending...', false);
-                setChecklist('chkContacts', 'Sending...', false);
-                setChecklist('chkLocation', currentLat !== null ? '✓' : 'Sending...', currentLat !== null);
+                const hasSavedContacts = getContacts().length > 0;
+                setChecklist('chkPolice', '112 Ready ✓', true);
+                setChecklist('chkContacts', hasSavedContacts ? 'Ready ✓' : 'No contacts', hasSavedContacts);
+                setChecklist('chkLocation', currentLat !== null ? '✓' : 'Locating...', currentLat !== null);
                 setChecklist('chkRecording', 'Starting...', false);
                 const errNote = document.getElementById('sosErrorNote');
                 if (errNote) { errNote.textContent = ''; errNote.style.display = 'none'; }
                 renderQuickAlertFallbacks(true);
+                fetchNearbyPoliceForSOS();
 
                 sosSeconds = 0;
                 document.getElementById('sosTimer').textContent = '00:00';
@@ -1115,7 +1140,7 @@
                 startContinuousLocation();
                 startAudioRecording();
                 try {
-                    const res = await fetch(`${API_BASE}/api/trigger-sos`, {
+                    await fetch(`${API_BASE}/api/trigger-sos`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -1125,43 +1150,8 @@
                             profile: getProfile()
                         })
                     });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const calls = Array.isArray(data.calls) ? data.calls : [];
-                        const sms = Array.isArray(data.sms) ? data.sms : [];
-                        const callsOk = calls.filter(c => c.status === 'called').length;
-                        const callsFail = calls.filter(c => c.status === 'failed');
-                        const smsOk = sms.filter(s => s.status === 'sent').length;
-
-                        if (callsOk > 0 && callsFail.length === 0) {
-                            setChecklist('chkPolice', '✓', true);
-                            setChecklist('chkContacts', '✓', true);
-                        } else if (callsOk > 0) {
-                            setChecklist('chkPolice', '✓', true);
-                            setChecklist('chkContacts', `${callsOk}/${calls.length} called`, true);
-                        } else {
-                            setChecklist('chkPolice', smsOk > 0 ? 'SMS only' : 'Failed', smsOk > 0);
-                            setChecklist('chkContacts', smsOk > 0 ? 'SMS only' : 'Failed', smsOk > 0);
-                        }
-
-                        if (callsFail.length > 0 && errNote) {
-                            errNote.textContent = 'Alert note: ' + (callsFail[0].error || 'Call failed');
-                            errNote.style.display = 'block';
-                            renderQuickAlertFallbacks(true);
-                        }
-                        if (currentLat !== null) setChecklist('chkLocation', '✓', true);
-                    } else {
-                        setChecklist('chkPolice', 'Failed', false);
-                        setChecklist('chkContacts', 'Failed', false);
-                        if (errNote && data.error) { errNote.textContent = data.error; errNote.style.display = 'block'; }
-                        renderQuickAlertFallbacks(true);
-                    }
-                } catch (e) {
-                    setChecklist('chkPolice', 'Offline', false);
-                    setChecklist('chkContacts', 'Offline', false);
-                    if (errNote) { errNote.textContent = 'Could not reach backend.'; errNote.style.display = 'block'; }
-                    renderQuickAlertFallbacks(true);
-                }
+                    if (currentLat !== null) setChecklist('chkLocation', '✓', true);
+                } catch (e) {}
             }
             async function cancelOrEndSOS(wasSafeEnd) {
                 sosActive = false;
