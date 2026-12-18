@@ -981,7 +981,22 @@
                     <div class="list-stack" id="setupContactsList"></div>
                 </div>
 
-                <!-- 3. Quick Permissions Card (Non-blocking) -->
+                <!-- 3. Safety PINs Card (Optional) -->
+                <div class="glass-card setup-card">
+                    <div class="setup-card-top">
+                        <div>
+                            <div class="setup-card-title">3. Safety PINs (Optional)</div>
+                            <div class="setup-card-desc">Require a 4-digit PIN to cancel SOS; Duress PIN fakes cancel silently</div>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                        <input type="password" inputmode="numeric" maxlength="4" class="field" id="setupPinReal" placeholder="Real PIN">
+                        <input type="password" inputmode="numeric" maxlength="4" class="field" id="setupPinDuress" placeholder="Duress PIN">
+                    </div>
+                    <div class="setup-msg" id="msgSetupPins"></div>
+                </div>
+
+                <!-- 4. Quick Permissions Card (Non-blocking) -->
                 <div class="glass-card setup-card">
                     <div class="setup-card-top">
                         <div>
@@ -1092,7 +1107,7 @@
             <div id="sosCountdownView" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
                 <div class="sos-active-pill"><span class="sos-dot"></span>Sending Alert</div>
                 <div class="countdown-num" id="countdownNum">3</div>
-                <p style="color:var(--mocha-soft); margin-bottom:2rem;">Notifying police &amp; emergency contacts...</p>
+                <p style="color:var(--muted); margin-bottom:2rem;">Notifying police &amp; emergency contacts...</p>
                 <button class="btn btn-mocha btn-full" id="btnCancelCountdown" style="min-height:54px;">Cancel</button>
             </div>
 
@@ -1115,7 +1130,7 @@
                     <div class="sos-check-row"><span>Contacts called</span><span class="check-mark" id="chkContacts">Pending</span></div>
                     <div class="sos-check-row"><span>Location sent</span><span class="check-mark" id="chkLocation">Pending</span></div>
                     <div class="sos-check-row"><span>Recording</span><span class="check-mark" id="chkRecording">Pending</span></div>
-                    <div class="item-meta" id="liveLocationStatus" style="padding-top:0.35rem; border-top:1px solid var(--mocha-line);">Live GPS: waiting for fix...</div>
+                    <div class="item-meta" id="liveLocationStatus" style="padding-top:0.35rem; border-top:1px solid var(--glass-border);">Live GPS: waiting for fix...</div>
                     <button class="btn btn-outline btn-full" id="btnCopyLiveLocation" style="margin-top:0.25rem;">Copy Live Location</button>
                     <div class="setup-msg" id="sosErrorNote" style="margin-top:0.25rem;"></div>
                 </div>
@@ -1628,7 +1643,7 @@
                 renderSettingsContacts();
             });
 
-            document.getElementById('btnSetupContinue')?.addEventListener('click', () => {
+            document.getElementById('btnSetupContinue')?.addEventListener('click', async () => {
                 const pName = document.getElementById('setupProfileName')?.value.trim() || '';
                 const pPhone = document.getElementById('setupProfilePhone')?.value.trim() || '';
                 const profMsg = document.getElementById('msgProfile');
@@ -1642,6 +1657,27 @@
                 }
                 if (profMsg) { profMsg.textContent = ''; profMsg.className = 'setup-msg'; }
                 saveProfile({ name: pName, phone: pPhone });
+
+                // Optional Safety PINs during first-time setup
+                const sReal = document.getElementById('setupPinReal')?.value.trim() || '';
+                const sDuress = document.getElementById('setupPinDuress')?.value.trim() || '';
+                const pinMsg = document.getElementById('msgSetupPins');
+                if (sReal || sDuress) {
+                    if (!/^\d{4}$/.test(sReal) || !/^\d{4}$/.test(sDuress)) {
+                        if (pinMsg) { pinMsg.textContent = 'Both PINs must be 4 digits (or leave both blank).'; pinMsg.className = 'setup-msg show'; }
+                        return;
+                    }
+                    if (sReal === sDuress) {
+                        if (pinMsg) { pinMsg.textContent = 'Real PIN and Duress PIN must be different.'; pinMsg.className = 'setup-msg show'; }
+                        return;
+                    }
+                    if (window.crypto?.subtle) {
+                        const [rHash, dHash] = await Promise.all([hashPin(sReal), hashPin(sDuress)]);
+                        persistSet('safeher_pin_real', rHash);
+                        persistSet('safeher_pin_duress', dHash);
+                    }
+                }
+                if (pinMsg) { pinMsg.textContent = ''; pinMsg.className = 'setup-msg'; }
 
                 // Auto-save contact if user typed one without clicking "+ Add Emergency Contact"
                 const nameEl = document.getElementById('setupContactName');
@@ -1950,7 +1986,7 @@
                     if (!dial) return '';
                     const waDigits = dial.replace(/\D/g, '');
                     return `
-                        <div style="padding-top:0.5rem; border-top:1px solid var(--mocha-line);">
+                        <div style="padding-top:0.5rem; border-top:1px solid var(--glass-border);">
                             <div class="item-title" style="margin-bottom:0.45rem;">${escapeHtml(c.name)} (${escapeHtml(dial)})</div>
                             <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;">
                                 <a class="btn btn-terra" style="padding:0.5rem; font-size:0.82rem;" href="tel:${escapeHtml(dial)}">Call</a>
@@ -1964,7 +2000,7 @@
                     box.style.display = 'none';
                     return;
                 }
-                box.innerHTML = `<div class="item-meta" style="font-weight:700; color:var(--mocha);">Direct 1-tap alert (No verification needed):</div>${rows}`;
+                box.innerHTML = `<div class="item-meta" style="font-weight:700; color:var(--text);">Direct 1-tap alert (Call / SMS / WhatsApp):</div>${rows}`;
                 box.style.display = 'flex';
             }
 
@@ -2012,7 +2048,7 @@
                 setChecklist('chkRecording', 'Starting...', false);
                 const errNote = document.getElementById('sosErrorNote');
                 if (errNote) { errNote.textContent = ''; errNote.className = 'setup-msg'; }
-                renderQuickAlertFallbacks(false);
+                renderQuickAlertFallbacks(true);
 
                 sosSeconds = 0;
                 document.getElementById('sosTimer').textContent = '00:00';
