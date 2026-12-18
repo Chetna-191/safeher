@@ -157,6 +157,11 @@
         }
         .field::placeholder { color: var(--muted); opacity: 0.85; }
         .field:focus { border-color: var(--lavender); box-shadow: 0 0 0 3px rgba(150, 129, 217, 0.28); }
+        .phone-wrap { display: flex; align-items: center; width: 100%; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--glass-border); background: rgba(8, 38, 116, 0.48); overflow: hidden; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .phone-wrap:focus-within { border-color: var(--lavender); box-shadow: 0 0 0 3px rgba(150, 129, 217, 0.28); }
+        .phone-prefix { padding: 0 0.75rem 0 0.95rem; font-weight: 700; font-size: 0.95rem; color: var(--lavender); border-right: 1px solid var(--glass-border); user-select: none; white-space: nowrap; }
+        .phone-wrap .field { border: none; background: transparent; box-shadow: none; border-radius: 0; min-height: 46px; }
+        .phone-wrap .field:focus { box-shadow: none; }
 
         .app-shell { max-width: 520px; margin: 0 auto; min-height: 100dvh; position: relative; z-index: 1; }
 
@@ -590,7 +595,7 @@
                 <p class="item-meta">Your name &amp; phone are shared in SOS calls and messages.</p>
                 <div class="contact-inputs">
                     <input type="text" class="field" id="sheetProfileName" placeholder="Your name" maxlength="60">
-                    <input type="tel" class="field" id="sheetProfilePhone" placeholder="Your phone" maxlength="24">
+                    <div class="phone-wrap"><span class="phone-prefix">+91</span><input type="tel" class="field" id="sheetProfilePhone" inputmode="numeric" placeholder="10-digit phone" maxlength="15"></div>
                     <button class="btn btn-mocha btn-full" id="btnSaveSheetProfile">Save Profile</button>
                 </div>
             </div>
@@ -607,7 +612,7 @@
                 <div class="glass-card item-card">
                     <div class="contact-inputs">
                         <input type="text" class="field" id="sheetContactName" placeholder="Contact name" maxlength="40">
-                        <input type="tel" class="field" id="sheetContactPhone" placeholder="Phone number" maxlength="24">
+                        <div class="phone-wrap"><span class="phone-prefix">+91</span><input type="tel" class="field" id="sheetContactPhone" inputmode="numeric" placeholder="10-digit phone" maxlength="15"></div>
                         <button class="btn btn-mocha btn-full" id="btnAddSheetContact">Add Contact</button>
                     </div>
                 </div>
@@ -787,6 +792,17 @@
                 } catch (e) {}
             }
 
+            function formatIndianPhone(raw) {
+                const cleaned = String(raw || '').replace(/[\s\-()]/g, '');
+                if (!cleaned) return '';
+                if (cleaned.startsWith('+')) return cleaned;
+                const digits = cleaned.replace(/\D/g, '');
+                if (!digits) return '';
+                if (digits.length === 11 && digits.startsWith('0')) return '+91' + digits.slice(1);
+                if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
+                return '+91' + digits;
+            }
+            function stripIndianPrefix(raw) { return String(raw || '').replace(/^\+91/, '').trim(); }
             function getTriggerWord() { return (localStorage.getItem('safeher_trigger_word') || 'help').trim().toLowerCase() || 'help'; }
             function getProfile() {
                 try {
@@ -975,6 +991,7 @@
             }
             async function startAudioRecording() {
                 if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return;
+                if (mediaRecorder && mediaRecorder.state === 'recording') return;
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     if (!sosActive && !inDuressMode) { stream.getTracks().forEach(t => t.stop()); return; }
@@ -1171,7 +1188,8 @@
                 if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
                 closeStealthMode();
                 if (window.location.search.includes('sos=1') && window.history?.replaceState) window.history.replaceState({}, '', window.location.pathname);
-                if (wasCountdown) { startContinuousLocation(); startAudioRecording(); }
+                if (wasCountdown) { startContinuousLocation(); }
+                if (!mediaRecorder || mediaRecorder.state !== 'recording') { startAudioRecording(); }
                 fetch(`${API_BASE}/api/trigger-sos`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1388,13 +1406,13 @@
                 const prof = getProfile();
                 const spName = document.getElementById('sheetProfileName'), spPhone = document.getElementById('sheetProfilePhone');
                 if (spName) spName.value = prof.name;
-                if (spPhone) spPhone.value = prof.phone;
+                if (spPhone) spPhone.value = stripIndianPrefix(prof.phone);
                 renderSettingsContacts();
                 settingsSheet.classList.add('open');
             });
             document.getElementById('btnSaveSheetProfile')?.addEventListener('click', () => {
                 const name = document.getElementById('sheetProfileName')?.value.trim() || '';
-                const phone = document.getElementById('sheetProfilePhone')?.value.trim() || '';
+                const phone = formatIndianPhone(document.getElementById('sheetProfilePhone')?.value.trim() || '');
                 saveProfile({ name, phone });
                 showToast('Profile saved');
             });
@@ -1409,7 +1427,7 @@
             });
             document.getElementById('btnAddSheetContact')?.addEventListener('click', () => {
                 const nameEl = document.getElementById('sheetContactName'), phoneEl = document.getElementById('sheetContactPhone');
-                const name = nameEl.value.trim(), phone = phoneEl.value.trim();
+                const name = nameEl.value.trim(), phone = formatIndianPhone(phoneEl.value.trim());
                 if (!name || !phone) { showToast('Enter contact name and phone'); return; }
                 const list = getContacts(); list.push({ name, phone }); saveContacts(list);
                 nameEl.value = ''; phoneEl.value = '';

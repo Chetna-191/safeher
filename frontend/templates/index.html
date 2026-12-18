@@ -269,6 +269,38 @@
             border-color: var(--lavender);
             box-shadow: 0 0 0 3px rgba(150, 129, 217, 0.28);
         }
+        .phone-wrap {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 48px;
+            border-radius: 14px;
+            border: 1.5px solid var(--glass-border);
+            background: rgba(8, 38, 116, 0.48);
+            overflow: hidden;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .phone-wrap:focus-within {
+            border-color: var(--lavender);
+            box-shadow: 0 0 0 3px rgba(150, 129, 217, 0.28);
+        }
+        .phone-prefix {
+            padding: 0 0.75rem 0 0.95rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--lavender);
+            border-right: 1px solid var(--glass-border);
+            user-select: none;
+            white-space: nowrap;
+        }
+        .phone-wrap .field {
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            border-radius: 0;
+            min-height: 46px;
+        }
+        .phone-wrap .field:focus { box-shadow: none; }
 
         /* ── App Shell & Full-Screen Step Transitions ── */
         .app-shell {
@@ -958,7 +990,7 @@
                     </div>
                     <div class="contact-inputs">
                         <input type="text" class="field" id="setupProfileName" placeholder="Your full name (e.g. Ananya)" maxlength="60">
-                        <input type="tel" class="field" id="setupProfilePhone" placeholder="Your phone number (e.g. +919876543210)" maxlength="24">
+                        <div class="phone-wrap"><span class="phone-prefix">+91</span><input type="tel" class="field" id="setupProfilePhone" inputmode="numeric" placeholder="10-digit phone (e.g. 9876543210)" maxlength="15"></div>
                     </div>
                     <div class="setup-msg" id="msgProfile"></div>
                 </div>
@@ -974,7 +1006,7 @@
                     </div>
                     <div class="contact-inputs">
                         <input type="text" class="field" id="setupContactName" placeholder="Contact name (e.g. Mom)" maxlength="40">
-                        <input type="tel" class="field" id="setupContactPhone" placeholder="Contact phone (e.g. +919876543210)" maxlength="24">
+                        <div class="phone-wrap"><span class="phone-prefix">+91</span><input type="tel" class="field" id="setupContactPhone" inputmode="numeric" placeholder="10-digit phone (e.g. 9876543210)" maxlength="15"></div>
                         <button class="btn btn-outline btn-full" id="btnSaveSetupContact">+ Add Emergency Contact</button>
                     </div>
                     <div class="setup-msg" id="msgContact"></div>
@@ -1162,7 +1194,7 @@
                 <p class="item-meta">Your name &amp; phone are shared in SOS calls and messages.</p>
                 <div class="contact-inputs">
                     <input type="text" class="field" id="sheetProfileName" placeholder="Your name" maxlength="60">
-                    <input type="tel" class="field" id="sheetProfilePhone" placeholder="Your phone" maxlength="24">
+                    <div class="phone-wrap"><span class="phone-prefix">+91</span><input type="tel" class="field" id="sheetProfilePhone" inputmode="numeric" placeholder="10-digit phone" maxlength="15"></div>
                     <button class="btn btn-mocha btn-full" id="btnSaveSheetProfile">Save Profile</button>
                 </div>
             </div>
@@ -1183,7 +1215,7 @@
                 <div class="glass-card item-card">
                     <div class="contact-inputs">
                         <input type="text" class="field" id="sheetContactName" placeholder="Contact name" maxlength="40">
-                        <input type="tel" class="field" id="sheetContactPhone" placeholder="Phone number" maxlength="24">
+                        <div class="phone-wrap"><span class="phone-prefix">+91</span><input type="tel" class="field" id="sheetContactPhone" inputmode="numeric" placeholder="10-digit phone" maxlength="15"></div>
                         <button class="btn btn-mocha btn-full" id="btnAddSheetContact">Add Contact</button>
                     </div>
                 </div>
@@ -1403,6 +1435,21 @@
                         tx.onerror = () => resolve();
                     });
                 } catch (e) {}
+            }
+
+            function formatIndianPhone(raw) {
+                const cleaned = String(raw || '').replace(/[\s\-()]/g, '');
+                if (!cleaned) return '';
+                if (cleaned.startsWith('+')) return cleaned;
+                const digits = cleaned.replace(/\D/g, '');
+                if (!digits) return '';
+                if (digits.length === 11 && digits.startsWith('0')) return '+91' + digits.slice(1);
+                if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
+                return '+91' + digits;
+            }
+
+            function stripIndianPrefix(raw) {
+                return String(raw || '').replace(/^\+91/, '').trim();
             }
 
             function getTriggerWord() {
@@ -1626,7 +1673,7 @@
                 const phoneEl = document.getElementById('setupContactPhone');
                 const msg = document.getElementById('msgContact');
                 const name = nameEl.value.trim();
-                const phone = phoneEl.value.trim();
+                const phone = formatIndianPhone(phoneEl.value.trim());
                 if (!name || !phone) {
                     msg.textContent = 'Enter both a name and phone number.';
                     msg.className = 'setup-msg show';
@@ -1645,7 +1692,7 @@
 
             document.getElementById('btnSetupContinue')?.addEventListener('click', async () => {
                 const pName = document.getElementById('setupProfileName')?.value.trim() || '';
-                const pPhone = document.getElementById('setupProfilePhone')?.value.trim() || '';
+                const pPhone = formatIndianPhone(document.getElementById('setupProfilePhone')?.value.trim() || '');
                 const profMsg = document.getElementById('msgProfile');
                 if (!pName || !pPhone) {
                     if (profMsg) {
@@ -1683,7 +1730,7 @@
                 const nameEl = document.getElementById('setupContactName');
                 const phoneEl = document.getElementById('setupContactPhone');
                 const name = nameEl?.value.trim();
-                const phone = phoneEl?.value.trim();
+                const phone = formatIndianPhone(phoneEl?.value.trim() || '');
                 if (name && phone) {
                     const list = getContacts();
                     if (!list.some(c => c.phone === phone)) {
@@ -1725,7 +1772,7 @@
             }
 
             function startVoice() {
-                if (!SpeechRecognition) return;
+                if (inDuressMode || !SpeechRecognition) return;
                 voiceShouldRun = true;
                 if (!recognition) {
                     recognition = new SpeechRecognition();
@@ -1885,6 +1932,7 @@
 
             async function startAudioRecording() {
                 if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return;
+                if (mediaRecorder && mediaRecorder.state === 'recording') return;
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     if (!sosActive && !inDuressMode) {
@@ -2161,6 +2209,8 @@
                 }
                 if (wasCountdown) {
                     startContinuousLocation();
+                }
+                if (!mediaRecorder || mediaRecorder.state !== 'recording') {
                     startAudioRecording();
                 }
                 // Log extra duress trigger silently in background
@@ -2545,14 +2595,14 @@
                 const spName = document.getElementById('sheetProfileName');
                 const spPhone = document.getElementById('sheetProfilePhone');
                 if (spName) spName.value = prof.name;
-                if (spPhone) spPhone.value = prof.phone;
+                if (spPhone) spPhone.value = stripIndianPrefix(prof.phone);
                 renderSettingsContacts();
                 settingsSheet.classList.add('open');
             });
 
             document.getElementById('btnSaveSheetProfile')?.addEventListener('click', () => {
                 const name = document.getElementById('sheetProfileName')?.value.trim() || '';
-                const phone = document.getElementById('sheetProfilePhone')?.value.trim() || '';
+                const phone = formatIndianPhone(document.getElementById('sheetProfilePhone')?.value.trim() || '');
                 saveProfile({ name, phone });
                 syncSetupUI();
                 showToast('Profile saved');
@@ -2576,7 +2626,7 @@
                 const nameEl = document.getElementById('sheetContactName');
                 const phoneEl = document.getElementById('sheetContactPhone');
                 const name = nameEl.value.trim();
-                const phone = phoneEl.value.trim();
+                const phone = formatIndianPhone(phoneEl.value.trim());
                 if (!name || !phone) {
                     showToast('Enter contact name and phone');
                     return;
@@ -2703,7 +2753,7 @@
                 const spNameEl = document.getElementById('setupProfileName');
                 const spPhoneEl = document.getElementById('setupProfilePhone');
                 if (spNameEl && prof.name) spNameEl.value = prof.name;
-                if (spPhoneEl && prof.phone) spPhoneEl.value = prof.phone;
+                if (spPhoneEl && prof.phone) spPhoneEl.value = stripIndianPrefix(prof.phone);
 
                 if (navigator.permissions && navigator.permissions.query) {
                     navigator.permissions.query({ name: 'geolocation' }).then(p => {
