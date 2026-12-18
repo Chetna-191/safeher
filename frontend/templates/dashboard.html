@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SafeHer — Dashboard</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#E9D94A">
+    <meta name="theme-color" content="#082674">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,17 +13,19 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <style>
-        /* ── Core Palette & Tokens ── */
+        /* ── Core Palette & Tokens (Night Lily Pond) ── */
         :root {
-            --cream: #FAF6E8;
-            --mocha: #6B4F3F;
-            --mocha-soft: rgba(107, 79, 63, 0.72);
-            --mocha-line: rgba(107, 79, 63, 0.14);
-            --yellow: #E9D94A;
-            --terracotta: #B5654A;
-            --sage: #6B8E6B;
-            --glass-bg: rgba(255, 255, 255, 0.58);
-            --glass-border: rgba(107, 79, 63, 0.14);
+            --lavender: #9681D9;
+            --violet: #463181;
+            --navy: #082674;
+            --royal: #3365CA;
+            --teal: #2C7B91;
+            --deep: #0F4456;
+            --lotus: #E86AA6;
+            --text: #F3EEFF;
+            --muted: #B9AEE0;
+            --glass-bg: rgba(70, 49, 129, 0.35);
+            --glass-border: rgba(150, 129, 217, 0.35);
             --font-head: 'Playfair Display', Georgia, serif;
             --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --radius: 20px;
@@ -33,24 +35,74 @@
 
         html, body {
             min-height: 100%;
-            background: var(--cream);
-            color: var(--mocha);
+            background: var(--navy);
+            color: var(--text);
             font-family: var(--font-body);
             line-height: 1.5;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3 { font-family: var(--font-head); font-weight: 700; color: var(--mocha); }
+        h1, h2, h3 { font-family: var(--font-head); font-weight: 700; color: var(--text); }
         button, input, a { font-family: var(--font-body); }
+
+        /* ── Night-Time Lily Pond & Galaxy Background ── */
+        .night-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+            background: linear-gradient(180deg, var(--violet) 0%, var(--navy) 55%, var(--deep) 100%);
+        }
+        .bg-stars { position: absolute; top: 0; left: 0; right: 0; height: 55%; }
+        .star-dot {
+            position: absolute; border-radius: 50%; background: var(--text);
+            animation: starTwinkle var(--dur, 4.5s) ease-in-out infinite alternate;
+            will-change: opacity;
+        }
+        @keyframes starTwinkle {
+            from { opacity: var(--min-op, 0.25); transform: scale(0.85); }
+            to { opacity: var(--max-op, 0.95); transform: scale(1.15); }
+        }
+        .nebula-blob { position: absolute; border-radius: 50%; filter: blur(65px); opacity: 0.35; will-change: transform; }
+        .nebula-1 { width: 340px; height: 340px; top: -60px; left: -80px; background: radial-gradient(circle, var(--lavender), transparent 70%); animation: nebulaDrift 26s ease-in-out infinite alternate; }
+        .nebula-2 { width: 300px; height: 300px; top: 12%; right: -70px; background: radial-gradient(circle, var(--lotus), transparent 70%); animation: nebulaDrift 32s ease-in-out infinite alternate-reverse; }
+        .nebula-3 { width: 360px; height: 360px; top: 28%; left: 25%; background: radial-gradient(circle, var(--royal), transparent 70%); animation: nebulaDrift 28s ease-in-out infinite alternate; }
+        @keyframes nebulaDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(24px, -18px) scale(1.08); } }
+        .willow-left, .willow-right { position: absolute; top: -10px; width: 145px; height: 62%; opacity: 0.72; transform-origin: top center; will-change: transform; }
+        .willow-left { left: -18px; animation: willowSway 10s ease-in-out infinite alternate; }
+        .willow-right { right: -18px; transform: scaleX(-1); animation: willowSwayRight 11.5s ease-in-out infinite alternate; }
+        @keyframes willowSway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+        @keyframes willowSwayRight { from { transform: scaleX(-1) rotate(-1.6deg); } to { transform: scaleX(-1) rotate(1.6deg); } }
+        .pond-water {
+            position: absolute; left: 0; right: 0; bottom: 0; height: 20vh; min-height: 115px;
+            background: linear-gradient(180deg, rgba(15, 68, 86, 0) 0%, rgba(15, 68, 86, 0.78) 38%, #072937 100%);
+        }
+        .pond-water::before {
+            content: ''; position: absolute; inset: 28% 0 0;
+            background: repeating-linear-gradient(180deg, rgba(150, 129, 217, 0.08) 0px, rgba(44, 123, 145, 0.14) 3px, transparent 8px, transparent 18px);
+            animation: waterShimmer 6s ease-in-out infinite alternate;
+        }
+        @keyframes waterShimmer { from { opacity: 0.45; transform: translateX(-8px); } to { opacity: 0.85; transform: translateX(8px); } }
+        .lily-pad { position: absolute; bottom: 18px; animation: lilyBob var(--bob, 5.5s) ease-in-out infinite alternate; will-change: transform; }
+        @keyframes lilyBob { from { transform: translateY(0px); } to { transform: translateY(-6px); } }
+        .bg-fireflies { position: absolute; inset: 0; }
+        .firefly {
+            position: absolute; width: 4px; height: 4px; border-radius: 50%;
+            background: #dcff7d; box-shadow: 0 0 8px 2px rgba(220, 255, 125, 0.75);
+            animation: fireflyFloat var(--fdur, 7s) ease-in-out infinite; will-change: transform, opacity;
+        }
+        @keyframes fireflyFloat {
+            0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+            25% { opacity: 0.9; }
+            60% { transform: translate(var(--fx, 18px), var(--fy, -46px)) scale(1.1); opacity: 0.85; }
+            100% { transform: translate(calc(var(--fx, 18px) * -0.5), calc(var(--fy, -46px) * 1.5)) scale(0.6); opacity: 0; }
+        }
 
         .glass-card {
             background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
             border-radius: var(--radius);
-            box-shadow: 0 8px 24px rgba(107, 79, 63, 0.06);
+            box-shadow: 0 8px 32px rgba(8, 38, 116, 0.45), 0 0 18px rgba(150, 129, 217, 0.14);
         }
 
         .btn {
@@ -61,19 +113,19 @@
             min-height: 48px;
             min-width: 48px;
             padding: 0.85rem 1.5rem;
-            border-radius: 14px;
+            border-radius: 999px;
             border: none;
             font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            transition: transform 0.18s ease, opacity 0.2s ease, background-color 0.2s ease;
+            transition: transform 0.18s ease, opacity 0.2s ease, box-shadow 0.2s ease;
         }
         .btn:active { transform: scale(0.97); }
-        .btn-mocha { background: var(--mocha); color: var(--cream); }
-        .btn-outline { background: transparent; color: var(--mocha); border: 1.5px solid var(--mocha-line); }
-        .btn-sage { background: var(--sage); color: var(--cream); }
-        .btn-terra { background: var(--terracotta); color: var(--cream); }
+        .btn-mocha { background: linear-gradient(135deg, var(--royal), var(--lavender)); color: var(--text); box-shadow: 0 6px 20px rgba(51, 101, 202, 0.38); }
+        .btn-outline { background: rgba(70, 49, 129, 0.28); color: var(--text); border: 1.5px solid rgba(150, 129, 217, 0.45); }
+        .btn-sage { background: linear-gradient(135deg, var(--teal), #3a9ab5); color: var(--text); }
+        .btn-terra { background: linear-gradient(135deg, var(--lotus), #b44b8f); color: var(--text); box-shadow: 0 6px 20px rgba(232, 106, 166, 0.35); }
         .btn-full { width: 100%; }
 
         .icon-btn {
@@ -82,27 +134,31 @@
             justify-content: center;
             min-width: 48px;
             min-height: 48px;
-            border-radius: 14px;
-            border: 1px solid var(--mocha-line);
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
             background: var(--glass-bg);
-            color: var(--mocha);
+            color: var(--text);
             cursor: pointer;
+            transition: border-color 0.2s ease;
         }
+        .icon-btn:hover { border-color: var(--lavender); }
 
         .field {
             width: 100%;
             min-height: 48px;
             padding: 0.75rem 1rem;
-            border-radius: 12px;
-            border: 1.5px solid var(--mocha-line);
-            background: rgba(255, 255, 255, 0.75);
-            color: var(--mocha);
+            border-radius: 14px;
+            border: 1.5px solid var(--glass-border);
+            background: rgba(8, 38, 116, 0.48);
+            color: var(--text);
             font-size: 0.95rem;
             outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .field:focus { border-color: var(--mocha); }
+        .field::placeholder { color: var(--muted); opacity: 0.85; }
+        .field:focus { border-color: var(--lavender); box-shadow: 0 0 0 3px rgba(150, 129, 217, 0.28); }
 
-        .app-shell { max-width: 520px; margin: 0 auto; min-height: 100dvh; position: relative; }
+        .app-shell { max-width: 520px; margin: 0 auto; min-height: 100dvh; position: relative; z-index: 1; }
 
         .step-screen { display: none; min-height: 100dvh; padding: 1rem 1.25rem 5.5rem; flex-direction: column; }
         .step-screen.active { display: flex; animation: fadeIn 0.25s ease; }
@@ -117,9 +173,9 @@
             align-items: center;
             gap: 0.45rem;
             text-decoration: none;
-            color: var(--mocha);
+            color: var(--text);
         }
-        .brand-mark { width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); display: inline-block; }
+        .brand-mark { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, var(--lotus), var(--lavender)); box-shadow: 0 0 10px var(--lotus); display: inline-block; }
 
         .tab-panel { display: none; flex: 1; flex-direction: column; }
         .tab-panel.active { display: flex; animation: fadeIn 0.25s ease; }
@@ -137,40 +193,41 @@
         .sos-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
         .sos-ring {
             position: absolute;
-            width: 210px;
-            height: 210px;
+            width: 214px;
+            height: 214px;
             border-radius: 50%;
-            border: 2px solid rgba(233, 217, 74, 0.55);
+            border: 2px solid rgba(232, 106, 166, 0.55);
+            box-shadow: 0 0 18px rgba(232, 106, 166, 0.28);
             animation: sosPulse 2.4s ease-out infinite;
             pointer-events: none;
         }
-        .sos-ring.r2 { animation-delay: 1.2s; }
+        .sos-ring.r2 { animation-delay: 1.2s; border-color: rgba(150, 129, 217, 0.5); }
         @keyframes sosPulse {
-            0% { transform: scale(0.85); opacity: 0.7; }
-            100% { transform: scale(1.25); opacity: 0; }
+            0% { transform: scale(0.85); opacity: 0.78; }
+            100% { transform: scale(1.28); opacity: 0; }
         }
         .sos-btn {
             position: relative;
             z-index: 2;
-            width: 180px;
-            height: 180px;
+            width: 184px;
+            height: 184px;
             border-radius: 50%;
-            border: none;
-            background: var(--yellow);
-            color: var(--mocha);
+            border: 2px solid rgba(243, 238, 255, 0.32);
+            background: radial-gradient(circle at 35% 30%, #ff8fc4 0%, var(--lotus) 45%, var(--violet) 100%);
+            color: var(--text);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 14px 36px rgba(233, 217, 74, 0.45);
-            transition: transform 0.18s ease;
+            box-shadow: 0 0 42px rgba(232, 106, 166, 0.55), 0 0 80px rgba(150, 129, 217, 0.28);
+            transition: transform 0.18s ease, box-shadow 0.2s ease;
         }
         .sos-btn:active { transform: scale(0.95); }
-        .sos-btn-main { font-family: var(--font-head); font-size: 2.3rem; font-weight: 700; line-height: 1; }
-        .sos-btn-sub { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.35rem; }
+        .sos-btn-main { font-family: var(--font-head); font-size: 2.3rem; font-weight: 700; line-height: 1; text-shadow: 0 2px 10px rgba(8, 38, 116, 0.45); }
+        .sos-btn-sub { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.35rem; color: var(--text); }
 
-        .trigger-hint { font-size: 0.86rem; color: var(--mocha-soft); min-height: 1.4em; }
+        .trigger-hint { font-size: 0.86rem; color: var(--muted); min-height: 1.4em; }
         .status-line {
             padding: 0.7rem 1.1rem;
             font-size: 0.84rem;
@@ -181,17 +238,18 @@
             justify-content: center;
             gap: 0.75rem;
         }
-        .status-ok { color: var(--sage); }
-        .status-bad { color: var(--terracotta); }
+        .status-ok { color: #7ad7eb; }
+        .status-bad { color: var(--lotus); }
 
         .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
         .panel-head h2 { font-size: 1.5rem; }
-        #map { width: 100%; height: 300px; border-radius: var(--radius); border: 1px solid var(--mocha-line); overflow: hidden; margin-bottom: 1rem; }
+        #map { width: 100%; height: 300px; border-radius: var(--radius); border: 1px solid var(--glass-border); overflow: hidden; margin-bottom: 1rem; background: var(--navy); }
+        #map .leaflet-tile-pane { filter: invert(100%) hue-rotate(195deg) brightness(0.88) contrast(1.05) saturate(1.15); }
         .list-stack { display: flex; flex-direction: column; gap: 0.75rem; }
         .item-card { padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
         .item-card-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-        .item-title { font-weight: 700; font-size: 0.95rem; word-break: break-word; }
-        .item-meta { font-size: 0.82rem; color: var(--mocha-soft); }
+        .item-title { font-weight: 700; font-size: 0.95rem; word-break: break-word; color: var(--text); }
+        .item-meta { font-size: 0.82rem; color: var(--muted); }
 
         .bottom-nav {
             position: fixed;
@@ -200,9 +258,10 @@
             transform: translateX(-50%);
             width: 100%;
             max-width: 520px;
-            background: rgba(250, 246, 232, 0.94);
-            backdrop-filter: blur(12px);
-            border-top: 1px solid var(--mocha-line);
+            background: rgba(8, 38, 116, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--glass-border);
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             padding: 0.35rem 0.5rem;
@@ -217,13 +276,14 @@
             min-height: 50px;
             border: none;
             background: transparent;
-            color: var(--mocha-soft);
+            color: var(--muted);
             font-size: 0.75rem;
             font-weight: 600;
-            border-radius: 12px;
+            border-radius: 14px;
             cursor: pointer;
+            transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .nav-tab.active { color: var(--mocha); background: rgba(233, 217, 74, 0.28); }
+        .nav-tab.active { color: var(--text); background: rgba(150, 129, 217, 0.26); box-shadow: 0 0 14px rgba(150, 129, 217, 0.3); }
 
         .step-sos { justify-content: space-between; text-align: center; padding: 2rem 1.25rem; }
         .sos-active-pill {
@@ -232,32 +292,35 @@
             gap: 0.45rem;
             padding: 0.45rem 1rem;
             border-radius: 999px;
-            background: rgba(181, 101, 74, 0.14);
-            color: var(--terracotta);
+            background: rgba(232, 106, 166, 0.2);
+            border: 1px solid rgba(232, 106, 166, 0.45);
+            color: var(--text);
             font-size: 0.8rem;
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             margin: 0 auto;
+            box-shadow: 0 0 18px rgba(232, 106, 166, 0.35);
         }
-        .sos-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); }
-        .countdown-num { font-family: var(--font-head); font-size: 5.5rem; font-weight: 700; color: var(--terracotta); line-height: 1; margin: 1.5rem 0; }
-        .sos-timer { font-family: var(--font-head); font-size: 2.5rem; font-weight: 700; color: var(--terracotta); margin: 0.35rem 0 1rem; }
+        .sos-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lotus); box-shadow: 0 0 8px var(--lotus); }
+        .countdown-num { font-family: var(--font-head); font-size: 5.5rem; font-weight: 700; color: var(--lotus); text-shadow: 0 0 28px rgba(232, 106, 166, 0.65); line-height: 1; margin: 1.5rem 0; }
+        .sos-timer { font-family: var(--font-head); font-size: 2.5rem; font-weight: 700; color: var(--lotus); text-shadow: 0 0 18px rgba(232, 106, 166, 0.55); margin: 0.35rem 0 1rem; }
         .waveform { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; margin-bottom: 1.25rem; }
-        .wave-bar { width: 4px; height: 10px; border-radius: 4px; background: var(--terracotta); animation: wave 0.9s ease-in-out infinite alternate; }
+        .wave-bar { width: 4px; height: 10px; border-radius: 4px; background: linear-gradient(180deg, var(--lotus), var(--lavender)); animation: wave 0.9s ease-in-out infinite alternate; }
         .wave-bar:nth-child(2n) { animation-delay: 0.2s; }
         .wave-bar:nth-child(3n) { animation-delay: 0.4s; }
         @keyframes wave { from { height: 8px; opacity: 0.45; } to { height: 28px; opacity: 1; } }
         .sos-checklist { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; text-align: left; margin-bottom: 1.5rem; }
-        .sos-check-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.95rem; font-weight: 500; }
-        .check-mark { color: var(--mocha-soft); font-weight: 700; }
-        .check-mark.done { color: var(--sage); }
+        .sos-check-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.95rem; font-weight: 500; color: var(--text); }
+        .check-mark { color: var(--muted); font-weight: 700; }
+        .check-mark.done { color: #7ad7eb; }
 
         .sheet-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(107, 79, 63, 0.28);
-            backdrop-filter: blur(4px);
+            background: rgba(8, 38, 116, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             display: none;
             align-items: flex-end;
             justify-content: center;
@@ -269,10 +332,10 @@
             max-width: 520px;
             max-height: 86dvh;
             overflow-y: auto;
-            background: var(--cream);
+            background: linear-gradient(180deg, rgba(70, 49, 129, 0.94), rgba(8, 38, 116, 0.97));
             border-top-left-radius: 24px;
             border-top-right-radius: 24px;
-            border-top: 1px solid var(--mocha-line);
+            border-top: 1px solid var(--glass-border);
             padding: 1.25rem 1.25rem 2rem;
             animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
         }
@@ -286,8 +349,10 @@
             top: 1rem;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--mocha);
-            color: var(--cream);
+            background: rgba(70, 49, 129, 0.95);
+            color: var(--text);
+            border: 1px solid var(--lavender);
+            box-shadow: 0 8px 24px rgba(8, 38, 116, 0.5);
             padding: 0.75rem 1.25rem;
             border-radius: 999px;
             font-size: 0.88rem;
@@ -312,10 +377,12 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
-            background: rgba(250, 246, 232, 0.96);
-            border: 1.5px solid var(--mocha-line);
+            background: rgba(70, 49, 129, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
             border-radius: 18px;
-            box-shadow: 0 12px 32px rgba(107, 79, 63, 0.16);
+            box-shadow: 0 12px 32px rgba(8, 38, 116, 0.5);
         }
         .install-banner.show { display: flex; animation: fadeIn 0.25s ease; }
 
@@ -343,34 +410,65 @@
         .calc-key.wide { grid-column: span 2; }
 
         .pin-backdrop {
-            position: fixed; inset: 0; z-index: 250; background: rgba(107, 79, 63, 0.35);
-            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            position: fixed; inset: 0; z-index: 250; background: rgba(8, 38, 116, 0.65);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             display: none; align-items: center; justify-content: center; padding: 1rem;
         }
         .pin-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
         .pin-box {
-            width: 100%; max-width: 340px; background: rgba(250, 246, 232, 0.96);
-            border: 1px solid var(--mocha-line); border-radius: 24px; padding: 1.5rem 1.25rem;
-            text-align: center; box-shadow: 0 16px 40px rgba(107, 79, 63, 0.18);
+            width: 100%; max-width: 340px; background: linear-gradient(180deg, rgba(70, 49, 129, 0.92), rgba(8, 38, 116, 0.95));
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 1.5rem 1.25rem;
+            text-align: center; box-shadow: 0 16px 40px rgba(8, 38, 116, 0.6);
         }
         .pin-dots { display: flex; justify-content: center; gap: 0.9rem; margin: 1rem 0 0.5rem; }
-        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--mocha); background: transparent; transition: background-color 0.15s ease; }
-        .pin-dot.filled { background: var(--mocha); }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--lavender); background: transparent; transition: background-color 0.15s ease; }
+        .pin-dot.filled { background: var(--lavender); box-shadow: 0 0 10px rgba(150, 129, 217, 0.65); }
         .pin-dots.shake { animation: pinShake 0.35s ease; }
         @keyframes pinShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-6px); } }
-        .pin-err { min-height: 1.3em; font-size: 0.85rem; color: var(--terracotta); font-weight: 600; margin-bottom: 0.75rem; }
+        .pin-err { min-height: 1.3em; font-size: 0.85rem; color: var(--lotus); font-weight: 600; margin-bottom: 0.75rem; }
         .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-        .pin-key { min-height: 52px; min-width: 48px; border-radius: 14px; border: 1px solid var(--mocha-line); background: rgba(255,255,255,0.75); color: var(--mocha); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+        .pin-key { min-height: 52px; min-width: 48px; border-radius: 14px; border: 1px solid var(--glass-border); background: rgba(70, 49, 129, 0.45); color: var(--text); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
         .pin-key:active { transform: scale(0.96); }
 
         @media (max-width: 360px) {
-            .sos-btn { width: 156px; height: 156px; }
-            .sos-ring { width: 184px; height: 184px; }
+            .sos-btn { width: 158px; height: 158px; }
+            .sos-ring { width: 186px; height: 186px; }
             .sos-btn-main { font-size: 2rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
+    <!-- Fixed Night-Time Lily Pond & Galaxy Background -->
+    <div class="night-bg" aria-hidden="true">
+        <div class="nebula-blob nebula-1"></div>
+        <div class="nebula-blob nebula-2"></div>
+        <div class="nebula-blob nebula-3"></div>
+        <div class="bg-stars" id="bgStars"></div>
+        <svg class="willow-left" viewBox="0 0 140 360" fill="none" preserveAspectRatio="none">
+            <path d="M0,0 C35,40 28,110 18,220 M16,0 C54,55 44,140 36,275 M34,0 C74,60 68,160 58,310 M52,0 C95,65 88,150 80,260 M72,0 C112,55 110,130 104,210" stroke="#082836" stroke-width="4" stroke-linecap="round"/>
+            <path d="M12,48 Q22,95 14,145 M34,70 Q46,125 32,185 M56,85 Q68,145 55,215 M78,72 Q90,125 78,175" stroke="#0F4456" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="willow-right" viewBox="0 0 140 360" fill="none" preserveAspectRatio="none">
+            <path d="M0,0 C35,40 28,110 18,220 M16,0 C54,55 44,140 36,275 M34,0 C74,60 68,160 58,310 M52,0 C95,65 88,150 80,260 M72,0 C112,55 110,130 104,210" stroke="#082836" stroke-width="4" stroke-linecap="round"/>
+            <path d="M12,48 Q22,95 14,145 M34,70 Q46,125 32,185 M56,85 Q68,145 55,215 M78,72 Q90,125 78,175" stroke="#0F4456" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="pond-water">
+            <svg class="lily-pad" style="left:6%; width:64px; --bob:5.2s;" viewBox="0 0 80 46"><ellipse cx="40" cy="32" rx="34" ry="10" fill="#0F4456"/><path d="M40,28 C30,12 18,16 26,28 C22,10 40,4 40,4 C40,4 58,10 54,28 C62,16 50,12 40,28 Z" fill="#E86AA6" opacity="0.88"/><path d="M40,28 C35,14 40,8 40,8 C40,8 45,14 40,28 Z" fill="#F3EEFF" opacity="0.85"/></svg>
+            <svg class="lily-pad" style="left:28%; bottom:8px; width:52px; --bob:6.4s;" viewBox="0 0 80 46"><ellipse cx="40" cy="32" rx="32" ry="9" fill="#0B3647"/><path d="M40,28 C32,14 22,18 28,28 C24,12 40,6 40,6 C40,6 56,12 52,28 C58,18 48,14 40,28 Z" fill="#9681D9" opacity="0.85"/></svg>
+            <svg class="lily-pad" style="right:26%; bottom:24px; width:58px; --bob:5.8s;" viewBox="0 0 80 46"><ellipse cx="40" cy="32" rx="34" ry="10" fill="#0F4456"/><path d="M40,28 C30,12 18,16 26,28 C22,10 40,4 40,4 C40,4 58,10 54,28 C62,16 50,12 40,28 Z" fill="#E86AA6" opacity="0.82"/></svg>
+            <svg class="lily-pad" style="right:7%; bottom:12px; width:68px; --bob:6.9s;" viewBox="0 0 80 46"><ellipse cx="40" cy="32" rx="35" ry="10" fill="#0B3647"/><path d="M40,28 C30,12 18,16 26,28 C22,10 40,4 40,4 C40,4 58,10 54,28 C62,16 50,12 40,28 Z" fill="#9681D9" opacity="0.9"/><path d="M40,28 C35,14 40,8 40,8 C40,8 45,14 40,28 Z" fill="#E86AA6" opacity="0.9"/></svg>
+        </div>
+        <div class="bg-fireflies" id="bgFireflies"></div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <div class="app-shell">
@@ -1213,7 +1311,7 @@
                     if (leafletMap) leafletMap.remove();
                     leafletMap = L.map('map').setView([lat, lng], 14);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: 'OpenStreetMap' }).addTo(leafletMap);
-                    L.circleMarker([lat, lng], { radius: 9, fillColor: '#E9D94A', color: '#6B4F3F', weight: 3, fillOpacity: 0.95 })
+                    L.circleMarker([lat, lng], { radius: 9, fillColor: '#E86AA6', color: '#F3EEFF', weight: 3, fillOpacity: 0.95 })
                         .addTo(leafletMap).bindPopup('<b>You are here</b>').openPopup();
 
                     const query = `[out:json][timeout:25];(node["amenity"="police"](around:5000,${lat},${lng});way["amenity"="police"](around:5000,${lat},${lng});relation["amenity"="police"](around:5000,${lat},${lng}););out center;`;
@@ -1228,7 +1326,7 @@
                         if (!stations.length) { listEl.innerHTML = '<p class="item-meta">No police stations found within 5 km.</p>'; return; }
                         listEl.innerHTML = stations.map(st => {
                             const safeName = escapeHtml(st.name);
-                            L.circleMarker([st.sLat, st.sLng], { radius: 8, fillColor: '#6B4F3F', color: '#FAF6E8', weight: 2, fillOpacity: 0.9 })
+                            L.circleMarker([st.sLat, st.sLng], { radius: 8, fillColor: '#9681D9', color: '#082674', weight: 2, fillOpacity: 0.9 })
                                 .addTo(leafletMap).bindPopup(`<b>${safeName}</b><br>${st.dist} km away`);
                             return `<div class="glass-card item-card"><div class="item-card-row"><div><div class="item-title">${safeName}</div><div class="item-meta">${st.dist} km away</div></div><a class="btn btn-mocha" href="https://maps.google.com/?q=${st.sLat},${st.sLng}" target="_blank" rel="noopener">Navigate</a></div></div>`;
                         }).join('');
@@ -1370,6 +1468,36 @@
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
             }
+            // ── Night Lily Pond Stars & Fireflies Generator ──
+            (function initNightPondBg() {
+                const starsEl = document.getElementById('bgStars');
+                const fliesEl = document.getElementById('bgFireflies');
+                const isNarrow = window.innerWidth < 768;
+                const starCount = isNarrow ? 45 : 90;
+                const flyCount = isNarrow ? 12 : 22;
+                if (starsEl) {
+                    const frag = document.createDocumentFragment();
+                    for (let i = 0; i < starCount; i++) {
+                        const s = document.createElement('span');
+                        s.className = 'star-dot';
+                        const sz = (1.2 + Math.random() * 2).toFixed(1);
+                        s.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;width:${sz}px;height:${sz}px;--dur:${(3 + Math.random() * 4).toFixed(1)}s;--min-op:${(0.15 + Math.random() * 0.25).toFixed(2)};--max-op:${(0.65 + Math.random() * 0.35).toFixed(2)};animation-delay:-${(Math.random() * 5).toFixed(1)}s;`;
+                        frag.appendChild(s);
+                    }
+                    starsEl.appendChild(frag);
+                }
+                if (fliesEl) {
+                    const frag = document.createDocumentFragment();
+                    for (let i = 0; i < flyCount; i++) {
+                        const f = document.createElement('span');
+                        f.className = 'firefly';
+                        f.style.cssText = `left:${(Math.random() * 96 + 2).toFixed(1)}%;top:${(42 + Math.random() * 52).toFixed(1)}%;--fdur:${(5.5 + Math.random() * 4.5).toFixed(1)}s;--fx:${((Math.random() - 0.5) * 44).toFixed(0)}px;--fy:-${(28 + Math.random() * 42).toFixed(0)}px;animation-delay:-${(Math.random() * 7).toFixed(1)}s;`;
+                        frag.appendChild(f);
+                    }
+                    fliesEl.appendChild(frag);
+                }
+            })();
+
             (async function initApp() {
                 await restorePersistedState();
                 locGranted = localStorage.getItem('safeher_location_permission') === 'granted';
