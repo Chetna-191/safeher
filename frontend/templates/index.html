@@ -251,6 +251,21 @@
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
         .icon-btn:hover { border-color: var(--lavender); }
+        .duress-dot-btn {
+            display: none;
+            width: 14px;
+            height: 14px;
+            min-width: 14px;
+            min-height: 14px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1.5px solid rgba(243, 238, 255, 0.45);
+            background: var(--lotus);
+            box-shadow: 0 0 10px rgba(232, 106, 166, 0.75);
+            cursor: pointer;
+            animation: sosPulse 2s ease-in-out infinite;
+        }
+        .duress-dot-btn.show { display: inline-block; }
 
         .field {
             width: 100%;
@@ -1062,9 +1077,12 @@
         <section class="step-screen step-main" id="step-home">
             <header class="top-bar">
                 <div class="top-bar-logo"><span class="brand-mark"></span>SafeHer</div>
-                <button class="icon-btn" id="btnOpenSettings" aria-label="Open Settings">
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <button class="duress-dot-btn" id="btnDuressReopen" type="button" aria-label="Background recording active" title="Recording active — tap to return"></button>
+                    <button class="icon-btn" id="btnOpenSettings" aria-label="Open Settings">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
-                </button>
+                    </button>
+                </div>
             </header>
 
             <!-- Tab: Home -->
@@ -2164,6 +2182,7 @@
             async function cancelOrEndSOS(wasSafeEnd) {
                 sosActive = false;
                 inDuressMode = false;
+                document.getElementById('btnDuressReopen')?.classList.remove('show');
                 stopContinuousLocation();
                 closeStealthMode();
                 if (window.location.search.includes('sos=1') && window.history?.replaceState) {
@@ -2201,11 +2220,21 @@
             function enterDuressCancel(wasSafeEnd) {
                 inDuressMode = true;
                 sosActive = false;
+                document.getElementById('btnDuressReopen')?.classList.add('show');
                 const wasCountdown = Boolean(countdownTimer);
                 if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
                 closeStealthMode();
                 if (window.location.search.includes('sos=1') && window.history?.replaceState) {
                     window.history.replaceState({}, '', window.location.pathname);
+                }
+                if (!sosElapsedTimer) {
+                    sosElapsedTimer = setInterval(() => {
+                        sosSeconds++;
+                        const m = String(Math.floor(sosSeconds / 60)).padStart(2, '0');
+                        const s = String(sosSeconds % 60).padStart(2, '0');
+                        const tEl = document.getElementById('sosTimer');
+                        if (tEl) tEl.textContent = `${m}:${s}`;
+                    }, 1000);
                 }
                 if (wasCountdown) {
                     startContinuousLocation();
@@ -2230,6 +2259,18 @@
                 initTriggers();
                 showToast(wasSafeEnd ? "You're safe — recording saved" : 'SOS cancelled');
             }
+
+            // Discreet dot lets the user reopen the active SOS/recording screen to end it with Real PIN
+            document.getElementById('btnDuressReopen')?.addEventListener('click', () => {
+                if (!inDuressMode) return;
+                sosActive = true;
+                document.getElementById('sosCountdownView').style.display = 'none';
+                document.getElementById('sosActiveView').style.display = 'flex';
+                setChecklist('chkRecording', mediaRecorder?.state === 'recording' ? '✓' : 'Starting...', mediaRecorder?.state === 'recording');
+                updateLiveLocationUI();
+                renderQuickAlertFallbacks(true);
+                showStep('sos');
+            });
 
             // PIN Keypad Modal state
             const pinModal = document.getElementById('pinModal');
