@@ -941,74 +941,71 @@
                 <span class="progress-dot"></span>
             </div>
             <div class="setup-header">
-                <h1>Quick Setup</h1>
-                <p>Allow location and microphone so SOS works immediately when needed.</p>
+                <div class="brand-logo" style="font-size:1.55rem; margin-bottom:0.35rem;"><span class="brand-mark"></span>SafeHer</div>
+                <h1>Create Your Profile</h1>
+                <p>Enter your details and emergency contacts once. Next time, the SOS screen opens directly.</p>
             </div>
 
             <div class="setup-cards">
-                <!-- Location Permission Card -->
+                <!-- 1. User Profile Card (First!) -->
+                <div class="glass-card setup-card">
+                    <div class="setup-card-top">
+                        <div>
+                            <div class="setup-card-title">1. Your Profile</div>
+                            <div class="setup-card-desc">Shared in SOS calls &amp; SMS so contacts know it's you</div>
+                        </div>
+                        <span class="done-badge" id="tickProfile" aria-label="Details saved">✓</span>
+                    </div>
+                    <div class="contact-inputs">
+                        <input type="text" class="field" id="setupProfileName" placeholder="Your full name (e.g. Ananya)" maxlength="60">
+                        <input type="tel" class="field" id="setupProfilePhone" placeholder="Your phone number (e.g. +919876543210)" maxlength="24">
+                    </div>
+                    <div class="setup-msg" id="msgProfile"></div>
+                </div>
+
+                <!-- 2. Emergency Contacts Card (Add multiple!) -->
+                <div class="glass-card setup-card">
+                    <div class="setup-card-top">
+                        <div>
+                            <div class="setup-card-title">2. Emergency Contacts</div>
+                            <div class="setup-card-desc">Add as many trusted numbers as you want</div>
+                        </div>
+                        <span class="done-badge" id="tickContact" aria-label="Contact saved">✓</span>
+                    </div>
+                    <div class="contact-inputs">
+                        <input type="text" class="field" id="setupContactName" placeholder="Contact name (e.g. Mom)" maxlength="40">
+                        <input type="tel" class="field" id="setupContactPhone" placeholder="Contact phone (e.g. +919876543210)" maxlength="24">
+                        <button class="btn btn-outline btn-full" id="btnSaveSetupContact">+ Add Emergency Contact</button>
+                    </div>
+                    <div class="setup-msg" id="msgContact"></div>
+                    <div class="list-stack" id="setupContactsList"></div>
+                </div>
+
+                <!-- 3. Quick Permissions Card (Non-blocking) -->
                 <div class="glass-card setup-card">
                     <div class="setup-card-top">
                         <div>
                             <div class="setup-card-title">Location</div>
-                            <div class="setup-card-desc">Share your live coordinates during SOS</div>
+                            <div class="setup-card-desc">Share live GPS during SOS</div>
                         </div>
                         <span class="done-badge" id="tickLoc" aria-label="Location allowed">✓</span>
                         <button class="btn btn-mocha" id="btnAllowLoc">Allow</button>
                     </div>
                     <div class="setup-msg" id="msgLoc"></div>
-                </div>
-
-                <!-- Microphone Permission Card -->
-                <div class="glass-card setup-card">
-                    <div class="setup-card-top">
+                    <div class="setup-card-top" style="padding-top:0.5rem; border-top:1px solid var(--glass-border);">
                         <div>
                             <div class="setup-card-title">Microphone</div>
-                            <div class="setup-card-desc">Record audio evidence and voice trigger</div>
+                            <div class="setup-card-desc">Record audio evidence &amp; voice SOS</div>
                         </div>
                         <span class="done-badge" id="tickMic" aria-label="Microphone allowed">✓</span>
                         <button class="btn btn-mocha" id="btnAllowMic">Allow</button>
                     </div>
                     <div class="setup-msg" id="msgMic"></div>
                 </div>
-
-                <!-- Emergency Contact Card -->
-                <div class="glass-card setup-card">
-                    <div class="setup-card-top">
-                        <div>
-                            <div class="setup-card-title">Emergency contact</div>
-                            <div class="setup-card-desc">Optional: add someone to notify</div>
-                        </div>
-                        <span class="done-badge" id="tickContact" aria-label="Contact saved">✓</span>
-                    </div>
-                    <div class="contact-inputs">
-                        <input type="text" class="field" id="setupContactName" placeholder="Name (e.g. Mom)" maxlength="40">
-                        <input type="tel" class="field" id="setupContactPhone" placeholder="Phone (e.g. +919876543210)" maxlength="24">
-                        <button class="btn btn-outline btn-full" id="btnSaveSetupContact">Save Contact</button>
-                    </div>
-                    <div class="setup-msg" id="msgContact"></div>
-                </div>
-
-                <!-- User Profile Card (Optional) -->
-                <div class="glass-card setup-card">
-                    <div class="setup-card-top">
-                        <div>
-                            <div class="setup-card-title">Your details</div>
-                            <div class="setup-card-desc">Optional: included in SOS alerts</div>
-                        </div>
-                        <span class="done-badge" id="tickProfile" aria-label="Details saved">✓</span>
-                    </div>
-                    <div class="contact-inputs">
-                        <input type="text" class="field" id="setupProfileName" placeholder="Your name (e.g. Ananya)" maxlength="60">
-                        <input type="tel" class="field" id="setupProfilePhone" placeholder="Your phone (e.g. +919876543210)" maxlength="24">
-                        <button class="btn btn-outline btn-full" id="btnSaveSetupProfile">Save Details</button>
-                    </div>
-                    <div class="setup-msg" id="msgProfile"></div>
-                </div>
             </div>
 
             <div class="setup-footer">
-                <button class="btn btn-mocha btn-full" id="btnSetupContinue" disabled>Continue</button>
+                <button class="btn btn-mocha btn-full" id="btnSetupContinue">Next →</button>
             </div>
         </section>
 
@@ -1511,11 +1508,37 @@
                 const tickProfile = document.getElementById('tickProfile');
                 const prof = getProfile();
                 if (tickProfile) {
-                    tickProfile.classList.toggle('show', Boolean(prof.name || prof.phone));
+                    tickProfile.classList.toggle('show', Boolean(prof.name && prof.phone));
                 }
-                if (btnCont) {
-                    btnCont.disabled = !(locGranted && micGranted);
+                renderSetupContacts();
+            }
+
+            function renderSetupContacts() {
+                const container = document.getElementById('setupContactsList');
+                if (!container) return;
+                const list = getContacts();
+                if (!list.length) {
+                    container.innerHTML = '';
+                    return;
                 }
+                container.innerHTML = list.map((c, idx) => `
+                    <div class="item-card-row" style="padding:0.55rem 0.75rem; border-radius:12px; background:rgba(8,38,116,0.38); border:1px solid var(--glass-border);">
+                        <div>
+                            <div class="item-title" style="font-size:0.88rem;">${escapeHtml(c.name)}</div>
+                            <div class="item-meta" style="font-size:0.78rem;">${escapeHtml(c.phone)}</div>
+                        </div>
+                        <button class="btn btn-outline" style="min-height:36px; padding:0.35rem 0.75rem; font-size:0.78rem;" data-del-setup-contact="${idx}">Remove</button>
+                    </div>
+                `).join('');
+                container.querySelectorAll('[data-del-setup-contact]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = parseInt(btn.getAttribute('data-del-setup-contact'), 10);
+                        list.splice(i, 1);
+                        saveContacts(list);
+                        syncSetupUI();
+                        renderSettingsContacts();
+                    });
+                });
             }
 
             function requestLocation(onDone) {
@@ -1605,26 +1628,22 @@
                 renderSettingsContacts();
             });
 
-            document.getElementById('btnSaveSetupProfile')?.addEventListener('click', () => {
-                const nameEl = document.getElementById('setupProfileName');
-                const phoneEl = document.getElementById('setupProfilePhone');
-                const msg = document.getElementById('msgProfile');
-                const name = nameEl.value.trim();
-                const phone = phoneEl.value.trim();
-                if (!name && !phone) {
-                    msg.textContent = 'Enter your name or phone number.';
-                    msg.className = 'setup-msg show';
+            document.getElementById('btnSetupContinue')?.addEventListener('click', () => {
+                const pName = document.getElementById('setupProfileName')?.value.trim() || '';
+                const pPhone = document.getElementById('setupProfilePhone')?.value.trim() || '';
+                const profMsg = document.getElementById('msgProfile');
+                if (!pName || !pPhone) {
+                    if (profMsg) {
+                        profMsg.textContent = 'Please enter your name and phone number first.';
+                        profMsg.className = 'setup-msg show';
+                    }
+                    document.getElementById('setupProfileName')?.focus();
                     return;
                 }
-                saveProfile({ name, phone });
-                msg.textContent = 'Your details saved.';
-                msg.className = 'setup-msg show ok';
-                syncSetupUI();
-            });
+                if (profMsg) { profMsg.textContent = ''; profMsg.className = 'setup-msg'; }
+                saveProfile({ name: pName, phone: pPhone });
 
-            document.getElementById('btnSetupContinue')?.addEventListener('click', () => {
-                if (!(locGranted && micGranted)) return;
-                // Auto-save contact if user typed it without clicking "Save Contact"
+                // Auto-save contact if user typed one without clicking "+ Add Emergency Contact"
                 const nameEl = document.getElementById('setupContactName');
                 const phoneEl = document.getElementById('setupContactPhone');
                 const name = nameEl?.value.trim();
@@ -1632,21 +1651,17 @@
                 if (name && phone) {
                     const list = getContacts();
                     if (!list.some(c => c.phone === phone)) {
-                        list.unshift({ name, phone });
+                        list.push({ name, phone });
                         saveContacts(list);
                     }
                     nameEl.value = '';
                     phoneEl.value = '';
                 }
-                // Auto-save user profile if typed without clicking "Save Details"
-                const pName = document.getElementById('setupProfileName')?.value.trim() || '';
-                const pPhone = document.getElementById('setupProfilePhone')?.value.trim() || '';
-                if (pName || pPhone) {
-                    saveProfile({ name: pName, phone: pPhone });
-                }
+
                 persistSet('safeher_setup_done', 'true');
                 showStep('home');
                 initTriggers();
+                if (!locGranted) requestLocation();
             });
 
             // ── Device-Adaptive Triggers (Voice Desktop / Shake Mobile) ──
@@ -2672,13 +2687,15 @@
                 updateStatusLine();
 
                 const launchSosNow = new URLSearchParams(window.location.search).get('sos') === '1';
+                const hasProfile = Boolean(prof.name && prof.phone);
 
                 if (launchSosNow) {
                     // App Icon Long-Press / Back-Tap Shortcut (?sos=1): trigger SOS immediately
                     persistSet('safeher_setup_done', 'true');
                     startSOSCountdown();
-                } else if (localStorage.getItem('safeher_setup_done') === 'true') {
-                    // Skip Intro & Setup on returning visits
+                } else if (localStorage.getItem('safeher_setup_done') === 'true' || hasProfile) {
+                    // Returning user: go straight to SOS Home screen
+                    persistSet('safeher_setup_done', 'true');
                     showStep('home');
                     initTriggers();
                     if (navigator.geolocation) {
@@ -2695,7 +2712,9 @@
                         );
                     }
                 } else {
-                    showStep('intro');
+                    // First-time user: show Profile + Emergency Contacts setup immediately
+                    syncSetupUI();
+                    showStep('setup');
                 }
             })();
         })();
