@@ -771,6 +771,23 @@
                     </div>
                     <div class="setup-msg" id="msgContact"></div>
                 </div>
+
+                <!-- User Profile Card (Optional) -->
+                <div class="glass-card setup-card">
+                    <div class="setup-card-top">
+                        <div>
+                            <div class="setup-card-title">Your details</div>
+                            <div class="setup-card-desc">Optional: included in SOS alerts</div>
+                        </div>
+                        <span class="done-badge" id="tickProfile" aria-label="Details saved">✓</span>
+                    </div>
+                    <div class="contact-inputs">
+                        <input type="text" class="field" id="setupProfileName" placeholder="Your name (e.g. Ananya)" maxlength="60">
+                        <input type="tel" class="field" id="setupProfilePhone" placeholder="Your phone (e.g. +919876543210)" maxlength="24">
+                        <button class="btn btn-outline btn-full" id="btnSaveSetupProfile">Save Details</button>
+                    </div>
+                    <div class="setup-msg" id="msgProfile"></div>
+                </div>
             </div>
 
             <div class="setup-footer">
@@ -908,6 +925,17 @@
             <div class="panel-head">
                 <h2>Settings</h2>
                 <button class="icon-btn" id="btnCloseSettings" aria-label="Close Settings">✕</button>
+            </div>
+
+            <!-- Your Profile -->
+            <div class="sheet-section glass-card item-card">
+                <h3>Your Profile</h3>
+                <p class="item-meta">Your name &amp; phone are shared in SOS calls and messages.</p>
+                <div class="contact-inputs">
+                    <input type="text" class="field" id="sheetProfileName" placeholder="Your name" maxlength="60">
+                    <input type="tel" class="field" id="sheetProfilePhone" placeholder="Your phone" maxlength="24">
+                    <button class="btn btn-mocha btn-full" id="btnSaveSheetProfile">Save Profile</button>
+                </div>
             </div>
 
             <!-- Trigger Word -->
@@ -1070,8 +1098,105 @@
                 el._t = setTimeout(() => el.classList.remove('show'), 2800);
             }
 
+            // ── Persistent Storage (IndexedDB + localStorage sync) ──
+            const IDB_NAME = 'safeher_db';
+            const IDB_STORE = 'kv';
+            const PERSIST_KEYS = [
+                'safeher_profile',
+                'safeher_contacts',
+                'safeher_setup_done',
+                'safeher_trigger_word',
+                'safeher_pin_real',
+                'safeher_pin_duress',
+                'safeher_location_permission',
+                'safeher_mic_permission'
+            ];
+
+            function openIDB() {
+                return new Promise((resolve, reject) => {
+                    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+                            req.result.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function idbPut(key, val) {
+                try {
+                    const db = await openIDB();
+                    await new Promise((res, rej) => {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        tx.objectStore(IDB_STORE).put(val, key);
+                        tx.oncomplete = res;
+                        tx.onerror = rej;
+                    });
+                } catch (e) {}
+            }
+
+            function persistSet(key, val) {
+                localStorage.setItem(key, val);
+                idbPut(key, val);
+            }
+
+            async function restorePersistedState() {
+                if (navigator.storage?.persist) {
+                    navigator.storage.persist().catch(() => {});
+                }
+                try {
+                    const db = await openIDB();
+                    await new Promise((resolve) => {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        const store = tx.objectStore(IDB_STORE);
+                        let pending = PERSIST_KEYS.length;
+                        PERSIST_KEYS.forEach((key) => {
+                            const lsVal = localStorage.getItem(key);
+                            if (lsVal !== null) {
+                                store.put(lsVal, key);
+                                if (--pending === 0) resolve();
+                            } else {
+                                const getReq = store.get(key);
+                                getReq.onsuccess = () => {
+                                    if (getReq.result !== undefined && getReq.result !== null) {
+                                        localStorage.setItem(key, String(getReq.result));
+                                    }
+                                    if (--pending === 0) resolve();
+                                };
+                                getReq.onerror = () => {
+                                    if (--pending === 0) resolve();
+                                };
+                            }
+                        });
+                        tx.onerror = () => resolve();
+                    });
+                } catch (e) {}
+            }
+
             function getTriggerWord() {
                 return (localStorage.getItem('safeher_trigger_word') || 'help').trim().toLowerCase() || 'help';
+            }
+
+            function getProfile() {
+                try {
+                    const p = JSON.parse(localStorage.getItem('safeher_profile') || '{}');
+                    return {
+                        name: String(p?.name || '').trim(),
+                        phone: String(p?.phone || '').trim()
+                    };
+                } catch (e) {
+                    return { name: '', phone: '' };
+                }
+            }
+
+            function saveProfile(profile) {
+                persistSet('safeher_profile', JSON.stringify({
+                    name: String(profile?.name || '').trim(),
+                    phone: String(profile?.phone || '').trim()
+                }));
             }
 
             function getContacts() {
@@ -1084,7 +1209,7 @@
             }
 
             function saveContacts(list) {
-                localStorage.setItem('safeher_contacts', JSON.stringify(list));
+                persistSet('safeher_contacts', JSON.stringify(list));
             }
 
             // ── Step & Tab Navigation ──
@@ -1166,6 +1291,11 @@
                 if (tickContact) {
                     tickContact.classList.toggle('show', getContacts().length > 0);
                 }
+                const tickProfile = document.getElementById('tickProfile');
+                const prof = getProfile();
+                if (tickProfile) {
+                    tickProfile.classList.toggle('show', Boolean(prof.name || prof.phone));
+                }
                 if (btnCont) {
                     btnCont.disabled = !(locGranted && micGranted);
                 }
@@ -1183,7 +1313,7 @@
                         currentLat = pos.coords.latitude;
                         currentLng = pos.coords.longitude;
                         locGranted = true;
-                        localStorage.setItem('safeher_location_permission', 'granted');
+                        persistSet('safeher_location_permission', 'granted');
                         if (msg) { msg.textContent = 'Location access enabled.'; msg.className = 'setup-msg show ok'; }
                         syncSetupUI();
                         updateStatusLine();
@@ -1212,7 +1342,7 @@
                     // Stop stream immediately after verifying permission
                     stream.getTracks().forEach(t => t.stop());
                     micGranted = true;
-                    localStorage.setItem('safeher_mic_permission', 'granted');
+                    persistSet('safeher_mic_permission', 'granted');
                     if (msg) { msg.textContent = 'Microphone access enabled.'; msg.className = 'setup-msg show ok'; }
                 } catch (err) {
                     micGranted = false;
@@ -1258,6 +1388,23 @@
                 renderSettingsContacts();
             });
 
+            document.getElementById('btnSaveSetupProfile')?.addEventListener('click', () => {
+                const nameEl = document.getElementById('setupProfileName');
+                const phoneEl = document.getElementById('setupProfilePhone');
+                const msg = document.getElementById('msgProfile');
+                const name = nameEl.value.trim();
+                const phone = phoneEl.value.trim();
+                if (!name && !phone) {
+                    msg.textContent = 'Enter your name or phone number.';
+                    msg.className = 'setup-msg show';
+                    return;
+                }
+                saveProfile({ name, phone });
+                msg.textContent = 'Your details saved.';
+                msg.className = 'setup-msg show ok';
+                syncSetupUI();
+            });
+
             document.getElementById('btnSetupContinue')?.addEventListener('click', () => {
                 if (!(locGranted && micGranted)) return;
                 // Auto-save contact if user typed it without clicking "Save Contact"
@@ -1274,7 +1421,13 @@
                     nameEl.value = '';
                     phoneEl.value = '';
                 }
-                localStorage.setItem('safeher_setup_done', 'true');
+                // Auto-save user profile if typed without clicking "Save Details"
+                const pName = document.getElementById('setupProfileName')?.value.trim() || '';
+                const pPhone = document.getElementById('setupProfilePhone')?.value.trim() || '';
+                if (pName || pPhone) {
+                    saveProfile({ name: pName, phone: pPhone });
+                }
+                persistSet('safeher_setup_done', 'true');
                 showStep('home');
                 initTriggers();
             });
@@ -1544,11 +1697,19 @@
                 const locLink = hasCoords
                     ? `https://maps.google.com/?q=${currentLat},${currentLng}`
                     : 'Location unavailable';
+                const prof = getProfile();
+                const whoPrefix = prof.name && prof.phone
+                    ? `From ${prof.name} (${prof.phone}): `
+                    : prof.name
+                        ? `From ${prof.name}: `
+                        : prof.phone
+                            ? `From ${prof.phone}: `
+                            : '';
                 // Plain ASCII text for SMS (avoids emoji/UCS-2 & strict URL spam filtering)
                 const smsText = hasCoords
-                    ? `SafeHer Alert: I need help right now. Please call me. Location: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)} (maps.google.com/?q=${currentLat},${currentLng})`
-                    : 'SafeHer Alert: I need help right now. Please call me. Location unavailable.';
-                const waText = `SafeHer Alert: I need help immediately. My live location: ${locLink}`;
+                    ? `SafeHer Alert: ${whoPrefix}I need help right now. Please call me. Location: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)} (maps.google.com/?q=${currentLat},${currentLng})`
+                    : `SafeHer Alert: ${whoPrefix}I need help right now. Please call me. Location unavailable.`;
+                const waText = `SafeHer Alert: ${whoPrefix}I need help immediately. My live location: ${locLink}`;
                 const encodedSms = encodeURIComponent(smsText);
                 const encodedWa = encodeURIComponent(waText);
 
@@ -1640,7 +1801,8 @@
                         body: JSON.stringify({
                             latitude: currentLat !== null ? currentLat : 'Unknown',
                             longitude: currentLng !== null ? currentLng : 'Unknown',
-                            contacts: getContacts()
+                            contacts: getContacts(),
+                            profile: getProfile()
                         })
                     });
                     const data = await res.json();
@@ -1741,6 +1903,7 @@
                         latitude: currentLat !== null ? currentLat : 'Unknown',
                         longitude: currentLng !== null ? currentLng : 'Unknown',
                         contacts: getContacts(),
+                        profile: getProfile(),
                         duress: true
                     })
                 }).catch(() => {});
@@ -1845,8 +2008,8 @@
                     return;
                 }
                 const [rHash, dHash] = await Promise.all([hashPin(realPin), hashPin(duressPin)]);
-                localStorage.setItem('safeher_pin_real', rHash);
-                localStorage.setItem('safeher_pin_duress', dHash);
+                persistSet('safeher_pin_real', rHash);
+                persistSet('safeher_pin_duress', dHash);
                 realEl.value = '';
                 duressEl.value = '';
                 msg.textContent = 'Safety PINs saved securely.';
@@ -2110,8 +2273,21 @@
             const settingsSheet = document.getElementById('settingsSheet');
             document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
                 document.getElementById('settingsTriggerInput').value = getTriggerWord();
+                const prof = getProfile();
+                const spName = document.getElementById('sheetProfileName');
+                const spPhone = document.getElementById('sheetProfilePhone');
+                if (spName) spName.value = prof.name;
+                if (spPhone) spPhone.value = prof.phone;
                 renderSettingsContacts();
                 settingsSheet.classList.add('open');
+            });
+
+            document.getElementById('btnSaveSheetProfile')?.addEventListener('click', () => {
+                const name = document.getElementById('sheetProfileName')?.value.trim() || '';
+                const phone = document.getElementById('sheetProfilePhone')?.value.trim() || '';
+                saveProfile({ name, phone });
+                syncSetupUI();
+                showToast('Profile saved');
             });
             document.getElementById('btnCloseSettings')?.addEventListener('click', () => settingsSheet.classList.remove('open'));
             settingsSheet?.addEventListener('click', (e) => {
@@ -2121,7 +2297,7 @@
             document.getElementById('btnSaveTriggerWord')?.addEventListener('click', () => {
                 const word = document.getElementById('settingsTriggerInput').value.trim().toLowerCase();
                 if (!word) return;
-                localStorage.setItem('safeher_trigger_word', word);
+                persistSet('safeher_trigger_word', word);
                 if (!isMobileDevice() && SpeechRecognition) {
                     updateTriggerLabel(`Voice trigger active — say "${word}"`);
                 }
@@ -2219,49 +2395,61 @@
                 });
             }
 
-            if (navigator.permissions && navigator.permissions.query) {
-                navigator.permissions.query({ name: 'geolocation' }).then(p => {
-                    if (p.state === 'granted') locGranted = true;
-                    else if (p.state === 'denied') locGranted = false;
-                    updateStatusLine();
-                }).catch(() => {});
-                navigator.permissions.query({ name: 'microphone' }).then(p => {
-                    if (p.state === 'granted') micGranted = true;
-                    else if (p.state === 'denied') micGranted = false;
-                    updateStatusLine();
-                }).catch(() => {});
-            }
+            (async function initApp() {
+                await restorePersistedState();
+                locGranted = localStorage.getItem('safeher_location_permission') === 'granted';
+                micGranted = localStorage.getItem('safeher_mic_permission') === 'granted';
 
-            checkBackendStatus();
-            setInterval(checkBackendStatus, 10000);
-            updateStatusLine();
+                const prof = getProfile();
+                const spNameEl = document.getElementById('setupProfileName');
+                const spPhoneEl = document.getElementById('setupProfilePhone');
+                if (spNameEl && prof.name) spNameEl.value = prof.name;
+                if (spPhoneEl && prof.phone) spPhoneEl.value = prof.phone;
 
-            const launchSosNow = new URLSearchParams(window.location.search).get('sos') === '1';
-
-            if (launchSosNow) {
-                // App Icon Long-Press / Back-Tap Shortcut (?sos=1): trigger SOS immediately
-                localStorage.setItem('safeher_setup_done', 'true');
-                startSOSCountdown();
-            } else if (localStorage.getItem('safeher_setup_done') === 'true') {
-                // Skip Intro & Setup on returning visits
-                showStep('home');
-                initTriggers();
-                if (navigator.geolocation) {
-                    navigator.geolocation.getCurrentPosition(
-                        (pos) => {
-                            currentLat = pos.coords.latitude;
-                            currentLng = pos.coords.longitude;
-                            locGranted = true;
-                            localStorage.setItem('safeher_location_permission', 'granted');
-                            updateStatusLine();
-                        },
-                        () => {},
-                        { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
-                    );
+                if (navigator.permissions && navigator.permissions.query) {
+                    navigator.permissions.query({ name: 'geolocation' }).then(p => {
+                        if (p.state === 'granted') locGranted = true;
+                        else if (p.state === 'denied') locGranted = false;
+                        updateStatusLine();
+                    }).catch(() => {});
+                    navigator.permissions.query({ name: 'microphone' }).then(p => {
+                        if (p.state === 'granted') micGranted = true;
+                        else if (p.state === 'denied') micGranted = false;
+                        updateStatusLine();
+                    }).catch(() => {});
                 }
-            } else {
-                showStep('intro');
-            }
+
+                checkBackendStatus();
+                setInterval(checkBackendStatus, 10000);
+                updateStatusLine();
+
+                const launchSosNow = new URLSearchParams(window.location.search).get('sos') === '1';
+
+                if (launchSosNow) {
+                    // App Icon Long-Press / Back-Tap Shortcut (?sos=1): trigger SOS immediately
+                    persistSet('safeher_setup_done', 'true');
+                    startSOSCountdown();
+                } else if (localStorage.getItem('safeher_setup_done') === 'true') {
+                    // Skip Intro & Setup on returning visits
+                    showStep('home');
+                    initTriggers();
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            (pos) => {
+                                currentLat = pos.coords.latitude;
+                                currentLng = pos.coords.longitude;
+                                locGranted = true;
+                                persistSet('safeher_location_permission', 'granted');
+                                updateStatusLine();
+                            },
+                            () => {},
+                            { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+                        );
+                    }
+                } else {
+                    showStep('intro');
+                }
+            })();
         })();
     </script>
 </body>
