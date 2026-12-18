@@ -1,5 +1,5 @@
 // SafeHer Service Worker — caches app shell for instant & offline launch
-const CACHE_NAME = 'safeher-v3';
+const CACHE_NAME = 'safeher-v4';
 const ASSETS = [
   '/',
   '/dashboard',
