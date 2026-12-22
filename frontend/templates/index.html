@@ -830,6 +830,61 @@
         .calc-key.eq { background: #1a73e8; color: #fff; }
         .calc-key.wide { grid-column: span 2; }
 
+        /* Discreet Notes App Disguise Overlay */
+        .notes-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: #fffdf7;
+            color: #202124;
+            display: none;
+            flex-direction: column;
+            padding: 1rem 1.15rem 1.5rem;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .notes-overlay.open { display: flex; }
+        .notes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e6e2d8;
+            user-select: none;
+        }
+        .notes-title { font-family: var(--font-body); font-size: 1.25rem; font-weight: 700; color: #202124; cursor: pointer; }
+        .notes-date { font-size: 0.78rem; color: #6e6f73; }
+        .notes-area {
+            flex: 1;
+            width: 100%;
+            margin-top: 0.85rem;
+            border: none;
+            background: transparent;
+            color: #202124;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.65;
+            resize: none;
+            outline: none;
+        }
+        .test-banner-pill {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            margin: 0.5rem auto 0;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(51, 101, 202, 0.28);
+            border: 1px solid rgba(150, 129, 217, 0.5);
+            color: var(--text);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .test-banner-pill.show { display: inline-flex; }
+
         /* PIN Keypad Modal */
         .pin-backdrop {
             position: fixed;
@@ -1033,7 +1088,7 @@
                     <div class="setup-card-top">
                         <div>
                             <div class="setup-card-title">3. Safety PINs (Optional)</div>
-                            <div class="setup-card-desc">Require a 4-digit PIN to cancel SOS; Duress PIN fakes cancel silently</div>
+                            <div class="setup-card-desc"><b>Real PIN</b> stops SOS &amp; saves recording. <b>Duress PIN</b> shows a fake safe screen while silently keeping recording &amp; GPS running.</div>
                         </div>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
@@ -1109,6 +1164,7 @@
                         <span id="statusMic">Mic ✕</span>
                         <span id="statusBackend">Backend 🔴</span>
                     </div>
+                    <button class="btn btn-outline" id="btnStartTestMode" style="min-height:40px; padding:0.45rem 1.1rem; font-size:0.82rem;">Try Test Mode</button>
                 </div>
             </div>
 
@@ -1189,7 +1245,11 @@
                 <div class="glass-card item-card" id="sosFallbackBox" style="display:none; text-align:left; margin-bottom:1.25rem;"></div>
 
                 <div style="display:flex; flex-direction:column; gap:0.65rem;">
-                    <button class="btn btn-outline btn-full" id="btnEnterStealth">Discreet Mode (Calculator)</button>
+                    <div class="test-banner-pill" id="sosTestPill">TEST MODE — No real calls or alerts</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                        <button class="btn btn-outline" id="btnEnterStealth" style="padding:0.6rem 0.75rem; font-size:0.85rem;">Calculator</button>
+                        <button class="btn btn-outline" id="btnEnterNotes" style="padding:0.6rem 0.75rem; font-size:0.85rem;">Notes Disguise</button>
+                    </div>
                     <button class="btn btn-sage btn-full" id="btnImSafe" style="min-height:54px;">I'm Safe</button>
                 </div>
             </div>
@@ -1243,7 +1303,7 @@
             <!-- Safety PINs (Real + Duress) -->
             <div class="sheet-section glass-card item-card">
                 <h3>Safety PINs</h3>
-                <p class="item-meta">If someone forces you to cancel, enter the Duress PIN. It looks safe but silently keeps help coming.</p>
+                <p class="item-meta"><b>Real PIN:</b> Stops SOS, saves recording, and returns to Home.<br><b>Duress PIN:</b> Looks cancelled if someone forces you, but silently keeps recording &amp; GPS running (tap the tiny glowing dot next to Settings to reopen).</p>
                 <div class="contact-inputs">
                     <input type="password" class="field" id="pinRealInput" inputmode="numeric" maxlength="4" placeholder="Real PIN (4 digits)">
                     <input type="password" class="field" id="pinDuressInput" inputmode="numeric" maxlength="4" placeholder="Duress PIN (4 different digits)">
@@ -1259,9 +1319,19 @@
                 <button class="btn btn-outline btn-full" id="btnCopyQuickLink">Copy Instant SOS Link</button>
             </div>
 
+            <!-- Permissions Status (replaces redundant Re-run Setup button) -->
+            <div class="sheet-section glass-card item-card">
+                <h3>Permissions</h3>
+                <p class="item-meta">Manage Location and Microphone access directly here.</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                    <button class="btn btn-outline" id="btnSheetAllowLoc" style="padding:0.55rem 0.75rem; font-size:0.84rem;">Allow Location</button>
+                    <button class="btn btn-outline" id="btnSheetAllowMic" style="padding:0.55rem 0.75rem; font-size:0.84rem;">Allow Mic</button>
+                </div>
+            </div>
+
             <div class="sheet-section" style="gap:0.5rem;">
                 <button class="btn btn-yellow btn-full" id="btnInstallFromSettings" style="display:none;">Install SafeHer App</button>
-                <button class="btn btn-outline btn-full" id="btnRerunSetup">Run Setup Checklist</button>
+                <button class="btn btn-outline btn-full" id="btnSettingsTestMode">Try Test Mode (Practice SOS)</button>
             </div>
         </div>
     </div>
@@ -1303,6 +1373,15 @@
             <button class="calc-key" data-k=".">.</button>
             <button class="calc-key eq" id="calcEqualsKey" data-k="=">=</button>
         </div>
+    </div>
+
+    <!-- Discreet Notes App Disguise Overlay -->
+    <div class="notes-overlay" id="notesOverlay" aria-hidden="true">
+        <div class="notes-header">
+            <span class="notes-title" id="notesExitTitle">Quick Notes</span>
+            <span class="notes-date" id="notesDateLabel">Today</span>
+        </div>
+        <textarea class="notes-area" id="discreetNotesArea" placeholder="Write a note..."></textarea>
     </div>
 
     <!-- 4-Digit Safety PIN Modal -->
@@ -1348,6 +1427,10 @@
 
             let sosActive = false;
             let inDuressMode = false; // Invisible in-memory flag for silent duress alerts
+            let isTestMode = false;   // Practice mode: skips real backend/police alerts
+            let wakeLockObj = null;
+            let currentTab = 'home';
+            let lastBackPress = 0;
             let countdownTimer = null;
             let sosElapsedTimer = null;
             let sosSeconds = 0;
@@ -1515,7 +1598,22 @@
                 window.scrollTo(0, 0);
             }
 
-            function switchTab(tabName) {
+            async function requestWakeLock() {
+                try {
+                    if ('wakeLock' in navigator && !wakeLockObj) {
+                        wakeLockObj = await navigator.wakeLock.request('screen');
+                        wakeLockObj.addEventListener('release', () => { wakeLockObj = null; });
+                    }
+                } catch (e) {}
+            }
+
+            function releaseWakeLock() {
+                try { wakeLockObj?.release(); } catch (e) {}
+                wakeLockObj = null;
+            }
+
+            function switchTab(tabName, fromPopState) {
+                currentTab = tabName;
                 document.querySelectorAll('.nav-tab').forEach(btn => {
                     btn.classList.toggle('active', btn.dataset.tab === tabName);
                 });
@@ -1530,10 +1628,52 @@
                 } else if (tabName === 'evidence') {
                     renderRecordings();
                 }
+                if (!fromPopState && tabName !== 'home' && window.history?.pushState) {
+                    window.history.pushState({ safeher: 'tab', tab: tabName }, '');
+                }
             }
 
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab, false));
+            });
+
+            // ── In-App Back Button Navigation (History API) ──
+            if (window.history?.replaceState) {
+                window.history.replaceState({ safeher: 'root' }, '');
+            }
+            window.addEventListener('popstate', () => {
+                // 1. Discreet Calculator / Notes → return to SOS Active without losing recording
+                if (stealthOverlay?.classList.contains('open')) {
+                    closeStealthMode(true);
+                    return;
+                }
+                if (notesOverlay?.classList.contains('open')) {
+                    closeNotesMode(true);
+                    return;
+                }
+                // 2. PIN Modal → close modal
+                if (pinModal?.classList.contains('open')) {
+                    pinModal.classList.remove('open');
+                    return;
+                }
+                // 3. Settings Sheet → close sheet
+                if (settingsSheet?.classList.contains('open')) {
+                    settingsSheet.classList.remove('open');
+                    return;
+                }
+                // 4. Map / Evidence tab → return to Home
+                if (currentTab !== 'home') {
+                    switchTab('home', true);
+                    return;
+                }
+                // 5. Home → "Press back again to exit" guard
+                const now = Date.now();
+                if (now - lastBackPress < 2500) {
+                    return;
+                }
+                lastBackPress = now;
+                showToast('Press back again to exit');
+                window.history.pushState({ safeher: 'root' }, '');
             });
 
             // ── Status Bar & Backend Polling ──
@@ -2147,14 +2287,25 @@
                 document.getElementById('sosActiveView').style.display = 'flex';
 
                 const hasSavedContacts = getContacts().length > 0;
-                setChecklist('chkPolice', '112 Ready ✓', true);
-                setChecklist('chkContacts', hasSavedContacts ? 'Ready ✓' : 'No contacts', hasSavedContacts);
-                setChecklist('chkLocation', currentLat !== null ? '✓' : 'Locating...', currentLat !== null);
-                setChecklist('chkRecording', 'Starting...', false);
+                const testPill = document.getElementById('sosTestPill');
+                if (testPill) testPill.classList.toggle('show', isTestMode);
+
+                if (isTestMode) {
+                    setChecklist('chkPolice', 'Simulated ✓', true);
+                    setChecklist('chkContacts', 'Simulated ✓', true);
+                    setChecklist('chkLocation', currentLat !== null ? '✓' : 'Simulated', true);
+                    setChecklist('chkRecording', 'Test Ready ✓', true);
+                } else {
+                    setChecklist('chkPolice', '112 Ready ✓', true);
+                    setChecklist('chkContacts', hasSavedContacts ? 'Ready ✓' : 'No contacts', hasSavedContacts);
+                    setChecklist('chkLocation', currentLat !== null ? '✓' : 'Locating...', currentLat !== null);
+                    setChecklist('chkRecording', 'Starting...', false);
+                    requestWakeLock();
+                }
                 const errNote = document.getElementById('sosErrorNote');
                 if (errNote) { errNote.textContent = ''; errNote.className = 'setup-msg'; }
                 renderQuickAlertFallbacks(true);
-                fetchNearbyPoliceForSOS();
+                if (!isTestMode) fetchNearbyPoliceForSOS();
 
                 sosSeconds = 0;
                 document.getElementById('sosTimer').textContent = '00:00';
@@ -2165,30 +2316,36 @@
                     document.getElementById('sosTimer').textContent = `${m}:${s}`;
                 }, 1000);
 
-                startContinuousLocation();
-                startAudioRecording();
-
-                try {
-                    await fetch(`${API_BASE}/api/trigger-sos`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            latitude: currentLat !== null ? currentLat : 'Unknown',
-                            longitude: currentLng !== null ? currentLng : 'Unknown',
-                            contacts: getContacts(),
-                            profile: getProfile()
-                        })
-                    });
-                    if (currentLat !== null) setChecklist('chkLocation', '✓', true);
-                } catch (e) {}
+                if (!isTestMode) {
+                    startContinuousLocation();
+                    startAudioRecording();
+                    try {
+                        await fetch(`${API_BASE}/api/trigger-sos`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                latitude: currentLat !== null ? currentLat : 'Unknown',
+                                longitude: currentLng !== null ? currentLng : 'Unknown',
+                                contacts: getContacts(),
+                                profile: getProfile()
+                            })
+                        });
+                        if (currentLat !== null) setChecklist('chkLocation', '✓', true);
+                    } catch (e) {}
+                }
             }
 
             async function cancelOrEndSOS(wasSafeEnd) {
+                const wasTest = isTestMode;
                 sosActive = false;
                 inDuressMode = false;
+                isTestMode = false;
+                releaseWakeLock();
                 document.getElementById('btnDuressReopen')?.classList.remove('show');
+                document.getElementById('sosTestPill')?.classList.remove('show');
                 stopContinuousLocation();
-                closeStealthMode();
+                closeStealthMode(true);
+                closeNotesMode(true);
                 if (window.location.search.includes('sos=1') && window.history?.replaceState) {
                     window.history.replaceState({}, '', window.location.pathname);
                 }
@@ -2198,16 +2355,18 @@
                 if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                     mediaRecorder.stop();
                 }
-                try {
-                    await fetch(`${API_BASE}/api/cancel-sos`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' }
-                    });
-                } catch (e) {}
+                if (!wasTest) {
+                    try {
+                        await fetch(`${API_BASE}/api/cancel-sos`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                    } catch (e) {}
+                }
 
                 showStep('home');
                 initTriggers();
-                showToast(wasSafeEnd ? "You're safe — recording saved" : 'SOS cancelled');
+                showToast(wasTest ? 'Test Mode finished — no real alerts sent' : (wasSafeEnd ? "You're safe — recording saved" : 'SOS cancelled'));
             }
 
             // ── Safety & Duress PIN Helpers (SHA-256 hashed in localStorage) ──
@@ -2407,13 +2566,58 @@
                 calcValEl.textContent = '0';
                 stealthOverlay.classList.add('open');
                 stealthOverlay.setAttribute('aria-hidden', 'false');
-                showToast('Stealth active — hold = or tap = 3x to return');
+                if (window.history?.pushState) window.history.pushState({ safeher: 'stealth' }, '');
+                showToast('Press Back or hold = to return — recording continues');
             }
 
-            function closeStealthMode() {
-                if (!stealthOverlay) return;
+            function closeStealthMode(fromPopState) {
+                if (!stealthOverlay || !stealthOverlay.classList.contains('open')) return;
                 stealthOverlay.classList.remove('open');
                 stealthOverlay.setAttribute('aria-hidden', 'true');
+                if (!fromPopState && window.history?.state?.safeher === 'stealth') {
+                    window.history.back();
+                }
+            }
+
+            // ── Discreet Notes App Disguise ──
+            const notesOverlay = document.getElementById('notesOverlay');
+            const notesArea = document.getElementById('discreetNotesArea');
+            let notesTapTimes = [];
+            let notesHoldTimer = null;
+            if (notesArea) {
+                notesArea.value = localStorage.getItem('safeher_discreet_notes') || '';
+                notesArea.addEventListener('input', () => {
+                    localStorage.setItem('safeher_discreet_notes', notesArea.value);
+                });
+            }
+            function openNotesMode() {
+                if (!notesOverlay) return;
+                const dEl = document.getElementById('notesDateLabel');
+                if (dEl) dEl.textContent = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+                notesOverlay.classList.add('open');
+                notesOverlay.setAttribute('aria-hidden', 'false');
+                if (window.history?.pushState) window.history.pushState({ safeher: 'notes' }, '');
+                showToast('Press Back or tap "Quick Notes" 3× to return');
+            }
+            function closeNotesMode(fromPopState) {
+                if (!notesOverlay || !notesOverlay.classList.contains('open')) return;
+                notesOverlay.classList.remove('open');
+                notesOverlay.setAttribute('aria-hidden', 'true');
+                if (!fromPopState && window.history?.state?.safeher === 'notes') {
+                    window.history.back();
+                }
+            }
+            document.getElementById('btnEnterNotes')?.addEventListener('click', openNotesMode);
+            const notesExitTitle = document.getElementById('notesExitTitle');
+            if (notesExitTitle) {
+                notesExitTitle.addEventListener('click', () => {
+                    const now = Date.now();
+                    notesTapTimes = notesTapTimes.filter(t => now - t < 1200);
+                    notesTapTimes.push(now);
+                    if (notesTapTimes.length >= 3) { notesTapTimes = []; closeNotesMode(); }
+                });
+                notesExitTitle.addEventListener('pointerdown', () => { clearTimeout(notesHoldTimer); notesHoldTimer = setTimeout(() => closeNotesMode(), 900); });
+                ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => notesExitTitle.addEventListener(ev, () => clearTimeout(notesHoldTimer)));
             }
 
             function evalSafeCalc(expr) {
@@ -2511,21 +2715,49 @@
                 return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
             }
 
+            async function fetchWithTimeout(url, options, ms) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), ms);
+                try {
+                    return await fetch(url, { ...(options || {}), signal: ctrl.signal });
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
             async function fetchOverpassStations(query) {
                 const endpoints = [
                     'https://overpass-api.de/api/interpreter',
-                    'https://overpass.kumi.systems/api/interpreter'
+                    'https://overpass.kumi.systems/api/interpreter',
+                    'https://overpass.openstreetmap.ru/api/interpreter'
                 ];
                 let lastErr = null;
                 for (const url of endpoints) {
                     try {
-                        const res = await fetch(url, { method: 'POST', body: query });
+                        const res = await fetchWithTimeout(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                            body: 'data=' + encodeURIComponent(query)
+                        }, 9000);
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         const json = await res.json();
-                        if (json && Array.isArray(json.elements)) return json.elements;
+                        if (json && Array.isArray(json.elements) && json.elements.length > 0) return json.elements;
                     } catch (e) { lastErr = e; }
                 }
                 throw lastErr || new Error('Overpass error');
+            }
+
+            async function fetchNominatimPolice(lat, lng) {
+                const d = 0.06; // ~6 km bounding box
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=police+station&bounded=1&viewbox=${lng - d},${lat + d},${lng + d},${lat - d}&limit=12`;
+                const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 9000);
+                if (!res.ok) throw new Error('Nominatim HTTP ' + res.status);
+                const data = await res.json();
+                return (Array.isArray(data) ? data : []).map(item => ({
+                    lat: parseFloat(item.lat),
+                    lon: parseFloat(item.lon),
+                    tags: { name: item.display_name?.split(',')[0] || 'Police Station' }
+                })).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
             }
 
             function loadMap() {
@@ -2548,9 +2780,14 @@
                     L.circleMarker([lat, lng], { radius: 9, fillColor: '#E86AA6', color: '#F3EEFF', weight: 3, fillOpacity: 0.95 })
                         .addTo(leafletMap).bindPopup('<b>You are here</b>').openPopup();
 
-                    const query = `[out:json][timeout:25];(node["amenity"="police"](around:5000,${lat},${lng});way["amenity"="police"](around:5000,${lat},${lng});relation["amenity"="police"](around:5000,${lat},${lng}););out center;`;
+                    const query = `[out:json][timeout:15];(node["amenity"="police"](around:6000,${lat},${lng});way["amenity"="police"](around:6000,${lat},${lng});relation["amenity"="police"](around:6000,${lat},${lng}););out center;`;
                     try {
-                        const raw = await fetchOverpassStations(query);
+                        let raw;
+                        try {
+                            raw = await fetchOverpassStations(query);
+                        } catch (overpassErr) {
+                            raw = await fetchNominatimPolice(lat, lng);
+                        }
                         const stations = raw.map(st => {
                             const sLat = st.lat || st.center?.lat;
                             const sLng = st.lon || st.center?.lon;
@@ -2710,11 +2947,18 @@
                 showToast('Contact saved');
             });
 
-            document.getElementById('btnRerunSetup')?.addEventListener('click', () => {
-                settingsSheet.classList.remove('open');
-                syncSetupUI();
-                showStep('setup');
-            });
+            document.getElementById('btnSheetAllowLoc')?.addEventListener('click', () => requestLocation());
+            document.getElementById('btnSheetAllowMic')?.addEventListener('click', requestMicrophone);
+
+            function startTestModeSOS() {
+                if (sosActive) return;
+                settingsSheet?.classList.remove('open');
+                isTestMode = true;
+                startSOSCountdown();
+                showToast('Test Mode — no real calls or SMS will be sent');
+            }
+            document.getElementById('btnStartTestMode')?.addEventListener('click', startTestModeSOS);
+            document.getElementById('btnSettingsTestMode')?.addEventListener('click', startTestModeSOS);
 
             document.getElementById('btnCopyQuickLink')?.addEventListener('click', async () => {
                 const quickUrl = `${window.location.origin}/?sos=1`;
